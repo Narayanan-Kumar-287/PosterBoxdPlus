@@ -11,6 +11,7 @@ import {
   getReadableTextColor,
   getWrappedLines
 } from '../primitives.js';
+import { fitQuoteLines } from '../primitives.js';
 import { drawPosterQrCode } from '../qr-code.js';
 import { drawMovableGroup } from '../transforms.js';
 
@@ -260,9 +261,7 @@ export function renderFloatingTicketPoster(ctx, w, h) {
   const activeQuote = state.review || '';
   const quoteMaxW = w - 150;
   if (activeQuote || (state.showDetailedReview && state.detailedReview)) {
-    const revPx = Math.round(35 * fs);
-    ctx.font = `italic ${revPx}px "Instrument Serif", serif`;
-    const qLines = activeQuote ? getWrappedLines(ctx, `“${activeQuote}”`, quoteMaxW, 2) : [];
+    const { px: revPx, lines: qLines } = fitQuoteLines(ctx, activeQuote ? `“${activeQuote}”` : '', quoteMaxW, { basePx: Math.round(35 * fs), maxLines: 2, extraLines: 2, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
     const detPx = Math.round(21 * fs);
     ctx.font = `400 ${detPx}px "Plus Jakarta Sans", sans-serif`;
     const dLines = getDetailedReviewLines(ctx, state.detailedReview, quoteMaxW);

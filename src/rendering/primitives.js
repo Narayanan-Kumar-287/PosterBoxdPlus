@@ -313,6 +313,27 @@ export function getWrappedLines(context, text, maxWidth, maxLines = 3) {
   return lines;
 }
 
+/**
+ * Fits a review quote in up to `maxLines + extraLines` lines at the largest size that holds all of it,
+ * from the style's own size down to `minScale` of it, so a long review is shown whole at a readable size.
+ * Only if it still does not fit is it cut with "…" at the smallest size.
+ * Short quotes come out exactly as before. Leaves `context.font` set to the chosen size.
+ * @returns {{ lines: string[], px: number }}
+ */
+export function fitQuoteLines(context, text, maxWidth, { basePx, maxLines = 3, extraLines = 0, minScale = 0.75, fontFor }) {
+  const setFont = (px) => { context.font = fontFor(px); };
+  if (!text) { setFont(basePx); return { lines: [], px: basePx }; }
+  const allowed = maxLines + Math.max(0, extraLines);
+  const minPx = Math.max(12, Math.floor(basePx * minScale));
+  for (let px = basePx; px >= minPx; px -= 1) {
+    setFont(px);
+    const lines = getWrappedLines(context, text, maxWidth, Infinity);
+    if (lines.length <= allowed) return { lines, px };
+  }
+  setFont(minPx);
+  return { lines: getWrappedLines(context, text, maxWidth, allowed), px: minPx };
+}
+
 export function computeAdaptiveTitleLayout(context, text, maxWidth, baseFontPx, fontFamily = '"Syne", sans-serif', fontWeight = '800', maxLines = 2) {
   const cleanText = String(text || 'Untitled').trim();
   const length = cleanText.length;

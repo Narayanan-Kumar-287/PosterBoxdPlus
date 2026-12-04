@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!--
+  Synthetic stand-in for a Letterboxd review page (not a copy of a real one).
+  It keeps only the structure PosterBoxd reads: the review's meta tags, the hidden
+  sprite of all ten rating glyphs that every page carries, the review's own glyph,
+  the film masthead and the review body. Tests swap the {{STARS}} placeholder.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>‎‘Test Film’ review by testuser • Letterboxd</title>
+  <meta property="og:type" content="letterboxd:review">
+  <meta property="og:title" content="A {{STARS}} review of Test Film (2026)">
+  <meta property="og:description" content="A short test review. It has two sentences.">
+  <meta property="og:image" content="https://a.ltrbxd.com/resized/test-backdrop.jpg">
+  <meta name="twitter:label1" content="Reviewed by">
+  <meta name="twitter:data1" content="testuser">
+  <meta name="twitter:label2" content="Rating">
+  <meta name="twitter:data2" content="{{STARS}}">
+</head>
+<body>
+  <div style="display:none">
+    <svg class="glyph -rating" aria-label="½" id="icon-rating-1-15"><title>½</title></svg>
+    <svg class="glyph -rating" aria-label="★" id="icon-rating-2-15"><title>★</title></svg>
+    <svg class="glyph -rating" aria-label="★½" id="icon-rating-3-15"><title>★½</title></svg>
+    <svg class="glyph -rating" aria-label="★★" id="icon-rating-4-15"><title>★★</title></svg>
+    <svg class="glyph -rating" aria-label="★★½" id="icon-rating-5-15"><title>★★½</title></svg>
+    <svg class="glyph -rating" aria-label="★★★" id="icon-rating-6-15"><title>★★★</title></svg>
+    <svg class="glyph -rating" aria-label="★★★½" id="icon-rating-7-15"><title>★★★½</title></svg>
+    <svg class="glyph -rating" aria-label="★★★★" id="icon-rating-8-15"><title>★★★★</title></svg>
+    <svg class="glyph -rating" aria-label="★★★★½" id="icon-rating-9-15"><title>★★★★½</title></svg>
+    <svg class="glyph -rating" aria-label="★★★★★" id="icon-rating-10-15"><title>★★★★★</title></svg>
+  </div>
+  <section class="film-viewing-info-wrapper">
+    <div class="person-summary -inline"><a href="https://letterboxd.com/testuser/" class="name"><span>testuser</span></a></div>
+    <div class="inline-production-masthead -film">
+      <h2 class="primaryname"><a href="https://letterboxd.com/film/test-film/">Test Film</a></h2>
+      <span class="releasedate"><a href="https://letterboxd.com/films/year/2026/">2026</a></span>
+    </div>
+    <span class="inline-symbol inline-rating"><svg class="glyph -rating" aria-label="{{STARS}}"><title>{{STARS}}</title></svg></span>
+    <p class="view-date">Watched <a href="#">11</a> <a href="#">Apr</a> <a href="#">2026</a></p>
+  </section>
+  <div class="review body-text -prose"><div class="js-review-body"><p>A short test review. It has two sentences.</p></div></div>
+</body>
+</html>

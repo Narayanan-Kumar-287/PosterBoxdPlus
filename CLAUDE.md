@@ -27,10 +27,12 @@ For live TMDB data on localhost, put `TMDB_API_KEY=...` in the git-ignored `.env
 - `src/rendering/posters/`: 22 poster style renderers (`floating-ticket.js`, `classic.js`, `editorial.js`, `polaroid.js`, `criterion.js`, `ticket.js`, `ios-glass.js`, `scoreboard.js`, `retro.js`, `marquee.js`, `vip-pass.js`, plus `brutalist.js`, `contact-sheet.js`, `glass-player.js`, `receipt.js`, `studio-editorial.js`, `studio-glass.js`; shared helpers in `studio-shared.js`).
 - `src/ui/editor.js`: iOS-style editor shell (tool tabs, sub-tabs, style thumbnails, swipe).
 - `src/ui/`: UI controller modules for search, design sliders, review form, asset pickers, and export.
+- `worker/`: Cloudflare Worker: `/api/tmdb` (TMDB proxy) and `/api/letterboxd` (review pages and boxd.it links only, see `worker/letterboxd.js`). Deploy with `cd worker && npx wrangler deploy`.
+- `tests/`: test tooling only (the app stays buildless): `npm test` runs the Letterboxd parser unit tests, `npm run test:ui` a Playwright smoke test at 320px, 390px and desktop. CI runs both (`.github/workflows/tests.yml`).
 
 ## Key Rules
 1. **Never introduce a build step or bundler**. Keep files vanilla ES Modules.
 2. **Safe Zone Constraints**: In 9:16 aspect ratio (`h === 1920`), all content elements must stay within the centered 1080×1610 safe zone (`Y = 155` to `Y = 1765`).
 3. **Movable Elements**: New visual components on posters must use `drawMovableGroup()` to support the interactive "Move & Resize" feature.
-4. **Version Bumping & Changelog**: Always bump the semantic version in `src/constants.js`, `index.html`, and `README.md` on each iteration, document changes in `CHANGELOG.md`, and execute/provide a git commit.
+4. **Changelog per change, version per release**: Commit each change with a clear message and note it under `## [Unreleased]` in `CHANGELOG.md`. Bump the semantic version only when releasing (merging `preview` into `main`): `APP_VERSION`, `RELEASE_DATE` and `CURRENT_RELEASE_NOTES` in `src/constants.js`, the version badges in `index.html`, the `README.md` badge, and `CACHE_NAME` in `sw.js` (otherwise installed apps keep the old cache); then move the Unreleased notes under the new version. Run the tests (`cd tests && npm test`, plus `npm run test:ui` for UI changes) before committing.
 

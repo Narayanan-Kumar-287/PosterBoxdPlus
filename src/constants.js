@@ -45,6 +45,8 @@ export const ARCHETYPE_KEYS = Object.keys(ARCHETYPE_NAMES);
 
 export const EXTENDED_REVIEW_ARCHETYPES = new Set(['polaroid', 'iosglass', 'vippass']);
 export const DEFAULT_REVIEW_CHARACTER_LIMIT = 220;
+// Imported reviews up to this length are used whole as the poster quote instead of being split.
+export const WHOLE_REVIEW_AS_QUOTE_LIMIT = 280;
 export const EXTENDED_REVIEW_CHARACTER_LIMIT = 500;
 export const DEFAULT_DETAILED_REVIEW_CHARACTER_LIMIT = 500;
 export const MIN_DETAILED_REVIEW_CHARACTER_LIMIT = 1;

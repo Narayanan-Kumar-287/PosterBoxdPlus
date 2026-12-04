@@ -159,13 +159,9 @@ export async function loadTmdbMediaDetails(id, mediaType, preserveCustomReview =
     state.episodeTitle = '';
     syncArchetypeUI();
 
-    // Set rating to actual TMDB score (vote_average / 2, rounded to nearest 0.5), or 0 (Unrated) if none
+    // "Your rating" is the user's own: start unrated rather than showing TMDB's audience average.
     if (!preserveCustomReview && !state.isFromLetterboxd) {
-      if (typeof details.vote_average === 'number' && details.vote_average > 0) {
-        state.rating = Math.max(0.5, Math.min(5, Math.round((details.vote_average / 2) * 2) / 2));
-      } else {
-        state.rating = 0;
-      }
+      state.rating = 0;
     }
 
     if (mediaType === 'tv') {

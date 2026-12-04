@@ -10,6 +10,7 @@ import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LETTERBOXD_PREFIX, fetchLetterboxdReviewPage } from '../worker/letterboxd.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PORT = Number(process.argv[2] || process.env.PORT || 8123);
@@ -92,6 +93,17 @@ const server = createServer(async (req, res) => {
   }
   if (url.pathname === TMDB_PREFIX || url.pathname.startsWith(`${TMDB_PREFIX}/`)) {
     await proxyTmdb(url, res);
+    return;
+  }
+  if (url.pathname === LETTERBOXD_PREFIX) {
+    // Same route as the Worker, so Letterboxd imports work on localhost too.
+    const result = await fetchLetterboxdReviewPage(url.searchParams.get('url'));
+    if (result.status !== 200) {
+      res.writeHead(result.status, { 'Content-Type': TYPES['.json'] }).end(JSON.stringify({ error: result.error }));
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': TYPES['.html'], 'X-Final-Url': result.finalUrl, 'Cache-Control': 'no-store' });
+    res.end(result.html);
     return;
   }
   if (url.pathname === '/sw.js') {

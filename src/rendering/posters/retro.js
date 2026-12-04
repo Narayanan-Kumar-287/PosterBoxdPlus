@@ -9,6 +9,7 @@ import {
   getDetailedReviewLines,
   getWrappedLines
 } from '../primitives.js';
+import { fitQuoteLines } from '../primitives.js';
 import { drawMovableGroup } from '../transforms.js';
 
 export function renderRetroPoster(ctx, w, h) {
@@ -94,11 +95,9 @@ export function renderRetroPoster(ctx, w, h) {
   curY += Math.round(62 * fs);
 
   if (state.review || (state.showDetailedReview && state.detailedReview)) {
-    const revPx = Math.round(35 * fs);
-    ctx.font = `italic ${revPx}px "Instrument Serif", serif`;
+    const { px: revPx, lines: lines } = fitQuoteLines(ctx, state.review ? `“${state.review}”` : '', artW, { basePx: Math.round(35 * fs), maxLines: 3, extraLines: 1, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
     ctx.fillStyle = '#1C1917';
     ctx.textAlign = 'center';
-    const lines = state.review ? getWrappedLines(ctx, `“${state.review}”`, artW, 3) : [];
     lines.forEach((l) => {
       curY += revPx + 6;
       ctx.fillText(l, w / 2, curY);

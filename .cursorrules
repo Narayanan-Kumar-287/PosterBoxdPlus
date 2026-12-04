@@ -13,5 +13,5 @@
 3. **Movable Elements**: Any newly added visual component must be wrapped inside `drawMovableGroup(ctx, id, label, baseBox, drawFn)` from `src/rendering/transforms.js` to ensure the interactive "Move & Resize" feature can manipulate it.
 4. **Footer Branding**: Use `drawFooterBrand(ctx, centerX, bottomY, isLightMode)` from `src/rendering/primitives.js` for bottom brand bars.
 5. **Local Development**: Run using a static HTTP server (e.g. `python -m http.server 8080` or `npx http-server -p 8080 -c-1`).
-6. **Version Bumping & Changelog**: Always bump semantic versioning (`APP_VERSION`, `RELEASE_DATE`, `CURRENT_RELEASE_NOTES` in `src/constants.js`, `index.html` badges, `README.md` badge) on each iteration, document changes in `CHANGELOG.md`, and generate a git commit.
+6. **Changelog per change, version per release**: Commit each change with a clear message and note it under `## [Unreleased]` in `CHANGELOG.md`. Bump the semantic version only when releasing (merging `preview` into `main`): `APP_VERSION`, `RELEASE_DATE` and `CURRENT_RELEASE_NOTES` in `src/constants.js`, the version badges in `index.html`, the `README.md` badge, and `CACHE_NAME` in `sw.js` (otherwise installed apps keep the old cache); then move the Unreleased notes under the new version. Run the tests (`cd tests && npm test`, plus `npm run test:ui` for UI changes) before committing.
 

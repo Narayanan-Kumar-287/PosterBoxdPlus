@@ -1,5 +1,5 @@
 import { state, resetMediaState } from '../state.js';
-import { getReviewCharacterLimit } from '../constants.js';
+import { getReviewCharacterLimit, WHOLE_REVIEW_AS_QUOTE_LIMIT } from '../constants.js';
 import { tmdbFetch } from '../services/tmdb.js';
 import {
   cleanLetterboxdRawTitle,
@@ -109,9 +109,14 @@ export async function applyLetterboxdReviewData(reviewData) {
       }
     }
 
-    // Keep one sentence on the poster and move every remaining sentence into details.
+    // A short review goes on the poster whole, as the quote (styles shrink it slightly to fit).
+    // A longer one keeps its first sentence as the quote and moves the rest into details.
     const fullReview = reviewLines.map(line => String(line || '').trim()).filter(Boolean).join(' ').trim();
-    if (fullReview) {
+    const wholeReviewLimit = Math.min(WHOLE_REVIEW_AS_QUOTE_LIMIT, getReviewCharacterLimit(state.archetype));
+    if (fullReview && fullReview.length <= wholeReviewLimit) {
+      state.review = fullReview;
+      state.detailedReview = '';
+    } else if (fullReview) {
       const sentences = typeof Intl.Segmenter === 'function'
         ? Array.from(new Intl.Segmenter(undefined, { granularity: 'sentence' }).segment(fullReview), part => part.segment.trim()).filter(Boolean)
         : (fullReview.match(/[^.!?…]+(?:[.!?…]+|$)/g) || [fullReview]).map(sentence => sentence.trim()).filter(Boolean);

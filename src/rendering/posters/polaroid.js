@@ -11,6 +11,7 @@ import {
   getDetailedReviewLines,
   getWrappedLines
 } from '../primitives.js';
+import { fitQuoteLines } from '../primitives.js';
 import { drawPosterQrCode } from '../qr-code.js';
 import { drawMovableGroup } from '../transforms.js';
 
@@ -82,9 +83,7 @@ export function renderPolaroidPoster(ctx, w, h) {
   curY += 22;
 
   if (state.review || (state.showDetailedReview && state.detailedReview)) {
-    const revPx = Math.round(35 * fs);
-    ctx.font = `italic ${revPx}px "Instrument Serif", serif`;
-    const lines = state.review ? getWrappedLines(ctx, `“${state.review}”`, artW, state.showQrCode ? 3 : 4) : [];
+    const { px: revPx, lines: lines } = fitQuoteLines(ctx, state.review ? `“${state.review}”` : '', artW, { basePx: Math.round(35 * fs), maxLines: state.showQrCode ? 3 : 4, extraLines: 2, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
     const detPx = Math.round(22 * fs);
     ctx.font = `400 ${detPx}px "Plus Jakarta Sans", sans-serif`;
     const dLines = getDetailedReviewLines(ctx, state.detailedReview, artW);

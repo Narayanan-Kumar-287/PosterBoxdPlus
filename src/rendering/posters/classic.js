@@ -12,6 +12,7 @@ import {
   getDetailedReviewLines,
   getWrappedLines
 } from '../primitives.js';
+import { fitQuoteLines } from '../primitives.js';
 import { drawPosterQrCode } from '../qr-code.js';
 import { drawMovableGroup } from '../transforms.js';
 
@@ -102,9 +103,7 @@ export function renderClassicPoster(ctx, w, h) {
   }
 
   if (state.review || (state.showDetailedReview && state.detailedReview)) {
-    const revPx = Math.round(36 * fs);
-    ctx.font = `italic ${revPx}px "Instrument Serif", serif`;
-    const rLines = state.review ? getWrappedLines(ctx, `“${state.review}”`, maxW - 20, 3) : [];
+    const { px: revPx, lines: rLines } = fitQuoteLines(ctx, state.review ? `“${state.review}”` : '', maxW - 20, { basePx: Math.round(36 * fs), maxLines: 3, extraLines: 2, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
     const detPx = Math.round(23 * fs);
     ctx.font = `400 ${detPx}px "Plus Jakarta Sans", sans-serif`;
     const dLines = getDetailedReviewLines(ctx, state.detailedReview, maxW - 30);

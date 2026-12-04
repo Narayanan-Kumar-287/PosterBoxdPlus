@@ -10,6 +10,15 @@ function getTmdbProxyBase() {
   return DEFAULT_TMDB_PROXY_BASE;
 }
 
+/**
+ * URL of PosterBoxd's own Letterboxd route on the same Worker (or the local dev server), or '' if none is set.
+ */
+export function getLetterboxdProxyUrl(reviewUrl) {
+  const base = getTmdbProxyBase();
+  if (!/\/api\/tmdb$/.test(base)) return '';
+  return `${base.replace(/\/api\/tmdb$/, '/api/letterboxd')}?url=${encodeURIComponent(reviewUrl)}`;
+}
+
 export async function tmdbFetch(endpoint, params = {}) {
   const url = new URL(`${getTmdbProxyBase()}${endpoint}`);
   Object.entries(params).forEach(([keyName, value]) => {

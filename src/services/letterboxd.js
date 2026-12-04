@@ -1,4 +1,5 @@
 import { state } from '../state.js';
+import { getLetterboxdProxyUrl } from './tmdb.js';
 
 export function getLetterboxdReviewUrl() {
   if (state.letterboxdUrl && /^https?:\/\/(www\.)?(letterboxd\.com|boxd\.it)\//i.test(state.letterboxdUrl)) {
@@ -222,12 +223,37 @@ async function fetchReviewFromMetadataServices(targetUrl, preloadedMeta) {
   return null;
 }
 
+/**
+ * Asks PosterBoxd's own Worker for the review page. Resolves to { html, finalUrl } or null.
+ */
+async function fetchViaPosterboxdProxy(reviewUrl) {
+  const proxyUrl = getLetterboxdProxyUrl(reviewUrl);
+  if (!proxyUrl) return null;
+  try {
+    const response = await fetch(proxyUrl, { headers: { Accept: 'text/html' }, signal: AbortSignal.timeout(8000) });
+    if (!response.ok) return null;
+    const html = await response.text();
+    if (!isLetterboxdReviewHtml(html)) return null;
+    return { html, finalUrl: response.headers.get('X-Final-Url') || reviewUrl };
+  } catch (error) {
+    return null;
+  }
+}
+
 export async function fetchLetterboxdReview(reviewUrl, corsAnywhereBase = 'https://cors.tyxc.org/') {
   let targetUrl = reviewUrl;
   let preloadedMeta = null;
+  let htmlText = '';
+
+  // 1. PosterBoxd's own Worker: most reliable, and it resolves boxd.it links itself.
+  const viaWorker = await fetchViaPosterboxdProxy(reviewUrl);
+  if (viaWorker) {
+    htmlText = viaWorker.html;
+    targetUrl = viaWorker.finalUrl;
+  }
 
   // Handle boxd.it short URLs
-  if (/boxd\.it/i.test(targetUrl)) {
+  if (!htmlText && /boxd\.it/i.test(targetUrl)) {
     const { resolvedUrl, metaData } = await resolveBoxdShortUrl(targetUrl);
     targetUrl = resolvedUrl;
     preloadedMeta = metaData;
@@ -256,8 +282,8 @@ export async function fetchLetterboxdReview(reviewUrl, corsAnywhereBase = 'https
     }
   ];
 
-  let htmlText = '';
-  for (const attempt of proxyAttempts) {
+  // 2. Public CORS proxies, only when the Worker could not help.
+  for (const attempt of (htmlText ? [] : proxyAttempts)) {
     try {
       const response = await fetch(attempt.url, { ...attempt.options, signal: AbortSignal.timeout(6000) });
       if (response.ok) {

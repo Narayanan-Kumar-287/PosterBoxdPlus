@@ -5,6 +5,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [Unreleased]
+
+### Added
+- **Letterboxd Route on the Worker** (`/api/letterboxd?url=`): PosterBoxd's own Cloudflare Worker fetches review pages, so imports no longer depend on free CORS proxies (still used as a fallback, then microlink and Jina). Only `letterboxd.com/<user>/film/<slug>/` pages and `boxd.it` links are allowed; challenge pages are rejected; responses are cached for 10 minutes so an edited rating shows up soon. The local dev server serves the same route.
+- **Long Reviews Fit**: quotes are fitted with `fitQuoteLines()` (in `primitives.js`): the whole quote at the style's own size if it fits, otherwise a little smaller (down to 75%) and, where the style has room, up to two extra lines, before anything is cut. Short quotes render exactly as before (pixel-checked on all 11 quote styles). A Letterboxd review of up to 280 characters is imported whole as the quote instead of first-sentence-plus-small-print (reported on r/Letterboxd).
+- **Tests** (`tests/`): parser and proxy allow-list unit tests, and a Playwright smoke test at 320px, 390px and desktop; run in GitHub Actions on `main`, `preview` and pull requests.
+
+### Changed
+- **Your Rating Starts Unrated**: title search and TV episodes no longer pre-fill TMDB's audience average as "your rating".
+- **Agent Rules**: version bumps happen per release (merging `preview` into `main`), not per change; `sw.js` `CACHE_NAME` is now part of the bump.
+
+### Fixed
+- **Review Pills on Phones**: an old `pointer: coarse` rule stretched the Review screen's pills to 40px tall (the round × buttons became ovals). They keep their size and get an invisible 40px tap area instead.
+
+---
+
 ## [v1.5.4] - 2026-12-04
 
 ### Changed

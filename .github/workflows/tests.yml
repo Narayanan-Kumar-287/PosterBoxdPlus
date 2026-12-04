@@ -1,0 +1,30 @@
+name: Tests
+
+on:
+  push:
+    branches: ["main", "preview"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - run: npm ci
+      - name: Unit tests (Letterboxd parser and proxy allow-list)
+        run: npm test
+      - run: npx playwright install --with-deps chromium
+      - name: UI smoke test (iPhone SE, iPhone 15, desktop)
+        run: npm run test:ui

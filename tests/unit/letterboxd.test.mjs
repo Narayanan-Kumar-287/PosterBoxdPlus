@@ -1,0 +1,126 @@
+// Unit tests for the Letterboxd review parser (src/services/letterboxd.js)
+// and the proxy's URL allow-list (worker/letterboxd.js). Run: cd tests && npm test
+import { test, before, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+
+const FIXTURE = readFileSync(new URL('../fixtures/letterboxd-review.html', import.meta.url), 'utf8');
+const page = (stars = '★★½') => FIXTURE.replaceAll('{{STARS}}', stars);
+const REVIEW_URL = 'https://letterboxd.com/testuser/film/test-film/';
+
+let lb, worker;
+before(async () => {
+  const dom = new JSDOM('');
+  globalThis.window = dom.window;
+  globalThis.document = dom.window.document;
+  globalThis.DOMParser = dom.window.DOMParser;
+  globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+  lb = await import('../../src/services/letterboxd.js');
+  worker = await import('../../worker/letterboxd.js');
+});
+
+const parse = (html) => new DOMParser().parseFromString(html, 'text/html');
+const response = (body, { ok = true, status = 200, headers = {}, url } = {}) => ({
+  ok, status, url, text: async () => body, json: async () => JSON.parse(body),
+  headers: { get: (name) => headers[name] ?? null }
+});
+/** Replaces fetch with a router: the first [pattern, reply] whose pattern matches the URL answers. */
+function mockFetch(routes) {
+  const calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    for (const [pattern, reply] of routes) if (pattern.test(String(url))) return reply();
+    throw new Error(`offline: ${url}`);
+  };
+  return calls;
+}
+beforeEach(() => mockFetch([]));
+
+test('reads every rating from ½ to 5 stars', () => {
+  const cases = [['½', 0.5], ['★', 1], ['★½', 1.5], ['★★', 2], ['★★½', 2.5], ['★★★', 3], ['★★★½', 3.5], ['★★★★', 4], ['★★★★½', 4.5], ['★★★★★', 5]];
+  for (const [stars, expected] of cases) {
+    assert.equal(lb.extractRatingFromReviewDocument(parse(page(stars))), expected, stars);
+  }
+});
+
+test('never reads the hidden sprite of all ten glyphs', () => {
+  // Remove the meta tags and the review's own glyph: only the sprite is left, so the review is unrated.
+  const unrated = page('★★½')
+    .replace(/<meta[^>]+(twitter:data2|og:title)[^>]*>/g, '')
+    .replace(/<span class="inline-symbol inline-rating">[\s\S]*?<\/span>/, '');
+  assert.equal(lb.extractRatingFromReviewDocument(parse(unrated)), 0);
+});
+
+test('falls back to the review glyph, then legacy rated-N markup', () => {
+  const noMeta = page('★★★★').replace(/<meta[^>]+(twitter:data2|og:title)[^>]*>/g, '');
+  assert.equal(lb.extractRatingFromReviewDocument(parse(noMeta)), 4);
+  assert.equal(lb.extractRatingFromReviewDocument(parse('<div class="review"><span class="rating rated-9">★★★★½</span></div>')), 4.5);
+});
+
+test('reads stars only from the start of a review title', () => {
+  assert.equal(lb.parseRatingFromReviewTitle('A ★★★½ review of The Drama (2026)'), 3.5);
+  assert.equal(lb.parseRatingFromReviewTitle('A ★½ review of ★★★★★ Movie (2020)'), 1.5);
+  assert.equal(lb.parseRatingFromReviewTitle('‘The Drama’ review by emzit • Letterboxd'), 0);
+});
+
+test('rejects Cloudflare challenges and proxy error pages', () => {
+  assert.equal(lb.isLetterboxdReviewHtml(page()), true);
+  assert.equal(lb.isLetterboxdReviewHtml('<html><title>Just a moment...</title>challenge-platform letterboxd</html>'), false);
+  assert.equal(lb.isLetterboxdReviewHtml('<html><body>Too many requests</body></html>'), false);
+});
+
+test('fetchLetterboxdReview: PosterBoxd worker first, and it resolves boxd.it', async () => {
+  const calls = mockFetch([[/\/api\/letterboxd\?/, () => response(page('★★★½'), { headers: { 'X-Final-Url': REVIEW_URL } })]]);
+  const review = await lb.fetchLetterboxdReview('https://boxd.it/abc');
+  assert.equal(review.rating, 3.5);
+  assert.equal(review.ratingFound, true);
+  assert.equal(review.url, REVIEW_URL);
+  assert.equal(review.movieTitle, 'Test Film');
+  assert.equal(review.releaseYear, '2026');
+  assert.equal(calls.length, 1, 'no public proxies when the worker answers');
+});
+
+test('fetchLetterboxdReview: worker down, a challenge page, then a working proxy', async () => {
+  mockFetch([
+    [/\/api\/letterboxd\?/, () => response('', { ok: false, status: 503 })],
+    [/proxy\.cors\.dev/, () => response('<html><title>Just a moment...</title>challenge-platform</html>')],
+    [/cors\.tyxc\.org/, () => response(page('★★'))]
+  ]);
+  const review = await lb.fetchLetterboxdReview(REVIEW_URL);
+  assert.equal(review.rating, 2);
+});
+
+test('fetchLetterboxdReview: only metadata available (microlink)', async () => {
+  mockFetch([[/microlink/, () => response(JSON.stringify({ data: { title: 'A ★★★★½ review of Test Film (2026)', author: 'testuser', description: 'Short.' } }))]]);
+  const review = await lb.fetchLetterboxdReview(REVIEW_URL);
+  assert.equal(review.rating, 4.5);
+  assert.equal(review.movieTitle, 'Test Film');
+});
+
+test('fetchLetterboxdReview: nothing reachable returns null (never a made-up rating)', async () => {
+  mockFetch([]);
+  assert.equal(await lb.fetchLetterboxdReview(REVIEW_URL), null);
+});
+
+test('worker allow-list: only review pages and boxd.it', () => {
+  const n = worker.normaliseLetterboxdUrl;
+  assert.equal(n('https://letterboxd.com/emzit/film/the-drama'), 'https://letterboxd.com/emzit/film/the-drama/');
+  assert.equal(n('https://www.letterboxd.com/emzit/film/the-drama/2/'), 'https://letterboxd.com/emzit/film/the-drama/2/');
+  assert.equal(n('https://boxd.it/gUpRkb'), 'https://boxd.it/gUpRkb');
+  for (const bad of ['https://evil.com/emzit/film/x/', 'https://letterboxd.com/settings/', 'https://letterboxd.com.evil.com/emzit/film/x/', 'javascript:alert(1)', '']) {
+    assert.equal(n(bad), null, bad);
+  }
+});
+
+test('worker fetch: follows boxd.it to a review, refuses anything else', async () => {
+  const ok = await worker.fetchLetterboxdReviewPage('https://boxd.it/abc', async () => response(page(), { url: REVIEW_URL }));
+  assert.equal(ok.status, 200);
+  assert.equal(ok.finalUrl, REVIEW_URL);
+  const elsewhere = await worker.fetchLetterboxdReviewPage('https://boxd.it/abc', async () => response(page(), { url: 'https://letterboxd.com/film/x/' }));
+  assert.equal(elsewhere.status, 400);
+  const challenge = await worker.fetchLetterboxdReviewPage(REVIEW_URL, async () => response('<html><title>Just a moment...</title></html>', { url: REVIEW_URL }));
+  assert.equal(challenge.status, 502);
+  const notAllowed = await worker.fetchLetterboxdReviewPage('https://example.com/', async () => { throw new Error('must not fetch'); });
+  assert.equal(notAllowed.status, 400);
+});

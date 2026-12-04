@@ -1,0 +1,15 @@
+{
+  "name": "posterboxd-tests",
+  "private": true,
+  "description": "Tests for PosterBoxd. The app itself has no build step; this folder only holds test tooling.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"unit/*.test.mjs\"",
+    "test:ui": "node --test \"ui/*.test.mjs\"",
+    "test:all": "node --test \"unit/*.test.mjs\" \"ui/*.test.mjs\""
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3",
+    "playwright": "1.63.0"
+  }
+}

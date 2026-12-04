@@ -212,7 +212,8 @@ input[type="range"]:disabled { opacity: 0.4; }
 
 /* Finger-sized secondary controls on touch screens */
 @media (pointer: coarse) {
-  .medium-pill, #clear-rating-btn, #clear-review-btn, #clear-detailed-review-btn, #auto-fill-review-btn { min-height: 40px; }
+  /* Review pills keep their 28px look; .field-action has its own 40px tap area. */
+  .medium-pill { min-height: 40px; }
   #close-whats-new-btn, #close-pwa-modal-btn, #pwa-dismiss-update-btn { min-width: 40px; min-height: 40px; }
 }
 @media (display-mode: standalone) {
@@ -653,8 +654,10 @@ body.editor-open .ios-tabbar { display: none; }
 .field-action { background: var(--ios-surface-2); color: #AEAEB2; transition: background 0.15s ease, color 0.15s ease; }
 .field-action i { font-size: 11px; }
 /* Icon-only clear: a 28px circle with a 40px tap area. */
-.field-action--icon { position: relative; width: 1.75rem; padding: 0; justify-content: center; }
-.field-action--icon::before { content: ""; position: absolute; inset: -6px; }
+.field-action { position: relative; }
+.field-action::before { content: ""; position: absolute; inset: -6px -2px; } /* 40px tap area */
+.field-action--icon { width: 1.75rem; padding: 0; justify-content: center; }
+.field-action--icon::before { inset: -6px; }
 .field-action:hover { color: #FFFFFF; }
 .field-action--accent { color: var(--ios-tint); background: rgba(0, 224, 84, 0.12); }
 .field-action--accent:hover { color: var(--ios-tint); background: rgba(0, 224, 84, 0.2); }

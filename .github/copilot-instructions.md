@@ -13,5 +13,5 @@
 - Always use `drawFooterBrand(ctx, centerX, bottomY, isLightMode)` from `src/rendering/primitives.js` for the bottom branding bar.
 - In 9:16 aspect ratio (`h === 1920`), all visible layout elements must sit within the 1080×1610 safe zone (`Y = 155` to `Y = 1765`).
 - Never introduce Node.js-only packages or bundler-specific syntax (`require`, `process.env`, JSX, or TypeScript syntax) into client files in `src/`.
-- Always bump the semantic version in `src/constants.js`, `index.html`, and `README.md` on each iteration, document modifications in `CHANGELOG.md`, and prepare/execute a git commit.
+- **Changelog per change, version per release**: Commit each change with a clear message and note it under `## [Unreleased]` in `CHANGELOG.md`. Bump the semantic version only when releasing (merging `preview` into `main`): `APP_VERSION`, `RELEASE_DATE` and `CURRENT_RELEASE_NOTES` in `src/constants.js`, the version badges in `index.html`, the `README.md` badge, and `CACHE_NAME` in `sw.js` (otherwise installed apps keep the old cache); then move the Unreleased notes under the new version. Run the tests (`cd tests && npm test`, plus `npm run test:ui` for UI changes) before committing.
 

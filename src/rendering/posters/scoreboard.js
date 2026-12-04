@@ -12,6 +12,7 @@ import {
   getDetailedReviewLines,
   getWrappedLines
 } from '../primitives.js';
+import { fitQuoteLines } from '../primitives.js';
 import { drawPosterQrCode } from '../qr-code.js';
 import { drawMovableGroup } from '../transforms.js';
 
@@ -118,9 +119,7 @@ export function renderScoreboardPoster(ctx, w, h) {
 
   const quoteY = centerBlockTopY + totalScoreBlockH + Math.round(58 * fs);
   const quoteText = state.review || '';
-  const revPx = Math.round(42 * fs);
-  ctx.font = `italic ${revPx}px "Instrument Serif", serif`;
-  const qLines = quoteText ? getWrappedLines(ctx, `“${quoteText}”`, innerW, 3) : [];
+  const { px: revPx, lines: qLines } = fitQuoteLines(ctx, quoteText ? `“${quoteText}”` : '', innerW, { basePx: Math.round(42 * fs), maxLines: 3, extraLines: 2, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
   const detPx = Math.round(23 * fs);
   ctx.font = `400 ${detPx}px "Plus Jakarta Sans", sans-serif`;
   const dLines = getDetailedReviewLines(ctx, state.detailedReview, innerW - 30);

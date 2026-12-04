@@ -238,9 +238,7 @@ async function selectTvEpisode(seasonNumber, episodeNumber, episodeSelect, prese
       const minutes = episode.runtime % 60;
       state.runtime = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
     }
-    if (!preserveRating && typeof episode.vote_average === 'number' && episode.vote_average > 0) {
-      state.rating = Math.max(0.5, Math.min(5, Math.round((episode.vote_average / 2) * 2) / 2));
-    }
+    // Episodes keep the user's own rating; TMDB's episode average is not "your rating".
 
     if (episode.still_path) {
       const stillUrl = `https://image.tmdb.org/t/p/w1280${episode.still_path}`;

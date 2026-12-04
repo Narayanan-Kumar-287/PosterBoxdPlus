@@ -29,8 +29,10 @@ PosterBoxdPlus/
 ├── CHANGELOG.md                # Semantic versioning release log
 ├── README.md                   # Public documentation & user guide
 ├── worker/
-│   ├── index.js                # Cloudflare Worker TMDB caching proxy
+│   ├── index.js                # Cloudflare Worker: /api/tmdb (TMDB proxy) and /api/letterboxd
+│   ├── letterboxd.js           # Letterboxd review fetch + allow-list (shared with scripts/dev-server.mjs)
 │   └── wrangler.toml           # Cloudflare Worker configuration
+├── tests/                      # Test tooling only (app stays buildless): unit/ parser tests, ui/ Playwright smoke test
 └── src/
     ├── main.js                 # Application entry point & bootstrapping
     ├── state.js                # Global state store (`state`) and reset routines
@@ -117,10 +119,10 @@ Open `http://localhost:8080` in any browser.
 
 ## 5. Coding Standards & Agent Guidelines
 
-1. **Do Not Introduce a Build System**: Keep the project 100% buildless vanilla ES Modules. Do not add `npm`, `package.json` build scripts, bundlers (Vite/Webpack), or TypeScript transpile steps unless explicitly requested by the user.
+1. **Do Not Introduce a Build System**: Keep the project 100% buildless vanilla ES Modules. Do not add `npm`, `package.json` build scripts, bundlers (Vite/Webpack), or TypeScript transpile steps unless explicitly requested by the user. The one exception is `tests/`, which has its own `package.json` for test tooling (jsdom, Playwright); nothing in it is part of the app or its deploy.
 2. **Preserve Comments & Formatting**: Maintain existing documentation, architecture comments, and inline documentation integrity.
 3. **Line Endings & File Editing**: On Windows workstations, source files may use CRLF (`\r\n`). Prefer single-line `Target` replacements or complete file writes (`write_file` with `Overwrite: true`) to avoid CRLF mismatch failures.
 4. **Interactive Transforms**: Every major movable group on the canvas must be wrapped in `drawMovableGroup(ctx, id, label, baseBox, drawFn)` in `src/rendering/transforms.js` so that touch/mouse drag & resize controls function properly.
 5. **Footer Branding**: Always use `drawFooterBrand(ctx, cx, bottomY, isLightMode)` from `src/rendering/primitives.js`, which automatically enforces the safe-zone boundary in 9:16 Story format.
-6. **Version Bumping, Changelog & Git Commit**: On each feature change or iteration, always bump the semantic version in `src/constants.js` (`APP_VERSION`, `RELEASE_DATE`, `CURRENT_RELEASE_NOTES`), `index.html` (version badges), and `README.md` (version badge). Update `CHANGELOG.md` with detailed release notes following Keep a Changelog convention, and prepare/execute a git commit for the changes.
+6. **Changelog per change, version per release**: Commit each change with a clear message and note it (Keep a Changelog style) under `## [Unreleased]` in `CHANGELOG.md`. Bump the semantic version only when releasing (merging `preview` into `main`): `APP_VERSION`, `RELEASE_DATE` and `CURRENT_RELEASE_NOTES` in `src/constants.js`, the version badges in `index.html`, the `README.md` badge, and `CACHE_NAME` in `sw.js` (otherwise installed apps keep the old cache); then move the Unreleased notes under the new version. Run the tests (`cd tests && npm test`, plus `npm run test:ui` for UI changes) before committing.
 
