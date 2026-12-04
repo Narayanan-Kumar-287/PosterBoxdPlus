@@ -72,6 +72,156 @@ export async function resolveBoxdShortUrl(shortUrl) {
   return { resolvedUrl: shortUrl, metaData: null };
 }
 
+/**
+ * Converts a Letterboxd star string ("★★★½", "½") to a number from 0 to 5.
+ * Returns 0 when the text holds no stars.
+ */
+export function parseStarRating(text) {
+  const value = String(text || '');
+  const fullStars = (value.match(/★/g) || []).length;
+  const halfStar = /½/.test(value) ? 0.5 : 0;
+  return Math.min(5, fullStars + halfStar);
+}
+
+/**
+ * Reads the stars from a review title such as "A ★★½ review of Project Hail Mary (2026)".
+ * Only the part before "review of" is used, so stars in a film's own title are ignored.
+ */
+export function parseRatingFromReviewTitle(rawTitle) {
+  const match = String(rawTitle || '').replace(/\u00A0/g, ' ').match(/^\s*(?:A\s+)?([★½\s]+)\s*review\s+of\s/i);
+  return match ? parseStarRating(match[1]) : 0;
+}
+
+/**
+ * Finds the reviewer's own rating on a parsed Letterboxd review page.
+ * Every page carries a hidden sprite with all ten rating glyphs (½ to ★★★★★),
+ * so the rating must come from the review's metadata or its own glyph, never from the page as a whole.
+ */
+export function extractRatingFromReviewDocument(documentNode) {
+  const meta = name => documentNode.querySelector(`meta[name="${name}"], meta[property="${name}"]`)?.getAttribute('content') || '';
+
+  // 1. Twitter card: twitter:label2 "Rating" / twitter:data2 "★★★½".
+  if (/rating/i.test(meta('twitter:label2'))) {
+    const fromCard = parseStarRating(meta('twitter:data2'));
+    if (fromCard > 0) return fromCard;
+  }
+
+  // 2. og:title "A ★★★½ review of The Drama (2026)".
+  const fromTitle = parseRatingFromReviewTitle(meta('og:title'));
+  if (fromTitle > 0) return fromTitle;
+
+  // 3. The glyph next to the review (not the sprite, whose glyphs carry ids).
+  const scope = documentNode.querySelector('.film-viewing-info-wrapper, .review, .js-review') || documentNode;
+  const glyph = scope.querySelector('.inline-rating svg[aria-label], svg.-rating[aria-label]:not([id^="icon-rating"])');
+  if (glyph) {
+    const fromGlyph = parseStarRating(glyph.getAttribute('aria-label'));
+    if (fromGlyph > 0) return fromGlyph;
+  }
+
+  // 4. Older markup: <span class="rating rated-7">.
+  const legacy = scope.querySelector('.rating[class*="rated-"]');
+  const ratedMatch = legacy?.className?.match(/rated-(\d+)/);
+  if (ratedMatch) return Math.min(5, Number(ratedMatch[1]) / 2);
+
+  return 0;
+}
+
+/**
+ * True when a proxy returned a real Letterboxd page rather than a Cloudflare challenge or an error page.
+ */
+export function isLetterboxdReviewHtml(text) {
+  if (!text || !/<html/i.test(text)) return false;
+  if (/Just a moment\.\.\.|cf-challenge|challenge-platform/i.test(text) && !/og:title/i.test(text)) return false;
+  return /letterboxd/i.test(text) && /property="og:title"|name="twitter:data1"/i.test(text);
+}
+
+function reviewerFromUrl(targetUrl) {
+  try {
+    const pathParts = new URL(targetUrl).pathname.split('/').filter(Boolean);
+    if (pathParts.length >= 2 && pathParts[1] === 'film') return pathParts[0];
+  } catch (error) {
+    // Keep the reviewer empty when the URL is malformed.
+  }
+  return '';
+}
+
+function reviewFromMicrolinkMeta(targetUrl, meta) {
+  if (!meta || !meta.title) return null;
+  const rawTitle = meta.title || '';
+  const { title: movieTitle, year: releaseYear } = cleanLetterboxdRawTitle(rawTitle);
+  if (!movieTitle) return null;
+  const rating = parseRatingFromReviewTitle(rawTitle);
+  const description = (meta.description || '').trim();
+  return {
+    url: targetUrl,
+    movieTitle,
+    releaseYear,
+    reviewer: meta.author || reviewerFromUrl(targetUrl),
+    rating,
+    ratingFound: rating > 0,
+    isLiked: false,
+    watchedDate: meta.date ? new Date(meta.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '',
+    reviewLines: description ? [description] : [],
+    reviewBody: description,
+    posterImg: meta.image?.url || ''
+  };
+}
+
+/**
+ * Fallbacks for when no proxy returns the page: microlink metadata, then the Jina reader.
+ */
+async function fetchReviewFromMetadataServices(targetUrl, preloadedMeta) {
+  const fromPreloaded = reviewFromMicrolinkMeta(targetUrl, preloadedMeta);
+  if (fromPreloaded) return fromPreloaded;
+
+  try {
+    const res = await fetch(`https://api.microlink.io?url=${encodeURIComponent(targetUrl)}`, {
+      signal: AbortSignal.timeout(6000)
+    });
+    if (res.ok) {
+      const json = await res.json();
+      const fromMicrolink = reviewFromMicrolinkMeta(targetUrl, json.data);
+      if (fromMicrolink) return fromMicrolink;
+    }
+  } catch (e) {}
+
+  try {
+    const jinaRes = await fetch(`https://r.jina.ai/${targetUrl}`, { signal: AbortSignal.timeout(6000) });
+    if (jinaRes.ok) {
+      const jinaText = await jinaRes.text();
+      const rawTitleMatch = jinaText.match(/Title:\s*(?:A\s+)?([★☆½\s]*review of\s+.*)/i) || jinaText.match(/Title:\s*(.+)/i);
+      const rawTitle = rawTitleMatch ? rawTitleMatch[1] : '';
+      const { title: movieTitle, year: releaseYear } = cleanLetterboxdRawTitle(rawTitle);
+      const rating = parseRatingFromReviewTitle(rawTitle);
+
+      const imgMatch = jinaText.match(/!\[Image \d+:[^\]]*\]\((https:\/\/a\.ltrbxd\.com\/resized\/film-poster\/[^)]+)\)/);
+      const posterImg = imgMatch ? imgMatch[1] : '';
+
+      const reviewBlock = jinaText.match(/### [^\n]+ review published on Letterboxd:\n\n([\s\S]*?)(?=\n\n\[\d+ likes|\n\n## |\n\nRemove Ads|\s*$)/i);
+      const reviewBody = reviewBlock ? reviewBlock[1].trim() : '';
+      const reviewLines = reviewBody ? reviewBody.split(/\n\s*\n/).map(l => l.trim()).filter(Boolean) : [];
+
+      if (movieTitle) {
+        return {
+          url: targetUrl,
+          movieTitle,
+          releaseYear,
+          reviewer: reviewerFromUrl(targetUrl),
+          rating,
+          ratingFound: rating > 0,
+          isLiked: false,
+          watchedDate: '',
+          reviewLines,
+          reviewBody,
+          posterImg
+        };
+      }
+    }
+  } catch (jinaErr) {}
+
+  return null;
+}
+
 export async function fetchLetterboxdReview(reviewUrl, corsAnywhereBase = 'https://cors.tyxc.org/') {
   let targetUrl = reviewUrl;
   let preloadedMeta = null;
@@ -112,7 +262,8 @@ export async function fetchLetterboxdReview(reviewUrl, corsAnywhereBase = 'https
       const response = await fetch(attempt.url, { ...attempt.options, signal: AbortSignal.timeout(6000) });
       if (response.ok) {
         const text = await response.text();
-        if (text && text.includes('<html')) {
+        // Skip Cloudflare challenges and proxy error pages: they parse as HTML but hold no review.
+        if (isLetterboxdReviewHtml(text)) {
           htmlText = text;
           break;
         }
@@ -122,109 +273,9 @@ export async function fetchLetterboxdReview(reviewUrl, corsAnywhereBase = 'https
     }
   }
 
-  // If HTML could not be fetched through public proxies, fall back to metadata from microlink
-  if (!htmlText && preloadedMeta && preloadedMeta.title) {
-    const rawTitle = preloadedMeta.title || '';
-    const { title: movieTitle, year: releaseYear } = cleanLetterboxdRawTitle(rawTitle);
-    const starMatches = (rawTitle.match(/★/g) || []).length;
-    const halfStar = /½/.test(rawTitle) ? 0.5 : 0;
-    const rating = starMatches > 0 || halfStar > 0 ? starMatches + halfStar : 0;
-    const reviewer = preloadedMeta.author || '';
-    const description = (preloadedMeta.description || '').trim();
-    const reviewLines = description ? [description] : [];
-    const posterImg = preloadedMeta.image?.url || '';
-
-    return {
-      url: targetUrl,
-      movieTitle,
-      releaseYear,
-      reviewer,
-      rating,
-      isLiked: false,
-      watchedDate: preloadedMeta.date ? new Date(preloadedMeta.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '',
-      reviewLines,
-      reviewBody: description,
-      posterImg
-    };
-  }
-
   if (!htmlText) {
-    // If microlink wasn't called yet (e.g. was already full letterboxd.com URL), try it now as fallback
-    try {
-      const res = await fetch(`https://api.microlink.io?url=${encodeURIComponent(targetUrl)}`, {
-        signal: AbortSignal.timeout(6000)
-      });
-      if (res.ok) {
-        const json = await res.json();
-        const m = json.data;
-        if (m && m.title) {
-          const rawTitle = m.title || '';
-          const { title: movieTitle, year: releaseYear } = cleanLetterboxdRawTitle(rawTitle);
-          const starMatches = (rawTitle.match(/★/g) || []).length;
-          const halfStar = /½/.test(rawTitle) ? 0.5 : 0;
-          const rating = starMatches > 0 || halfStar > 0 ? starMatches + halfStar : 0;
-          const reviewer = m.author || '';
-          const description = (m.description || '').trim();
-          const reviewLines = description ? [description] : [];
-          const posterImg = m.image?.url || '';
-
-          return {
-            url: targetUrl,
-            movieTitle,
-            releaseYear,
-            reviewer,
-            rating,
-            isLiked: false,
-            watchedDate: m.date ? new Date(m.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '',
-            reviewLines,
-            reviewBody: description,
-            posterImg
-          };
-        }
-      }
-    } catch (e) {}
-
-    try {
-      const jinaRes = await fetch(`https://r.jina.ai/${targetUrl}`, { signal: AbortSignal.timeout(6000) });
-      if (jinaRes.ok) {
-        const jinaText = await jinaRes.text();
-        const rawTitleMatch = jinaText.match(/Title:\s*(?:A\s+)?([★☆½\s]*review of\s+.*)/i) || jinaText.match(/Title:\s*(.+)/i);
-        const rawTitle = rawTitleMatch ? rawTitleMatch[1] : '';
-        const { title: movieTitle, year: releaseYear } = cleanLetterboxdRawTitle(rawTitle);
-        const starMatches = (rawTitle.match(/★/g) || []).length;
-        const halfStar = /½/.test(rawTitle) ? 0.5 : 0;
-        const rating = starMatches > 0 || halfStar > 0 ? starMatches + halfStar : 0;
-
-        let reviewer = '';
-        try {
-          const pathParts = new URL(targetUrl).pathname.split('/').filter(Boolean);
-          if (pathParts.length >= 2 && pathParts[1] === 'film') reviewer = pathParts[0];
-        } catch (e) {}
-
-        const imgMatch = jinaText.match(/!\[Image \d+:[^\]]*\]\((https:\/\/a\.ltrbxd\.com\/resized\/film-poster\/[^)]+)\)/);
-        const posterImg = imgMatch ? imgMatch[1] : '';
-
-        const reviewBlock = jinaText.match(/### [^\n]+ review published on Letterboxd:\n\n([\s\S]*?)(?=\n\n\[\d+ likes|\n\n## |\n\nRemove Ads|\s*$)/i);
-        const reviewBody = reviewBlock ? reviewBlock[1].trim() : '';
-        const reviewLines = reviewBody ? reviewBody.split(/\n\s*\n/).map(l => l.trim()).filter(Boolean) : [];
-
-        if (movieTitle) {
-          return {
-            url: targetUrl,
-            movieTitle,
-            releaseYear,
-            reviewer,
-            rating,
-            isLiked: false,
-            watchedDate: '',
-            reviewLines,
-            reviewBody,
-            posterImg
-          };
-        }
-      }
-    } catch (jinaErr) {}
-
+    const fallback = await fetchReviewFromMetadataServices(targetUrl, preloadedMeta);
+    if (fallback) return fallback;
     console.error('Failed to fetch Letterboxd HTML through proxies');
     return null;
   }
@@ -236,6 +287,7 @@ export async function fetchLetterboxdReview(reviewUrl, corsAnywhereBase = 'https
       documentNode.querySelector('.headline-1.film-title-wrapper a')?.textContent.trim() ||
       documentNode.querySelector('.film-title-wrapper a')?.textContent.trim() ||
       documentNode.querySelector('.inline-production-masthead .name a')?.textContent.trim() ||
+      documentNode.querySelector('.inline-production-masthead .primaryname a')?.textContent.trim() ||
       documentNode.querySelector('meta[property="og:title"]')?.getAttribute('content') ||
       '';
     const rawYear =
@@ -243,32 +295,19 @@ export async function fetchLetterboxdReview(reviewUrl, corsAnywhereBase = 'https
       documentNode.querySelector('.releasedate a')?.textContent.trim() ||
       '';
     const { title: movieTitle, year: releaseYear } = cleanLetterboxdRawTitle(rawTitle, rawYear);
+    if (!movieTitle) {
+      // The page parsed but holds no film; use the metadata services instead.
+      return await fetchReviewFromMetadataServices(targetUrl, preloadedMeta);
+    }
 
     let reviewer =
       documentNode.querySelector('.person-summary .name span')?.textContent.trim() ||
       documentNode.querySelector('.name')?.textContent.trim() ||
       documentNode.querySelector('.user-name')?.textContent.trim() ||
       '';
-    if (!reviewer && targetUrl) {
-      try {
-        const pathParts = new URL(targetUrl).pathname.split('/').filter(Boolean);
-        if (pathParts.length >= 2 && pathParts[1] === 'film') reviewer = pathParts[0];
-      } catch (error) {
-        // Keep the reviewer empty when the URL is malformed.
-      }
-    }
+    if (!reviewer) reviewer = reviewerFromUrl(targetUrl);
 
-    let rating = 0;
-    const ratingElement = documentNode.querySelector('.rating');
-    const ratedMatch = ratingElement?.className?.match(/rated-(\d+)/);
-    if (ratedMatch && ratedMatch[1]) {
-      rating = Number(ratedMatch[1]) / 2;
-    } else {
-      const starText = ratingElement?.textContent || documentNode.querySelector('meta[name="twitter:data2"]')?.getAttribute('content') || '';
-      const fullStars = (starText.match(/★/g) || []).length;
-      const halfStar = /½/.test(starText) ? 0.5 : 0;
-      if (fullStars > 0 || halfStar > 0) rating = fullStars + halfStar;
-    }
+    const rating = extractRatingFromReviewDocument(documentNode);
 
     const isLiked = Boolean(
       documentNode.querySelector('.icon-liked') ||
@@ -305,6 +344,7 @@ export async function fetchLetterboxdReview(reviewUrl, corsAnywhereBase = 'https
       releaseYear,
       reviewer,
       rating,
+      ratingFound: rating > 0,
       isLiked,
       watchedDate,
       reviewLines,

@@ -5,6 +5,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [v1.5.1] - 2026-12-04
+
+### Fixed
+- **Wrong Imported Ratings** (reported on r/Letterboxd): ratings from Letterboxd reviews were often 5★. When a public CORS proxy returned a Cloudflare challenge instead of the review, the page was accepted, parsed to an empty title, and the URL-slug fallback reused the previous poster's rating (the startup demo posters are 5★). The rating was then locked, so it could not be corrected.
+- **Rating Not Updating** after changing it on Letterboxd: same cause as above.
+
+### Changed
+- **Rating Parser** (`src/services/letterboxd.js`): reads the reviewer's rating from `twitter:data2`, then the `og:title` stars, then the review's own glyph, then legacy `rated-N` markup. It never reads the hidden sprite of all ten rating glyphs on every page. New exports: `parseStarRating`, `parseRatingFromReviewTitle`, `extractRatingFromReviewDocument`, `isLetterboxdReviewHtml`.
+- **Proxy Validation**: proxy responses must look like a Letterboxd page; challenge and error pages move on to the next proxy, then to microlink and Jina.
+- **Rating Lock**: a Letterboxd import locks the rating only when it was actually read (`state.isRatingLocked`). Otherwise the import says so and the rating stays editable. History entries saved before v1.5.1 are editable.
+
+---
+
 ## [v1.5.0] - 2026-11-12
 
 ### Added

@@ -86,6 +86,7 @@ export const state = {
     venue: true
   },
   isFromLetterboxd: false,
+  isRatingLocked: false,
   letterboxdUrl: '',
   backdropBrightness: 55,
   backdropBlur: 14,

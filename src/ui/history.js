@@ -86,6 +86,8 @@ export function renderHistoryListUI() {
         detailedReviewCharacterLimits: item.detailedReviewCharacterLimits || state.detailedReviewCharacterLimits,
         showDetailedReview: item.showDetailedReview !== undefined ? item.showDetailedReview : true,
         isFromLetterboxd: Boolean(item.isFromLetterboxd),
+        // Entries saved before v1.5.1 may hold a wrong rating, so they stay editable.
+        isRatingLocked: Boolean(item.isRatingLocked),
         letterboxdUrl: item.letterboxdUrl || '',
         showQrCode: Boolean(item.showQrCode),
         posterOffsetX: item.posterOffsetX || 0,

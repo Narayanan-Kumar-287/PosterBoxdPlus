@@ -54,6 +54,7 @@ export function recordCurrentFetchToHistory() {
     detailedReviewCharacterLimits: state.detailedReviewCharacterLimits,
     showDetailedReview: state.showDetailedReview,
     isFromLetterboxd: state.isFromLetterboxd,
+    isRatingLocked: state.isRatingLocked,
     letterboxdUrl: state.letterboxdUrl,
     showQrCode: state.showQrCode,
     posterOffsetX: state.posterOffsetX || 0,

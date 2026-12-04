@@ -319,7 +319,7 @@ function updateHeartButtonUI(isLiked) {
 }
 
 export function syncRatingPaneFreeze() {
-  const isFrozen = Boolean(state.isFromLetterboxd);
+  const isFrozen = Boolean(state.isFromLetterboxd && state.isRatingLocked);
   const ratingRange = document.getElementById('rating-range');
   const clearBtn = document.getElementById('clear-rating-btn');
   const starsElement = document.getElementById('interactive-stars');
@@ -488,7 +488,7 @@ export function initReviewForm() {
   const starsElement = document.getElementById('interactive-stars');
   if (starsElement) {
     const handleStarPointer = (clientX, commit = false) => {
-      if (state.isFromLetterboxd) return;
+      if (state.isFromLetterboxd && state.isRatingLocked) return;
       const rect = starsElement.getBoundingClientRect();
       const relativeX = Math.max(0, Math.min(rect.width, clientX - rect.left));
       const snapped = Math.max(0.5, Math.min(5, Math.ceil((relativeX / rect.width) * 10) / 2));
@@ -507,7 +507,7 @@ export function initReviewForm() {
   }
 
   document.getElementById('rating-range')?.addEventListener('input', (event) => {
-    if (state.isFromLetterboxd) return;
+    if (state.isFromLetterboxd && state.isRatingLocked) return;
     state.rating = parseFloat(event.target.value);
     updateStarRatingUI(state.rating);
     scheduleCanvasRender();
@@ -516,7 +516,7 @@ export function initReviewForm() {
   });
 
   document.getElementById('clear-rating-btn')?.addEventListener('click', () => {
-    if (state.isFromLetterboxd) return;
+    if (state.isFromLetterboxd && state.isRatingLocked) return;
     state.rating = 0;
     updateStarRatingUI(0);
     scheduleCanvasRender();

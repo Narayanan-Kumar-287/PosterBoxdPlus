@@ -21,6 +21,7 @@ export async function loadDemoPreset(key, isExplicit = false) {
   updateNavigationButtonsDisabledState();
 
   state.isFromLetterboxd = false;
+  state.isRatingLocked = false;
   state.letterboxdUrl = '';
   state.showQrCode = false;
   syncQrToggleVisibility();
@@ -140,6 +141,7 @@ export async function loadTmdbMediaDetails(id, mediaType, preserveCustomReview =
       watchedDate: state.watchedDate,
       username: state.username,
       isFromLetterboxd: state.isFromLetterboxd,
+      isRatingLocked: state.isRatingLocked,
       letterboxdUrl: state.letterboxdUrl,
       showQrCode: state.showQrCode
     } : null;
@@ -219,6 +221,7 @@ export async function loadTmdbMediaDetails(id, mediaType, preserveCustomReview =
 
     if (!preserveCustomReview) {
       state.isFromLetterboxd = false;
+      state.isRatingLocked = false;
       state.letterboxdUrl = '';
       state.showQrCode = false;
       state.review = buildRelevantMovieReview(state.title, state.director, state.cast, state.genre, state.mediaType, state.rating);

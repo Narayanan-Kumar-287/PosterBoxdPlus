@@ -30,7 +30,7 @@ export async function applyLetterboxdReviewData(reviewData) {
     let movieTitle = reviewData.movieTitle || '';
     let releaseYear = reviewData.releaseYear || '';
     let reviewer = reviewData.reviewer || '';
-    let rating = Number(reviewData.rating) || 0;
+    let rating = Math.min(5, Math.max(0, Number(reviewData.rating) || 0));
     let isLiked = Boolean(reviewData.isLiked);
     let watchedDate = reviewData.watchedDate || '';
     let reviewLines = reviewData.reviewLines || [];
@@ -57,7 +57,7 @@ export async function applyLetterboxdReviewData(reviewData) {
       genre = reviewData.movie?.genre || genre;
       runtime = reviewData.movie?.runtime || runtime;
       reviewer = reviewData.reviewer?.name || reviewer;
-      rating = Number(reviewData.review?.ratingStars ?? rating) || 0;
+      rating = Math.min(5, Math.max(0, Number(reviewData.review?.ratingStars ?? rating) || 0));
       watchedDate = reviewData.review?.date || '';
       reviewLines = cleanLetterboxdParagraphs(reviewData.review?.paragraphs || []);
       reviewUrl = reviewData.url || '';
@@ -93,7 +93,10 @@ export async function applyLetterboxdReviewData(reviewData) {
       localStorage.setItem('posterboxd_username', reviewer);
     }
     const importedRating = rating;
+    // Lock the rating only when it was actually read from Letterboxd; otherwise let the user set it.
+    const ratingLocked = reviewData.ratingFound !== undefined ? Boolean(reviewData.ratingFound) : rating > 0;
     state.rating = importedRating;
+    state.isRatingLocked = ratingLocked;
     state.isLiked = isLiked;
 
     if (watchedDate && !/recently/i.test(watchedDate)) {
@@ -148,6 +151,7 @@ export async function applyLetterboxdReviewData(reviewData) {
           await loadTmdbMediaDetails(firstHit.id, 'movie', true);
           state.isFromLetterboxd = true;
           state.rating = importedRating; // Freeze rating from PosterBoxd review strictly
+          state.isRatingLocked = ratingLocked;
           state.showQrCode = Boolean(reviewUrl);
           state.letterboxdUrl = reviewUrl;
           state.hasSelectedMedia = true;
@@ -156,7 +160,9 @@ export async function applyLetterboxdReviewData(reviewData) {
           syncReviewFormState();
           recordCurrentFetchToHistory();
           renderHistoryListUI();
-          showToast(`Imported Letterboxd review for "${state.title}" (${state.rating}★)`);
+          showToast(ratingLocked
+            ? `Imported Letterboxd review for "${state.title}" (${state.rating}★)`
+            : `Imported "${state.title}". Couldn't read the rating, so set it in Review.`, !ratingLocked);
           return true;
         }
       } catch (tmdbErr) {
@@ -192,7 +198,9 @@ export async function applyLetterboxdReviewData(reviewData) {
     renderHistoryListUI();
     switchView('review');
     scheduleCanvasRender();
-    showToast(`Imported Letterboxd review: ${state.title} (${state.rating}★)`);
+    showToast(ratingLocked
+      ? `Imported Letterboxd review: ${state.title} (${state.rating}★)`
+      : `Imported "${state.title}". Couldn't read the rating, so set it in Review.`, !ratingLocked);
     return true;
   } finally {
     if (banner) {

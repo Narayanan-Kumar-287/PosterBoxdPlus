@@ -129,7 +129,9 @@ export function initSearch() {
               movieTitle: cleanSlugTitle,
               releaseYear: yearInSlug ? yearInSlug[1] : '',
               reviewer: user,
-              rating: Number.isFinite(state.rating) ? state.rating : 0,
+              // The page could not be read, so the rating is unknown. Never carry over the previous poster's rating.
+              rating: 0,
+              ratingFound: false,
               reviewLines: []
             };
           }

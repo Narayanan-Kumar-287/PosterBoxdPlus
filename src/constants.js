@@ -5,12 +5,12 @@ export const CUSTOM_LOGO_SVG_DATA = `data:image/svg+xml;utf8,` + encodeURICompon
   </svg>
 `);
 
-export const APP_VERSION = 'v1.5.0';
-export const RELEASE_DATE = '2026-11-12';
+export const APP_VERSION = 'v1.5.1';
+export const RELEASE_DATE = '2026-12-04';
 export const CURRENT_RELEASE_NOTES = Object.freeze([
-  'New iOS-style poster editor: the poster stays pinned while Style, Size, Artwork, Colour, Adjust, Details and Move tools sit underneath.',
-  '11 new poster styles (22 in total), each with a live thumbnail of your own poster, plus a square 1:1 canvas.',
-  'Mobile fixes: notch-safe header, drag positions now save, finger-sized controls, and Save opens the share sheet on iPhone.'
+  'Fixed: ratings imported from Letterboxd reviews often showed 5★. PosterBoxd now reads the reviewer’s own rating, including half stars.',
+  'If a review’s rating can’t be read, the import says so and leaves the rating for you to set, instead of reusing the last poster’s rating.',
+  'Re-importing a review after changing its rating on Letterboxd now picks up the new rating.'
 ]);
 
 export const ARCHETYPE_NAMES = Object.freeze({
