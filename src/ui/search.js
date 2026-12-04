@@ -110,7 +110,7 @@ export function initSearch() {
       }
       if (statusText) statusText.textContent = 'Fetching Letterboxd review page...';
       resultsEl.classList.remove('hidden');
-      resultsEl.innerHTML = `<div class="text-xs font-mono text-lbblue py-3 text-center"><i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i>Fetching Letterboxd review...</div>`;
+      resultsEl.innerHTML = `<div class="text-xs font-mono text-lbblue py-3 flex items-center justify-center gap-2" role="status"><span class="pb-loader" aria-hidden="true"><span></span><span></span><span></span></span>Fetching Letterboxd review...</div>`;
 
       let reviewData = await fetchLetterboxdReview(reviewUrl);
       if (!reviewData || !reviewData.movieTitle) {
@@ -188,7 +188,7 @@ export function initSearch() {
 
     // 3. TMDB Search through the hosted edge proxy.
     resultsEl.classList.remove('hidden');
-    resultsEl.innerHTML = `<div class="text-xs font-mono text-gray-400 py-3 text-center"><i class="fa-solid fa-circle-notch fa-spin mr-1.5 text-lbgreen"></i>Searching TMDB...</div>`;
+    resultsEl.innerHTML = `<div class="text-xs font-mono text-gray-400 py-3 flex items-center justify-center gap-2" role="status"><span class="pb-loader" aria-hidden="true"><span></span><span></span><span></span></span>Searching TMDB...</div>`;
 
     try {
       const [movies, tvShows] = await Promise.all([

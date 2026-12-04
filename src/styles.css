@@ -114,7 +114,8 @@ input[type="checkbox"] {
   background: #39393D;
   position: relative;
   cursor: pointer;
-  transition: background 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
 }
 input[type="checkbox"]::after {
   content: "";
@@ -123,13 +124,53 @@ input[type="checkbox"]::after {
   left: 2px;
   width: 22px;
   height: 22px;
-  border-radius: 50%;
+  border-radius: 11px;
   background: #FFFFFF;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
-  transition: transform 0.2s ease;
+  /* Springy slide, like the iOS switch */
+  transition: transform 0.3s cubic-bezier(0.34, 1.4, 0.64, 1), width 0.2s ease;
 }
 input[type="checkbox"]:checked { background: #30D158; }
 input[type="checkbox"]:checked::after { transform: translateX(18px); }
+/* While pressed, the knob stretches toward the side it will move to */
+input[type="checkbox"]:active::after { width: 28px; }
+input[type="checkbox"]:checked:active::after { transform: translateX(12px); }
+input[type="checkbox"]:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(64, 188, 244, 0.55); }
+input[type="checkbox"]:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Loader: three dots that hop in a wave */
+.pb-loader {
+  --dot: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--dot) * 0.6);
+  height: calc(var(--dot) * 2.2);
+  flex: none;
+}
+.pb-loader > span {
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  animation: pb-loader-hop 1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.pb-loader > span:nth-child(1) { background: #FF8000; }
+.pb-loader > span:nth-child(2) { background: #00E054; animation-delay: 0.15s; }
+.pb-loader > span:nth-child(3) { background: #40BCF4; animation-delay: 0.3s; }
+.pb-loader--lg { --dot: 10px; }
+@keyframes pb-loader-hop {
+  0%, 60%, 100% { transform: translateY(0) scale(1); opacity: 0.55; }
+  30% { transform: translateY(calc(var(--dot) * -0.6)) scale(1.1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb-loader > span { animation: pb-loader-fade 1.2s ease-in-out infinite; }
+  .pb-loader > span:nth-child(2) { animation-delay: 0.2s; }
+  .pb-loader > span:nth-child(3) { animation-delay: 0.4s; }
+  input[type="checkbox"]::after { transition-duration: 0.01s; }
+}
+@keyframes pb-loader-fade {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
 
 /* Sliders */
 input[type="range"] {

@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [v1.5.2] - 2026-12-04
+
+### Changed
+- **Loader**: the Font Awesome spinners (splash screen, studio overlay, Letterboxd fetch banner, search results) are now a pure-CSS three-dot wave in orange, green and blue (`.pb-loader`, `.pb-loader--lg`). It falls back to a gentle fade when reduced motion is on.
+- **Switches**: the knob slides with a spring, stretches while pressed (as on iOS), shows a focus ring for keyboard users, and dims when disabled. They look the same at rest.
+
+---
+
 ## [v1.5.1] - 2026-12-04
 
 ### Fixed
