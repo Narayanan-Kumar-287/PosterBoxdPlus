@@ -2,6 +2,18 @@ import { state } from '../state.js';
 import { drawRoundedRectPath, getVividPaletteColor } from './primitives.js';
 import { POSTER_RENDERERS } from './posters.js';
 import { renderRuntime } from './runtime.js';
+import { styleShowsQrCode } from '../constants.js';
+
+/** Runs a style renderer with the QR code switched off for styles it doesn't belong in (layouts then skip its space too). */
+function renderWithQrRule(renderPoster, archetype, ctx, w, h) {
+  const wantsQr = state.showQrCode;
+  state.showQrCode = Boolean(wantsQr && styleShowsQrCode(archetype));
+  try {
+    renderPoster(ctx, w, h);
+  } finally {
+    state.showQrCode = wantsQr;
+  }
+}
 
 let renderPending = false;
 const afterRenderListeners = [];
@@ -29,7 +41,7 @@ export function renderArchetypeInto(targetCanvas, archetype, pixelHeight = 176) 
   state.archetype = archetype;
   state.hitBoxes = [];
   try {
-    renderPoster(ctx, w, h);
+    renderWithQrRule(renderPoster, archetype, ctx, w, h);
   } catch (error) {
     console.error(`Thumbnail render error for "${archetype}":`, error);
   } finally {
@@ -97,7 +109,7 @@ export function renderPosterToCanvas() {
   const renderPoster = POSTER_RENDERERS[state.archetype];
   if (renderPoster) {
     try {
-      renderPoster(ctx, targetW, targetH);
+      renderWithQrRule(renderPoster, state.archetype, ctx, targetW, targetH);
     } catch (err) {
       console.error(`Poster render error for archetype "${state.archetype}":`, err);
     }

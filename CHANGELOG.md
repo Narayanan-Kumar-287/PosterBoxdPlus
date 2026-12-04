@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+- **Cast and Crew Photos**: Spatial Glass Window, Glass Widget Stack and Split-Tone Spread show TMDB headshots in their people avatars (initials only when TMDB has no photo). Photo URLs are kept per title (`state.peoplePhotoUrls`) and saved in History.
+
+### Changed
+- **Verdict Tape Font**: the Brutalist tape now sets the review in Anton, a heavy condensed poster face (larger sizes, still fits long reviews). Anton is preloaded at startup because canvas-only fonts are not loaded by `document.fonts.ready`.
+- **QR Code Only Where It Belongs**: the review QR code is drawn only in styles where it is part of the object (Ticket, VIP Pass, Receipt, Contact Sheet, Swiss Grid, Archive Stub, Spatial Window, Glass Stack, Split Spread; `QR_CODE_ARCHETYPES`). In Vintage Ticket, Editorial, Polaroid, Criterion, Big Score, Verdict Tape, Glass Player, Billboard and Archive Pass it floated loose or collided (Criterion's footer, Archive Pass's image), so those layouts now use the space instead; the QR switch says "Not shown in this style" there.
+
 ---
 
 ## [v1.6.0] - 2026-12-04

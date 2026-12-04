@@ -88,6 +88,7 @@ export function renderHistoryListUI() {
         isFromLetterboxd: Boolean(item.isFromLetterboxd),
         // Entries saved before v1.5.1 may hold a wrong rating, so they stay editable.
         isRatingLocked: Boolean(item.isRatingLocked),
+        peoplePhotoUrls: item.peoplePhotoUrls || {},
         letterboxdUrl: item.letterboxdUrl || '',
         showQrCode: Boolean(item.showQrCode),
         posterOffsetX: item.posterOffsetX || 0,

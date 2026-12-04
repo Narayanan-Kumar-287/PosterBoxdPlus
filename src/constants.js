@@ -42,6 +42,16 @@ export const ARCHETYPE_NAMES = Object.freeze({
 
 export const ARCHETYPE_KEYS = Object.keys(ARCHETYPE_NAMES);
 
+// Styles where the review QR code is part of the design (a ticket, pass, receipt, grid or card).
+// Everywhere else it floated loose or collided with the layout, so it is not drawn.
+export const QR_CODE_ARCHETYPES = new Set([
+  'ticket', 'vippass', 'receipt', 'contactsheet', 'swissgrid', 'archivestub', 'spatial', 'glassstack', 'splitspread'
+]);
+
+export function styleShowsQrCode(archetype) {
+  return QR_CODE_ARCHETYPES.has(archetype);
+}
+
 export const EXTENDED_REVIEW_ARCHETYPES = new Set(['polaroid', 'iosglass', 'vippass']);
 export const DEFAULT_REVIEW_CHARACTER_LIMIT = 220;
 // Imported reviews up to this length are used whole as the poster quote instead of being split.

@@ -1,4 +1,6 @@
 import { state } from '../../state.js';
+import { loadCorsImage } from '../../services/media-assets.js';
+import { scheduleCanvasRender } from '../canvas-renderer.js';
 import { formatSafeDate } from '../../utils.js';
 import {
   drawImageCover,
@@ -236,7 +238,48 @@ export function drawScorePill(ctx, x, y, fs, accent, align = 'right', scale = 1)
   return { w: width, h: height };
 }
 
+// Headshot images by URL. `null` while loading or when the image failed (initials are drawn instead).
+const peoplePhotoCache = new Map();
+
+function getPersonPhoto(name) {
+  const url = state.peoplePhotoUrls?.[name];
+  if (!url) return null;
+  if (!peoplePhotoCache.has(url)) {
+    peoplePhotoCache.set(url, null);
+    loadCorsImage(url).then((image) => {
+      if (!image) return;
+      peoplePhotoCache.set(url, image);
+      scheduleCanvasRender(); // redraw now that the face is here
+    });
+  }
+  return peoplePhotoCache.get(url);
+}
+
+/** A person's round avatar: their TMDB headshot when there is one, otherwise their initials. */
 export function drawMonogram(ctx, cx, cy, radius, name) {
+  const photo = getPersonPhoto(name);
+  if (photo) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(40, 40, 54, 0.92)';
+    ctx.fill();
+    ctx.clip();
+    // Cover-fit, biased to the top of the frame where the face is.
+    const scale = Math.max((radius * 2) / photo.width, (radius * 2) / photo.height);
+    const dw = photo.width * scale;
+    const dh = photo.height * scale;
+    ctx.drawImage(photo, cx - dw / 2, cy - radius - (dh - radius * 2) * 0.15, dw, dh);
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
   const initials = String(name || '?').split(/\s+/).filter(Boolean).map((part) => part[0]).slice(0, 2).join('').toUpperCase();
   ctx.save();
   ctx.beginPath();

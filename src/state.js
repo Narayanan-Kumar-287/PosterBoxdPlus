@@ -86,6 +86,8 @@ export const state = {
     venue: true
   },
   isFromLetterboxd: false,
+  // Cast and crew headshots by name (TMDB profile images), for styles that list people.
+  peoplePhotoUrls: {},
   isRatingLocked: false,
   letterboxdUrl: '',
   backdropBrightness: 55,
@@ -136,6 +138,7 @@ export function resetMediaState() {
   state.palette = ['#1C1B1A', '#2D2B28', '#8C857B', '#C9C2B5', '#F4EFE6'];
   state.posterOffsetX = 0;
   state.posterOffsetY = 0;
+  state.peoplePhotoUrls = {};
 }
 
 export { getStoredValue };

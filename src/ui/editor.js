@@ -1,4 +1,5 @@
 import { state } from '../state.js';
+import { syncQrStyleNote } from './qr-controls.js';
 import { ARCHETYPE_NAMES } from '../constants.js';
 import { addAfterRenderListener, renderArchetypeInto } from '../rendering/canvas-renderer.js';
 
@@ -176,6 +177,7 @@ export function initEditor({ onBack } = {}) {
     syncRangeFills();
     if (state.archetype !== lastArchetype) {
       lastArchetype = state.archetype;
+      syncQrStyleNote();
       scrollActiveStyleIntoView(true);
       const title = document.getElementById('editor-style-name');
       // Use the same name as the style tray, so a style has one name everywhere.

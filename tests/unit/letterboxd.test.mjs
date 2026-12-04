@@ -124,3 +124,13 @@ test('worker fetch: follows boxd.it to a review, refuses anything else', async (
   const notAllowed = await worker.fetchLetterboxdReviewPage('https://example.com/', async () => { throw new Error('must not fetch'); });
   assert.equal(notAllowed.status, 400);
 });
+
+test('QR code only in styles where it is part of the design', async () => {
+  const { styleShowsQrCode } = await import('../../src/constants.js');
+  for (const style of ['ticket', 'vippass', 'receipt', 'contactsheet', 'swissgrid', 'archivestub', 'spatial', 'glassstack', 'splitspread']) {
+    assert.equal(styleShowsQrCode(style), true, style);
+  }
+  for (const style of ['floatingticket', 'editorial', 'polaroid', 'criterion', 'scoreboard', 'brutalist', 'glassplayer', 'billboard', 'archivepass']) {
+    assert.equal(styleShowsQrCode(style), false, style);
+  }
+});

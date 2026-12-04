@@ -1,5 +1,12 @@
 import { state } from '../state.js';
 import { getLetterboxdReviewUrl } from '../services/letterboxd.js';
+import { styleShowsQrCode } from '../constants.js';
+
+/** Notes under the QR switch when the current style doesn't draw a QR code. */
+export function syncQrStyleNote() {
+  const note = document.getElementById('qr-style-note');
+  if (note) note.classList.toggle('hidden', styleShowsQrCode(state.archetype));
+}
 
 export function syncQrUrlPreview() {
   const preview = document.getElementById('qr-url-preview');
@@ -28,4 +35,5 @@ export function syncQrToggleVisibility() {
   }
   if (checkbox) checkbox.checked = Boolean(state.showQrCode);
   syncQrUrlPreview();
+  syncQrStyleNote();
 }

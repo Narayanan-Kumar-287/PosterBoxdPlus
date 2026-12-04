@@ -53,7 +53,9 @@ async function bootstrap() {
     setSplashProgress(45, 'Loading archival typography & fonts...');
     if (document.fonts && document.fonts.ready) {
       await Promise.race([
-        document.fonts.ready,
+        // Canvas-only fonts are not used by the page, so `ready` alone would not load them.
+        Promise.all(['400 48px "Anton"'].map((font) => document.fonts.load(font).catch(() => null)))
+          .then(() => document.fonts.ready),
         new Promise((resolve) => setTimeout(resolve, 2500))
       ]);
     }

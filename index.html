@@ -80,7 +80,7 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
   <!-- Font Awesome -->
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
   <!-- QRCode Generator for Scannable Letterboxd Review QR Codes -->
@@ -604,7 +604,7 @@
             <button type="button" data-footer-element="venue" class="footer-chip">Venue / Logged</button>
           </div>
           <div class="ios-list">
-            <label id="qrcode-toggle-row" class="hidden ios-row"><span>Review QR code <code id="qr-url-preview" class="text-[11px] text-lbblue">letterboxd.com/...</code></span><input type="checkbox" id="chk-qrcode" checked /></label>
+            <label id="qrcode-toggle-row" class="hidden ios-row"><span>Review QR code <code id="qr-url-preview" class="text-[11px] text-lbblue">letterboxd.com/...</code><small id="qr-style-note" class="qr-style-note hidden">Not shown in this style</small></span><input type="checkbox" id="chk-qrcode" checked /></label>
             <div class="ios-row ios-row-stack">
               <div class="adjust-readout"><span>Detailed review length on poster</span>
                 <span class="flex items-center gap-1.5"><input id="input-detailed-review-limit" type="number" min="1" max="10000" step="1" value="500" aria-label="Review character limit" class="limit-input" /><span class="text-gray-400">chars</span></span>
