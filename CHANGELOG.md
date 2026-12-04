@@ -7,6 +7,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+- **Each Style Shows Only Its Own Settings**: every setting was changed alone on all 22 styles and the pixels compared; `STYLE_SETTINGS` (constants.js) lists where each visibly changes the poster, and the editor hides the rest (`data-setting` on each control, `src/ui/style-settings.js`). Before, all 17 controls showed for every style even where they did nothing (e.g. Brightness in 8 styles, Vignette in 13, Crop Y in 18).
+- **Removed Blur**: it changed at most 3% of any poster (0% in 15 styles), because backdrops are already dimmed and faded.
+- **Crop X / Crop Y → Photo position**: one control, shown only in styles where moving the photo inside its frame does something, and only for the axis that works there.
+- **One Export Button on Phones**: Share was removed (on phones Save already opens the share sheet with Save Image, Instagram and Messages); Copy shows only with a mouse.
+- **Colour Panel Wording**: the palette explains what it is for ("Colours from the artwork, used for accents and the colour strip").
+
+### Fixed
+- **Contact Sheet Frames**: all three frames showed the same still; they now use the film's next backdrops (loaded on demand), falling back to crops of one image when there is only one.
+- **Style Arrows Covering the Poster** on phones (e.g. the end of a 1:1 quote): hidden on touch screens, where you swipe the poster or use the style tray.
+
 ### Fixed
 - **Blur and Tints on iPhone**: iPhone Safari has no canvas `ctx.filter`, so every blur, brightness, contrast, saturation and sepia effect (23 places: frosted glass panels, blurred backdrops, the brightness slider) was silently skipped there while Android looked right. New `src/rendering/canvas-filter-fallback.js`, installed at startup only when `ctx.filter` is missing, applies those filters to `drawImage()`: blur by GPU downscale/upscale, colour with the CSS filter formulas, cached per image and setting; `save()`/`restore()` carry the filter as natively. In a Safari simulation (Chromium with `ctx.filter` removed) the fixed render matches Chromium's own to within film-grain noise on all six filter-heavy styles checked.
 - **Empty Bottom Third on Classic**: Classic placed everything from the top, so a short review left a large gap above the footer. It now lays the content out off-screen first and centres the block in the space above the footer (Move & Resize outlines follow).

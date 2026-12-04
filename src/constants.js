@@ -42,6 +42,40 @@ export const ARCHETYPE_NAMES = Object.freeze({
 
 export const ARCHETYPE_KEYS = Object.keys(ARCHETYPE_NAMES);
 
+// Which editor settings change each style. Measured: each setting was changed alone on every style
+// and listed where it visibly changed the poster, so the editor only offers controls that do something.
+// Keys: brightness, vignette, logo, palette, artsize, textsize, imagex, imagey (move the photo inside
+// its frame), reviewlength. Film grain, footer, aspect ratio and Move apply to every style.
+export const STYLE_SETTINGS = Object.freeze({
+  floatingticket: ['brightness', 'artsize', 'textsize', 'logo', 'reviewlength'],
+  classic: ['brightness', 'artsize', 'textsize', 'vignette', 'palette', 'reviewlength'],
+  editorial: ['brightness', 'textsize', 'vignette', 'logo', 'palette', 'reviewlength'],
+  polaroid: ['artsize', 'textsize', 'imagey', 'reviewlength'],
+  criterion: ['artsize', 'textsize', 'imagex', 'reviewlength'],
+  ticket: ['artsize', 'textsize', 'imagex', 'vignette', 'palette', 'reviewlength'],
+  iosglass: ['brightness', 'artsize', 'textsize', 'vignette', 'palette', 'reviewlength'],
+  scoreboard: ['textsize', 'vignette', 'palette', 'reviewlength'],
+  retro: ['artsize', 'textsize', 'imagey', 'reviewlength'],
+  marquee: ['artsize', 'textsize', 'vignette', 'palette', 'reviewlength'],
+  vippass: ['artsize', 'textsize', 'imagex', 'vignette', 'palette', 'reviewlength'],
+  brutalist: ['brightness', 'textsize', 'imagex', 'palette'],
+  contactsheet: ['brightness', 'textsize'],
+  glassplayer: ['brightness', 'artsize', 'textsize', 'vignette', 'logo', 'palette', 'reviewlength'],
+  receipt: ['artsize', 'textsize', 'reviewlength'],
+  swissgrid: ['brightness', 'artsize', 'textsize'],
+  billboard: ['brightness', 'textsize', 'imagex', 'logo'],
+  archivestub: ['brightness', 'artsize', 'textsize', 'imagex'],
+  spatial: ['brightness', 'artsize', 'textsize', 'imagey', 'logo', 'palette'],
+  glassstack: ['brightness', 'artsize', 'textsize', 'imagex'],
+  splitspread: ['brightness', 'artsize', 'textsize', 'imagex'],
+  archivepass: ['brightness', 'artsize', 'textsize', 'imagex']
+});
+
+export function styleUsesSetting(archetype, setting) {
+  if (setting === 'qr') return QR_CODE_ARCHETYPES.has(archetype);
+  return (STYLE_SETTINGS[archetype] || []).includes(setting);
+}
+
 // Styles where the review QR code is part of the design (a ticket, pass, receipt, grid or card).
 // Everywhere else it floated loose or collided with the layout, so it is not drawn.
 export const QR_CODE_ARCHETYPES = new Set([

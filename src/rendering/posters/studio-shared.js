@@ -239,21 +239,40 @@ export function drawScorePill(ctx, x, y, fs, accent, align = 'right', scale = 1)
   return { w: width, h: height };
 }
 
-// Headshot images by URL. `null` while loading or when the image failed (initials are drawn instead).
-const peoplePhotoCache = new Map();
+// Extra images loaded on demand while drawing (headshots, more film stills).
+// `null` while loading or when it failed; the poster redraws when one arrives.
+const lazyImageCache = new Map();
 
-function getPersonPhoto(name) {
-  const url = state.peoplePhotoUrls?.[name];
+export function getLazyImage(url) {
   if (!url) return null;
-  if (!peoplePhotoCache.has(url)) {
-    peoplePhotoCache.set(url, null);
+  if (!lazyImageCache.has(url)) {
+    lazyImageCache.set(url, null);
     loadCorsImage(url).then((image) => {
       if (!image) return;
-      peoplePhotoCache.set(url, image);
-      scheduleCanvasRender(); // redraw now that the face is here
+      lazyImageCache.set(url, image);
+      scheduleCanvasRender();
     });
   }
-  return peoplePhotoCache.get(url);
+  return lazyImageCache.get(url);
+}
+
+function getPersonPhoto(name) {
+  return getLazyImage(state.peoplePhotoUrls?.[name]);
+}
+
+/**
+ * Up to `count` different film stills for multi-frame layouts: the selected backdrop first,
+ * then the next backdrops in the artwork list (posters skipped). Missing ones are null.
+ */
+export function getFilmStills(count) {
+  const first = state.backdropImg || state.posterImg || null;
+  const pool = (state.backdrops || []).filter((url) => !/\/w(185|342|500|780)\//.test(url)); // TMDB backdrops are w1280
+  const start = Math.max(0, pool.indexOf(state.backdrops?.[state.selectedBackdropIndex]));
+  const others = [];
+  for (let i = 1; i < pool.length && others.length < count - 1; i += 1) {
+    others.push(getLazyImage(pool[(start + i) % pool.length]));
+  }
+  return [first, ...others];
 }
 
 /** A person's round avatar: their TMDB headshot when there is one, otherwise their initials. */

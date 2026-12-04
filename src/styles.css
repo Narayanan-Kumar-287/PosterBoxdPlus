@@ -689,9 +689,14 @@ body.editor-open .ios-tabbar { display: none; }
 .field-value-pill { margin-left: auto; }
 .field-foot { display: flex; justify-content: flex-end; font-size: 11px; color: #8E8E93; font-variant-numeric: tabular-nums; }
 
-/* QR switch note */
-.qr-style-note { display: block; margin-top: 0.15rem; font-size: 12px; color: #8E8E93; }
-.qr-style-note.hidden { display: none; }
+/* Controls the current poster style doesn't use (see STYLE_SETTINGS) */
+.setting-off { display: none !important; }
+/* On phones Save opens the share sheet (Save Image, Instagram, Messages…); copying is for mouse users. */
+@media (pointer: coarse) {
+  #copy-poster-btn { display: none; }
+  /* Phones change style by swiping the poster or the style tray; the arrows covered poster content (e.g. 1:1). */
+  .stage-arrow { display: none; }
+}
 
 /* ---------- Home: Recents from the user's Letterboxd ---------- */
 .home-recents { width: 100%; margin: 0.25rem 0 1.75rem; text-align: left; display: flex; flex-direction: column; gap: 0.6rem; }

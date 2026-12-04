@@ -16,7 +16,8 @@ import {
   getHandle,
   getLoggedDate,
   getScoreText,
-  getStudioFrame
+  getStudioFrame,
+  getFilmStills
 } from './studio-shared.js';
 import { wrapQuote } from '../primitives.js';
 
@@ -56,6 +57,8 @@ export function renderContactSheetPoster(ctx, w, h) {
   const gap = isSquare ? 16 : 24;
   const frameH = Math.floor((framesBottom - framesTop - gap * 2) / 3);
   const crops = [[0, 0], [-100, -70], [100, 70]];
+  // Three different stills when the film has them; otherwise three crops of the one image.
+  const stills = getFilmStills(3);
 
   drawMovableGroup(ctx, 'artwork', 'Film Strip', { x: lPad, y: framesTop, w: stripW, h: frameH * 3 + gap * 2 }, () => {
     crops.forEach(([offsetX, offsetY], index) => {
@@ -63,14 +66,16 @@ export function renderContactSheetPoster(ctx, w, h) {
       ctx.save();
       ctx.fillStyle = '#000000';
       ctx.fillRect(lPad, fy, stripW, frameH);
-      if (stillImg) {
+      const frameImg = stills[index] || stillImg;
+      if (frameImg) {
         ctx.beginPath();
         ctx.rect(lPad, fy, stripW, frameH);
         ctx.clip();
         ctx.filter = `brightness(${Math.min(110, state.backdropBrightness + 40)}%)`;
-        // Frames 2 and 3 zoom in slightly so the three crops read as different shots.
-        const zoom = index === 0 ? 0 : 0.16;
-        drawImageCover(ctx, stillImg, lPad - stripW * zoom, fy - frameH * zoom, stripW * (1 + zoom * 2), frameH * (1 + zoom * 2), offsetX, offsetY);
+        // A frame reusing the first image is zoomed and shifted so it reads as a different shot.
+        const reused = frameImg === stillImg && index > 0;
+        const zoom = reused ? 0.16 : 0;
+        drawImageCover(ctx, frameImg, lPad - stripW * zoom, fy - frameH * zoom, stripW * (1 + zoom * 2), frameH * (1 + zoom * 2), reused ? offsetX : state.posterOffsetX || 0, reused ? offsetY : state.posterOffsetY || 0);
         ctx.filter = 'none';
       }
       ctx.restore();

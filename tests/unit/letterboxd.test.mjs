@@ -145,3 +145,13 @@ test('wrapQuote: no doubled quote marks, nested quotes become single', async () 
   assert.equal(wrapQuote('Plain, it\'s fine.'), '“Plain, it\'s fine.”');
   assert.equal(wrapQuote(''), '');
 });
+
+test('every poster style has a measured settings list, using known keys only', async () => {
+  const { STYLE_SETTINGS, ARCHETYPE_KEYS } = await import('../../src/constants.js');
+  const known = new Set(['brightness', 'vignette', 'logo', 'palette', 'artsize', 'textsize', 'imagex', 'imagey', 'reviewlength']);
+  for (const style of ARCHETYPE_KEYS) {
+    assert.ok(Array.isArray(STYLE_SETTINGS[style]), `${style} has no settings list`);
+    for (const key of STYLE_SETTINGS[style]) assert.ok(known.has(key), `${style}: unknown setting ${key}`);
+    assert.ok(STYLE_SETTINGS[style].includes('textsize'), `${style}: text size works everywhere`);
+  }
+});

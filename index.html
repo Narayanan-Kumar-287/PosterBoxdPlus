@@ -461,8 +461,7 @@
       </div>
       <div class="editor-actions">
         <button type="button" id="copy-poster-btn" class="editor-iconbtn" aria-label="Copy poster" title="Copy"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>
-        <button type="button" id="share-poster-btn" class="editor-iconbtn" aria-label="Share poster" title="Share"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i></button>
-        <button type="button" id="download-poster-btn" class="editor-save">Save</button>
+                <button type="button" id="download-poster-btn" class="editor-save">Save</button>
       </div>
     </header>
 
@@ -531,7 +530,7 @@
           <div class="subpane hidden" data-sub="backdrop"><div id="backdrop-picker-strip" class="asset-strip"></div></div>
           <div class="subpane hidden" data-sub="logo">
             <div class="ios-list">
-              <label class="ios-row"><span>Use the official logo for the title</span><input type="checkbox" id="toggle-use-logo" checked /></label>
+              <label class="ios-row" data-setting="logo"><span>Use the official logo for the title</span><input type="checkbox" id="toggle-use-logo" checked /></label>
             </div>
             <div id="logo-picker-strip" class="asset-strip"></div>
           </div>
@@ -539,10 +538,12 @@
 
         <!-- COLOUR -->
         <div class="editor-panel hidden" data-editor-panel="colour">
-          <div class="panel-head"><span>Palette sampled from the artwork — tap a swatch to change it</span><button type="button" id="reextract-palette-btn" class="link-btn">Re-sample</button></div>
-          <div id="palette-swatch-bar" class="grid grid-cols-5 gap-2"></div>
+          <div class="flex flex-col gap-2" data-setting="palette">
+            <div class="panel-head"><span>Colours from the artwork, used for accents and the colour strip. Tap one to change it.</span><button type="button" id="reextract-palette-btn" class="link-btn">Re-sample</button></div>
+            <div id="palette-swatch-bar" class="grid grid-cols-5 gap-2"></div>
+          </div>
           <div class="ios-list">
-            <label class="ios-row"><span>Vignette fade</span><input type="checkbox" id="chk-gradient" checked /></label>
+            <label class="ios-row" data-setting="vignette"><span>Vignette fade</span><input type="checkbox" id="chk-gradient" checked /></label>
             <label class="ios-row"><span>Film grain</span><input type="checkbox" id="chk-grain" checked /></label>
           </div>
         </div>
@@ -550,37 +551,32 @@
         <!-- ADJUST -->
         <div class="editor-panel hidden" data-editor-panel="adjust">
           <div class="adjust-chips subtabs no-scrollbar" role="tablist">
-            <button type="button" data-sub-target="brightness" class="active">Brightness</button>
-            <button type="button" data-sub-target="blur">Blur</button>
-            <button type="button" data-sub-target="artscale">Art size</button>
-            <button type="button" data-sub-target="fontscale">Text size</button>
-            <button type="button" data-sub-target="cropx">Crop X</button>
-            <button type="button" data-sub-target="cropy">Crop Y</button>
+            <button type="button" data-sub-target="brightness" data-setting="brightness" class="active">Brightness</button>
+            <button type="button" data-sub-target="artscale" data-setting="artsize">Art size</button>
+            <button type="button" data-sub-target="fontscale" data-setting="textsize">Text size</button>
+            <button type="button" data-sub-target="cropx" data-setting="imagex">Photo position</button>
+            <button type="button" data-sub-target="cropy" data-setting="imagey">Photo position</button>
             <button type="button" id="reset-sliders-btn" class="chip-reset">Reset all</button>
           </div>
-            <div class="subpane" data-sub="brightness">
+            <div class="subpane" data-sub="brightness" data-setting="brightness">
               <div class="adjust-readout"><span>Backdrop brightness</span><span class="adjust-value" id="val-brightness">55%</span></div>
               <input id="slider-brightness" type="range" min="15" max="100" value="55" />
             </div>
-            <div class="subpane hidden" data-sub="blur">
-              <div class="adjust-readout"><span>Backdrop blur</span><span class="adjust-value" id="val-blur">14px</span></div>
-              <input id="slider-blur" type="range" min="0" max="40" value="14" />
-            </div>
-            <div class="subpane hidden" data-sub="artscale">
+            <div class="subpane hidden" data-sub="artscale" data-setting="artsize">
               <div class="adjust-readout"><span>Artwork size</span><span class="adjust-value" id="val-poster-scale">1.00x</span></div>
               <input id="slider-poster-scale" type="range" min="0.65" max="1.35" step="0.05" value="1.00" />
             </div>
-            <div class="subpane hidden" data-sub="fontscale">
+            <div class="subpane hidden" data-sub="fontscale" data-setting="textsize">
               <div class="adjust-readout"><span>Text size</span><span class="adjust-value" id="val-font-scale">1.00x</span></div>
               <input id="slider-font-scale" type="range" min="0.75" max="1.35" step="0.05" value="1.00" />
             </div>
             <div id="photo-crop-container" class="contents">
-            <div class="subpane hidden" data-sub="cropx">
-              <div class="adjust-readout"><span>Photo crop — horizontal</span><span class="adjust-value" id="val-poster-offset-x">0%</span><button type="button" id="reset-photo-offsets-btn" class="link-btn">Centre</button></div>
+            <div class="subpane hidden" data-sub="cropx" data-setting="imagex">
+              <div class="adjust-readout"><span>Slide the photo in its frame</span><span class="adjust-value" id="val-poster-offset-x">0%</span><button type="button" id="reset-photo-offsets-btn" class="link-btn">Centre</button></div>
               <input id="slider-poster-offset-x" type="range" min="-100" max="100" step="2" value="0" />
             </div>
-            <div class="subpane hidden" data-sub="cropy">
-              <div class="adjust-readout"><span>Photo crop — vertical</span><span class="adjust-value" id="val-poster-offset-y">0%</span></div>
+            <div class="subpane hidden" data-sub="cropy" data-setting="imagey">
+              <div class="adjust-readout"><span>Slide the photo in its frame</span><span class="adjust-value" id="val-poster-offset-y">0%</span></div>
               <input id="slider-poster-offset-y" type="range" min="-100" max="100" step="2" value="0" />
             </div>
             </div>
@@ -604,8 +600,8 @@
             <button type="button" data-footer-element="venue" class="footer-chip">Venue / Logged</button>
           </div>
           <div class="ios-list">
-            <label id="qrcode-toggle-row" class="hidden ios-row"><span>Review QR code <code id="qr-url-preview" class="text-[11px] text-lbblue">letterboxd.com/...</code><small id="qr-style-note" class="qr-style-note hidden">Not shown in this style</small></span><input type="checkbox" id="chk-qrcode" checked /></label>
-            <div class="ios-row ios-row-stack">
+            <label id="qrcode-toggle-row" class="hidden ios-row" data-setting="qr"><span>Review QR code <code id="qr-url-preview" class="text-[11px] text-lbblue">letterboxd.com/...</code></span><input type="checkbox" id="chk-qrcode" checked /></label>
+            <div class="ios-row ios-row-stack" data-setting="reviewlength">
               <div class="adjust-readout"><span>Detailed review length on poster</span>
                 <span class="flex items-center gap-1.5"><input id="input-detailed-review-limit" type="number" min="1" max="10000" step="1" value="500" aria-label="Review character limit" class="limit-input" /><span class="text-gray-400">chars</span></span>
               </div>
