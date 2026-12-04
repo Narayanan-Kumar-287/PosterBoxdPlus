@@ -146,14 +146,19 @@ export async function applyLetterboxdReviewData(reviewData) {
     if (movieTitle) {
       if (statusText) statusText.textContent = `Matched "${movieTitle}" (${releaseYear}) — Fetching TMDB artwork...`;
       try {
-        let searchData = await tmdbFetch('/search/movie', { query: movieTitle, year: releaseYear });
-        let firstHit = searchData.results?.[0];
-        if (!firstHit && releaseYear) {
-          searchData = await tmdbFetch('/search/movie', { query: movieTitle });
+        // An RSS entry carries its TMDB id: use it for an exact match instead of a title search.
+        let firstHit = reviewData.tmdbId ? { id: reviewData.tmdbId } : null;
+        const mediaType = reviewData.tmdbId && reviewData.tmdbType === 'tv' ? 'tv' : 'movie';
+        if (!firstHit) {
+          let searchData = await tmdbFetch('/search/movie', { query: movieTitle, year: releaseYear });
           firstHit = searchData.results?.[0];
+          if (!firstHit && releaseYear) {
+            searchData = await tmdbFetch('/search/movie', { query: movieTitle });
+            firstHit = searchData.results?.[0];
+          }
         }
         if (firstHit) {
-          await loadTmdbMediaDetails(firstHit.id, 'movie', true);
+          await loadTmdbMediaDetails(firstHit.id, mediaType, true);
           state.isFromLetterboxd = true;
           state.rating = importedRating; // Freeze rating from PosterBoxd review strictly
           state.isRatingLocked = ratingLocked;

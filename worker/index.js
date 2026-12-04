@@ -9,7 +9,7 @@ const ALLOWED_ORIGINS = new Set([
   'http://127.0.0.1:8080'
 ]);
 
-import { LETTERBOXD_PREFIX, LETTERBOXD_CACHE_TTL_SECONDS, fetchLetterboxdReviewPage, normaliseLetterboxdUrl } from './letterboxd.js';
+import { LETTERBOXD_PREFIX, LETTERBOXD_RSS_PREFIX, LETTERBOXD_CACHE_TTL_SECONDS, fetchLetterboxdReviewPage, fetchLetterboxdRss, normaliseLetterboxdUrl, normaliseLetterboxdUsername } from './letterboxd.js';
 
 const TMDB_PREFIX = '/api/tmdb';
 const CACHE_TTL_SECONDS = 86400;
@@ -33,6 +33,9 @@ export default {
     const incomingUrl = new URL(request.url);
     if (incomingUrl.pathname === LETTERBOXD_PREFIX) {
       return handleLetterboxd(incomingUrl, origin, ctx);
+    }
+    if (incomingUrl.pathname === LETTERBOXD_RSS_PREFIX) {
+      return handleLetterboxdRss(incomingUrl, origin, ctx);
     }
     if (incomingUrl.pathname !== TMDB_PREFIX && !incomingUrl.pathname.startsWith(`${TMDB_PREFIX}/`)) {
       return jsonResponse({ error: 'Unknown proxy path' }, 404, origin);
@@ -107,6 +110,32 @@ async function handleLetterboxd(incomingUrl, origin, ctx) {
   const headers = new Headers(response.headers);
   Object.entries(corsHeaders(origin)).forEach(([name, value]) => headers.set(name, value));
   headers.set('Access-Control-Expose-Headers', 'X-Final-Url');
+  return new Response(response.body, { status: response.status, headers });
+}
+
+async function handleLetterboxdRss(incomingUrl, origin, ctx) {
+  const user = normaliseLetterboxdUsername(incomingUrl.searchParams.get('user'));
+  if (!user) return jsonResponse({ error: 'Not a valid Letterboxd username' }, 400, origin);
+
+  const cache = caches.default;
+  const cacheKey = new Request(`https://posterboxd-cache.invalid${LETTERBOXD_RSS_PREFIX}?user=${user.toLowerCase()}`, { method: 'GET' });
+  let response = await cache.match(cacheKey);
+
+  if (!response) {
+    const result = await fetchLetterboxdRss(user);
+    if (result.status !== 200) return jsonResponse({ error: result.error }, result.status, origin);
+    response = new Response(result.xml, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/rss+xml; charset=utf-8',
+        'Cache-Control': `public, s-maxage=${LETTERBOXD_CACHE_TTL_SECONDS}`
+      }
+    });
+    ctx.waitUntil(cache.put(cacheKey, response.clone()));
+  }
+
+  const headers = new Headers(response.headers);
+  Object.entries(corsHeaders(origin)).forEach(([name, value]) => headers.set(name, value));
   return new Response(response.body, { status: response.status, headers });
 }
 

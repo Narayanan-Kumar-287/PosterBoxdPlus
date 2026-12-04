@@ -19,6 +19,13 @@ export function getLetterboxdProxyUrl(reviewUrl) {
   return `${base.replace(/\/api\/tmdb$/, '/api/letterboxd')}?url=${encodeURIComponent(reviewUrl)}`;
 }
 
+/** URL of PosterBoxd's Letterboxd RSS route for a username, or '' if no proxy is set. */
+export function getLetterboxdRssProxyUrl(username) {
+  const base = getTmdbProxyBase();
+  if (!/\/api\/tmdb$/.test(base)) return '';
+  return `${base.replace(/\/api\/tmdb$/, '/api/letterboxd/rss')}?user=${encodeURIComponent(username)}`;
+}
+
 export async function tmdbFetch(endpoint, params = {}) {
   const url = new URL(`${getTmdbProxyBase()}${endpoint}`);
   Object.entries(params).forEach(([keyName, value]) => {

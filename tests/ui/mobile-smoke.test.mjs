@@ -16,6 +16,7 @@ import { chromium } from 'playwright';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const FIXTURE = readFileSync(new URL('../fixtures/letterboxd-review.html', import.meta.url), 'utf8');
+const FEED = readFileSync(new URL('../fixtures/letterboxd-rss.xml', import.meta.url), 'utf8');
 const LONG_REVIEW = "Not so much my cup of tea. Slept somewhere along the way. Maybe the pacing wasn't constant. It was a mix of Martian, Gravity and Interstellar, but it never found a rhythm of its own for me, sadly, at least.";
 const LB_URL = 'https://letterboxd.com/testuser/film/test-film/';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
@@ -56,7 +57,13 @@ async function openApp(viewport, { lbStars = '★★½', lbBody } = {}) {
   if (process.env.PB_TEST_EXTRA_ROUTES) await (await import(process.env.PB_TEST_EXTRA_ROUTES)).default(context);
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'X-Final-Url' };
   await context.route(/workers\.dev\/api\/tmdb/, (route) => route.fulfill({ json: tmdb(new URL(route.request().url()).pathname.split('/api/tmdb')[1]), headers: cors }));
-  await context.route(/workers\.dev\/api\/letterboxd/, (route) => route.fulfill({
+  await context.route(/workers\.dev\/api\/letterboxd\/rss/, (route) => {
+    const user = new URL(route.request().url()).searchParams.get('user');
+    return user === 'testuser'
+      ? route.fulfill({ contentType: 'application/rss+xml', body: FEED, headers: cors })
+      : route.fulfill({ status: 404, json: { error: 'No Letterboxd profile with that username' }, headers: cors });
+  });
+  await context.route(/workers\.dev\/api\/letterboxd\?/, (route) => route.fulfill({
     contentType: 'text/html', headers: { ...cors, 'X-Final-Url': LB_URL },
     body: lbBody ? FIXTURE.replaceAll('{{STARS}}', lbStars).replace('<p>A short test review. It has two sentences.</p>', `<p>${lbBody}</p>`) : FIXTURE.replaceAll('{{STARS}}', lbStars)
   }));
@@ -147,6 +154,37 @@ test('Letterboxd import: rating is read and locked, a short review stays whole',
     assert.equal((await page.innerText('#rating-locked-badge')).trim(), 'From Letterboxd');
     assert.equal(await page.inputValue('#input-review'), LONG_REVIEW, 'a 206-character review should be the whole quote');
     assert.equal(await page.inputValue('#input-detailed-review'), '');
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
+});
+
+test('Recents from @username: a typo keeps the form, a real profile shows cards, a card opens its poster', async () => {
+  const { page, errors, close } = await openApp({ width: 390, height: 844 });
+  try {
+    await page.fill('#recents-username-input', 'nobody');
+    await page.click('#recents-connect-form button[type=submit]');
+    await page.waitForSelector('#recents-status.is-error');
+    assert.match(await page.innerText('#recents-status'), /No Letterboxd profile called @nobody/);
+    assert.ok(await page.isVisible('#recents-username-input'), 'form stays open after a typo');
+
+    await page.fill('#recents-username-input', '@testuser');
+    await page.click('#recents-connect-form button[type=submit]');
+    await page.waitForSelector('.recent-card');
+    assert.equal(await page.locator('.recent-card').count(), 3);
+    assert.equal((await page.innerText('#recents-handle')).trim(), 'from @testuser');
+    assert.equal(await page.evaluate(() => localStorage.getItem('posterboxd_letterboxd_profile')), 'testuser');
+    assert.ok(await horizontalOverflow(page) <= 0, 'the recents row must scroll inside itself, not the page');
+
+    await page.locator('.recent-card').first().click();
+    await page.waitForSelector('#poster-canvas');
+    await page.waitForTimeout(1000);
+    await page.click('#editor-back-btn');
+    await page.waitForSelector('#view-review:not(.hidden)');
+    assert.equal(await page.inputValue('#rating-range'), '3.5');
+    assert.equal((await page.innerText('#rating-locked-badge')).trim(), 'From Letterboxd');
+    assert.equal(await page.inputValue('#input-review'), 'A short test review. It has two paragraphs.');
     assert.deepEqual(errors, []);
   } finally {
     await close();

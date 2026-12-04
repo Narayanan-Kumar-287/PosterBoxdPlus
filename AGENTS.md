@@ -29,7 +29,7 @@ PosterBoxdPlus/
 ├── CHANGELOG.md                # Semantic versioning release log
 ├── README.md                   # Public documentation & user guide
 ├── worker/
-│   ├── index.js                # Cloudflare Worker: /api/tmdb (TMDB proxy) and /api/letterboxd
+│   ├── index.js                # Cloudflare Worker: /api/tmdb (TMDB proxy), /api/letterboxd and /api/letterboxd/rss
 │   ├── letterboxd.js           # Letterboxd review fetch + allow-list (shared with scripts/dev-server.mjs)
 │   └── wrangler.toml           # Cloudflare Worker configuration
 ├── tests/                      # Test tooling only (app stays buildless): unit/ parser tests, ui/ Playwright smoke test
@@ -68,6 +68,7 @@ PosterBoxdPlus/
     └── ui/
         ├── navigation.js       # View switcher (`home`, `review`, `preview`, `history`)
         ├── search.js           # Google-style live search bar and auto-complete
+        ├── recents.js          # Home: "Recents from @username" cards from the Letterboxd RSS feed
         ├── review-form.js      # Review text, rating, and metadata inputs
         ├── assets.js           # Foreground poster & background still strip pickers
         ├── design-controls.js  # Sliders, ratio pills, safe zone toggle, archetype scroller

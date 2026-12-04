@@ -10,7 +10,7 @@ import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LETTERBOXD_PREFIX, fetchLetterboxdReviewPage } from '../worker/letterboxd.js';
+import { LETTERBOXD_PREFIX, LETTERBOXD_RSS_PREFIX, fetchLetterboxdReviewPage, fetchLetterboxdRss } from '../worker/letterboxd.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PORT = Number(process.argv[2] || process.env.PORT || 8123);
@@ -93,6 +93,16 @@ const server = createServer(async (req, res) => {
   }
   if (url.pathname === TMDB_PREFIX || url.pathname.startsWith(`${TMDB_PREFIX}/`)) {
     await proxyTmdb(url, res);
+    return;
+  }
+  if (url.pathname === LETTERBOXD_RSS_PREFIX) {
+    const result = await fetchLetterboxdRss(url.searchParams.get('user'));
+    if (result.status !== 200) {
+      res.writeHead(result.status, { 'Content-Type': TYPES['.json'] }).end(JSON.stringify({ error: result.error }));
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'application/rss+xml; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(result.xml);
     return;
   }
   if (url.pathname === LETTERBOXD_PREFIX) {

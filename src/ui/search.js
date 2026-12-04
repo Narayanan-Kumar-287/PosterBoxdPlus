@@ -26,7 +26,7 @@ async function resolvePosterPreview(reviewData) {
   } catch (error) { return ''; }
 }
 
-async function openLoadedPosterStudio(loadTask) {
+export async function openLoadedPosterStudio(loadTask) {
   setStudioLoading(true);
   try {
     const result = await loadTask();

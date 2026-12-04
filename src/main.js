@@ -4,6 +4,7 @@ import { loadDemoPreset, loadRegionalNowPlayingMovies } from './controllers/medi
 import { renderHistoryListUI, initHistory } from './ui/history.js';
 import { configureNavigation, initNavigation, switchView } from './ui/navigation.js';
 import { initSearch } from './ui/search.js';
+import { initRecents } from './ui/recents.js';
 import { initReviewForm } from './ui/review-form.js';
 import { initAssetControls } from './ui/assets.js';
 import { initDesignControls } from './ui/design-controls.js';
@@ -38,6 +39,7 @@ async function bootstrap() {
     configureNavigation({ historyRenderer: renderHistoryListUI });
     initNavigation();
     initSearch();
+    initRecents();
     initHistory();
     initReviewForm();
     initAssetControls();

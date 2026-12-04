@@ -25,9 +25,10 @@ For live TMDB data on localhost, put `TMDB_API_KEY=...` in the git-ignored `.env
 - `src/rendering/canvas-renderer.js`: Main render loop, handles canvas dimensions (9:16, 4:5, 1:1, 2:3), style thumbnails, film grain, interactive hitboxes, and safe zone guidelines.
 - `src/rendering/primitives.js`: Drawing helpers (typography fitting, badges, stars, palettes, footer branding).
 - `src/rendering/posters/`: 22 poster style renderers (`floating-ticket.js`, `classic.js`, `editorial.js`, `polaroid.js`, `criterion.js`, `ticket.js`, `ios-glass.js`, `scoreboard.js`, `retro.js`, `marquee.js`, `vip-pass.js`, plus `brutalist.js`, `contact-sheet.js`, `glass-player.js`, `receipt.js`, `studio-editorial.js`, `studio-glass.js`; shared helpers in `studio-shared.js`).
+- `src/ui/recents.js` + `src/services/letterboxd-rss.js`: Home's "Recents from @username" (Letterboxd RSS feed → poster cards → import).
 - `src/ui/editor.js`: iOS-style editor shell (tool tabs, sub-tabs, style thumbnails, swipe).
 - `src/ui/`: UI controller modules for search, design sliders, review form, asset pickers, and export.
-- `worker/`: Cloudflare Worker: `/api/tmdb` (TMDB proxy) and `/api/letterboxd` (review pages and boxd.it links only, see `worker/letterboxd.js`). Deploy with `cd worker && npx wrangler deploy`.
+- `worker/`: Cloudflare Worker: `/api/tmdb` (TMDB proxy) and `/api/letterboxd` (review pages and boxd.it links only) and `/api/letterboxd/rss` (a profile's RSS feed, for Home's Recents), see `worker/letterboxd.js`. Deploy with `cd worker && npx wrangler deploy`.
 - `tests/`: test tooling only (the app stays buildless): `npm test` runs the Letterboxd parser unit tests, `npm run test:ui` a Playwright smoke test at 320px, 390px and desktop. CI runs both (`.github/workflows/tests.yml`).
 
 ## Key Rules

@@ -271,6 +271,27 @@
       </div>
     </div>
 
+    <!-- Recents from the user's Letterboxd profile (RSS feed) -->
+    <section id="home-recents" class="home-recents" aria-labelledby="recents-title">
+      <div class="field-head">
+        <h2 id="recents-title" class="field-label">Recents <span id="recents-handle" class="recents-handle hidden"></span></h2>
+        <div class="field-actions">
+          <button type="button" id="recents-refresh-btn" class="field-action field-action--icon hidden" aria-label="Refresh recents" title="Refresh"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
+          <button type="button" id="recents-change-btn" class="field-action hidden">Change</button>
+        </div>
+      </div>
+      <form id="recents-connect-form" class="recents-connect">
+        <label for="recents-username-input" class="recents-hint">Show your latest Letterboxd diary entries and reviews here.</label>
+        <div class="recents-connect-row">
+          <span class="recents-at" aria-hidden="true">@</span>
+          <input id="recents-username-input" type="text" inputmode="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="letterboxd username" />
+          <button type="submit" class="field-action field-action--accent">Show</button>
+        </div>
+      </form>
+      <div id="recents-strip" class="recents-strip hidden" role="list"></div>
+      <p id="recents-status" class="recents-status hidden" role="status"></p>
+    </section>
+
     <!-- Trending In Theaters Around Browser Timezone Region -->
     <div class="flex flex-col items-center gap-2 w-full">
       <div class="flex items-center gap-1.5 text-[11px] font-mono text-gray-400">

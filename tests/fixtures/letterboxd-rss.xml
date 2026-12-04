@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Synthetic stand-in for a Letterboxd profile RSS feed (letterboxd.com/<user>/rss/), not a copy of a real one. -->
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:letterboxd="https://letterboxd.com" xmlns:tmdb="https://themoviedb.org">
+  <channel>
+    <title>Letterboxd - testuser</title>
+    <link>https://letterboxd.com/testuser/</link>
+    <item>
+      <title>Test Film, 2026 - ★★★½</title>
+      <link>https://letterboxd.com/testuser/film/test-film/</link>
+      <guid isPermaLink="false">letterboxd-review-1001</guid>
+      <letterboxd:watchedDate>2026-11-30</letterboxd:watchedDate>
+      <letterboxd:rewatch>No</letterboxd:rewatch>
+      <letterboxd:filmTitle>Test Film</letterboxd:filmTitle>
+      <letterboxd:filmYear>2026</letterboxd:filmYear>
+      <letterboxd:memberRating>3.5</letterboxd:memberRating>
+      <letterboxd:memberLike>Yes</letterboxd:memberLike>
+      <tmdb:movieId>1</tmdb:movieId>
+      <description><![CDATA[ <p><img src="https://a.ltrbxd.com/resized/film-poster/test-film.jpg"/></p> <p>A short test review.</p> <p>It has two paragraphs.</p> ]]></description>
+      <dc:creator>testuser</dc:creator>
+    </item>
+    <item>
+      <title>Another Film, 2025</title>
+      <link>https://letterboxd.com/testuser/film/another-film/</link>
+      <guid isPermaLink="false">letterboxd-watch-1002</guid>
+      <letterboxd:watchedDate>2026-11-28</letterboxd:watchedDate>
+      <letterboxd:rewatch>Yes</letterboxd:rewatch>
+      <letterboxd:filmTitle>Another Film</letterboxd:filmTitle>
+      <letterboxd:filmYear>2025</letterboxd:filmYear>
+      <letterboxd:memberLike>No</letterboxd:memberLike>
+      <tmdb:movieId>2</tmdb:movieId>
+      <description><![CDATA[ <p><img src="https://a.ltrbxd.com/resized/film-poster/another-film.jpg"/></p> <p>Watched on Friday November 28, 2026.</p> ]]></description>
+      <dc:creator>testuser</dc:creator>
+    </item>
+    <item>
+      <title>A Test Show</title>
+      <link>https://letterboxd.com/testuser/film/a-test-show/</link>
+      <guid isPermaLink="false">letterboxd-review-1003</guid>
+      <letterboxd:filmTitle>A Test Show</letterboxd:filmTitle>
+      <letterboxd:filmYear>2024</letterboxd:filmYear>
+      <letterboxd:memberRating>5.0</letterboxd:memberRating>
+      <letterboxd:memberLike>No</letterboxd:memberLike>
+      <tmdb:tvId>3</tmdb:tvId>
+      <description><![CDATA[ <p>No poster on this one.</p> ]]></description>
+      <dc:creator>testuser</dc:creator>
+    </item>
+    <item>
+      <title>My favourite things</title>
+      <link>https://letterboxd.com/testuser/list/my-favourite-things/</link>
+      <guid isPermaLink="false">letterboxd-list-1004</guid>
+      <description><![CDATA[ <p>A list, not a film.</p> ]]></description>
+      <dc:creator>testuser</dc:creator>
+    </item>
+  </channel>
+</rss>

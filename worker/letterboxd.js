@@ -74,3 +74,45 @@ export async function fetchLetterboxdReviewPage(rawUrl, fetchImpl = fetch) {
   if (!looksLikeLetterboxdReview(html)) return { status: 502, error: 'Letterboxd returned a challenge or error page' };
   return { status: 200, html, finalUrl };
 }
+
+// ---------- Profile RSS feed (recent diary entries and reviews) ----------
+
+export const LETTERBOXD_RSS_PREFIX = '/api/letterboxd/rss';
+const USERNAME = /^[A-Za-z0-9_]{1,40}$/;
+
+/** Returns the username without "@" when valid, else null. */
+export function normaliseLetterboxdUsername(raw) {
+  const name = String(raw || '').trim().replace(/^@/, '');
+  return USERNAME.test(name) ? name : null;
+}
+
+/** True when the text is a Letterboxd RSS feed. */
+export function looksLikeLetterboxdRss(xml) {
+  return typeof xml === 'string' && /<rss[\s>]/i.test(xml) && /xmlns:letterboxd=/i.test(xml);
+}
+
+/**
+ * Fetches https://letterboxd.com/<user>/rss/. Resolves to { status, xml, error }.
+ */
+export async function fetchLetterboxdRss(rawUser, fetchImpl = fetch) {
+  const user = normaliseLetterboxdUsername(rawUser);
+  if (!user) return { status: 400, error: 'Not a valid Letterboxd username' };
+  let response;
+  try {
+    response = await fetchImpl(`https://letterboxd.com/${user}/rss/`, {
+      redirect: 'follow',
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; PosterBoxd/1.6; +https://posterboxd.com)',
+        Accept: 'application/rss+xml, application/xml, text/xml'
+      }
+    });
+  } catch (error) {
+    return { status: 502, error: `Letterboxd fetch failed: ${error?.message || error}` };
+  }
+  if (response.status === 404) return { status: 404, error: 'No Letterboxd profile with that username' };
+  if (!response.ok) return { status: 502, error: `Letterboxd returned HTTP ${response.status}` };
+  const xml = await response.text();
+  if (xml.length > MAX_HTML_BYTES) return { status: 502, error: 'Feed too large' };
+  if (!looksLikeLetterboxdRss(xml)) return { status: 502, error: 'Letterboxd returned a challenge or error page' };
+  return { status: 200, xml, user };
+}
