@@ -74,7 +74,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for local scripts, styles, icons, and static CDN assets
+  // The app's own files (scripts, styles, data): network-first, cache only as the offline fallback.
+  // Serving them cache-first mixed a freshly loaded page with an old stylesheet or script after
+  // every deploy (e.g. new Home markup rendered without its new CSS).
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
+
+  // Stale-while-revalidate for CDN assets (fonts, libraries, images), whose URLs don't change content.
   event.respondWith(
     caches.match(request).then((cachedResponse) => {
       const fetchPromise = fetch(request)

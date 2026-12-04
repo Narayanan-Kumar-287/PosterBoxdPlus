@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+- **Unstyled Page After a Deploy**: the service worker served the app's own scripts and styles cache-first (stale-while-revalidate) while loading the page HTML fresh, so the first visit after a deploy mixed new markup with the old stylesheet (seen as an unstyled Recents section and the old search box). The app's own files are now network-first with the cache as the offline fallback; only CDN fonts, libraries and images stay stale-while-revalidate. Checked with a real service worker: the first load after a deploy gets the new CSS, and the app still opens offline.
+
 ### Added
 - **Cast and Crew Photos**: Spatial Glass Window, Glass Widget Stack and Split-Tone Spread show TMDB headshots in their people avatars (initials only when TMDB has no photo). Photo URLs are kept per title (`state.peoplePhotoUrls`) and saved in History.
 
