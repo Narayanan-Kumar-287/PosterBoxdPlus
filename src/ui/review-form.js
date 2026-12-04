@@ -318,6 +318,38 @@ function updateHeartButtonUI(isLiked) {
   }
 }
 
+/** Grows a review textarea to fit its text, so no line is cut off. */
+export function autoGrowTextarea(textarea) {
+  if (!textarea || !textarea.offsetParent) return;
+  textarea.style.height = 'auto';
+  const max = parseFloat(getComputedStyle(textarea).maxHeight) || Infinity;
+  const needed = textarea.scrollHeight + 2;
+  textarea.style.height = `${Math.min(needed, max)}px`;
+  textarea.classList.toggle('is-capped', needed > max);
+}
+
+function autoGrowReviewFields() {
+  autoGrowTextarea(document.getElementById('input-review'));
+  autoGrowTextarea(document.getElementById('input-detailed-review'));
+}
+
+let reviewFieldsObserved = false;
+/** Sizes the fields as the user types, and again whenever the Review view becomes visible (hidden fields measure 0). */
+function observeReviewFields() {
+  if (reviewFieldsObserved) return;
+  reviewFieldsObserved = true;
+  ['input-review', 'input-detailed-review'].forEach((id) => {
+    const textarea = document.getElementById(id);
+    if (!textarea) return;
+    textarea.addEventListener('input', () => autoGrowTextarea(textarea));
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) autoGrowTextarea(textarea);
+      }).observe(textarea);
+    }
+  });
+}
+
 export function syncRatingPaneFreeze() {
   const isFrozen = Boolean(state.isFromLetterboxd && state.isRatingLocked);
   const ratingRange = document.getElementById('rating-range');
@@ -391,6 +423,8 @@ export function syncReviewFormState() {
   updateStarRatingUI(state.rating);
   syncRatingPaneFreeze();
   updateHeartButtonUI(state.isLiked);
+  observeReviewFields();
+  autoGrowReviewFields();
 }
 
 export function initReviewForm() {

@@ -22,6 +22,13 @@ function setEditMode(shouldBeOn) {
   }
 }
 
+function updatePanelScrollCue() {
+  const panels = document.querySelector('.editor-panels');
+  if (!panels) return;
+  const more = panels.scrollTop + panels.clientHeight < panels.scrollHeight - 4;
+  panels.classList.toggle('can-scroll-down', more);
+}
+
 export function openEditorPanel(tool = 'style') {
   const panel = document.querySelector(`[data-editor-panel="${tool}"]`);
   if (!panel) return;
@@ -38,6 +45,9 @@ export function openEditorPanel(tool = 'style') {
   // "Move" is a mode, not just a panel: blocks are only draggable while it is open.
   setEditMode(tool === 'move');
   if (tool === 'style') scrollActiveStyleIntoView(false);
+  const panels = document.querySelector('.editor-panels');
+  if (panels) panels.scrollTop = 0;
+  updatePanelScrollCue();
 }
 
 export function closeEditorModes() {
@@ -155,6 +165,8 @@ export function initEditor({ onBack } = {}) {
   });
   initSubTabs();
   initStageSwipe();
+  document.querySelector('.editor-panels')?.addEventListener('scroll', updatePanelScrollCue, { passive: true });
+  window.addEventListener('resize', updatePanelScrollCue);
 
   document.addEventListener('input', (event) => {
     if (event.target instanceof HTMLInputElement && event.target.type === 'range') syncRangeFills();
@@ -166,8 +178,9 @@ export function initEditor({ onBack } = {}) {
       lastArchetype = state.archetype;
       scrollActiveStyleIntoView(true);
       const title = document.getElementById('editor-style-name');
-      // "3 / 22 · Full-Bleed Editorial" -> "Full-Bleed Editorial"
-      if (title) title.textContent = String(ARCHETYPE_NAMES[state.archetype] || 'Poster').split('· ').pop();
+      // Use the same name as the style tray, so a style has one name everywhere.
+      const trayName = document.querySelector(`.arch-select-btn[data-archetype="${state.archetype}"] .style-name`)?.textContent.trim();
+      if (title) title.textContent = trayName || String(ARCHETYPE_NAMES[state.archetype] || 'Poster').split('· ').pop();
     }
     scheduleThumbnailRefresh();
   });

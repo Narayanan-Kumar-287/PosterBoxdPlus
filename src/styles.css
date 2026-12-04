@@ -48,6 +48,9 @@ body {
 body.editor-open { overflow: hidden; }
 
 button, input, textarea, select { font: inherit; }
+#input-review, #input-detailed-review { overflow-y: hidden; resize: none; }
+#input-detailed-review { max-height: 18rem; }
+#input-detailed-review.is-capped { overflow-y: auto; }
 button, a, summary, label, select, input[type="checkbox"], input[type="color"] {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -421,11 +424,17 @@ body.editor-open .ios-tabbar { display: none; }
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
+.editor-panels.can-scroll-down {
+  /* Fades the last rows so it is clear the panel scrolls. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
+}
 .editor-panel {
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  /* Top-aligned so the controls don't jump up and down between tools. */
+  justify-content: flex-start;
   gap: 0.6rem;
   padding: 0.75rem max(0.85rem, env(safe-area-inset-right)) 0.6rem max(0.85rem, env(safe-area-inset-left));
 }
@@ -440,7 +449,8 @@ body.editor-open .ios-tabbar { display: none; }
   border-top: 0.5px solid var(--ios-hairline);
 }
 .editor-tool {
-  flex: 1 0 3.3rem;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -617,7 +627,8 @@ body.editor-open .ios-tabbar { display: none; }
   #view-home { justify-content: flex-start; padding-top: clamp(2rem, 9dvh, 4.5rem) !important; }
   #view-home > div:first-child { margin-bottom: clamp(1.25rem, 4dvh, 2rem); }
   #history-list-container { overflow: visible; }
-  body > footer { padding-bottom: calc(var(--tabbar-height) + 1rem + env(safe-area-inset-bottom)); }
+  /* !important: Tailwind's py-3 class outranks this selector. */
+  body > footer { padding-bottom: calc(var(--tabbar-height) + 1rem + env(safe-area-inset-bottom)) !important; }
 }
 
 @media (max-width: 380px) {
@@ -626,6 +637,8 @@ body.editor-open .ios-tabbar { display: none; }
   #view-home h1 { font-size: 2.25rem; }
   .editor-title-sub { display: none; }
   #copy-poster-btn { display: none; }
+  .editor-tools { gap: 0; padding-inline: 0.2rem; }
+  .editor-tool { font-size: 9.5px; letter-spacing: -0.02em; }
 }
 
 /* Short screens (landscape phones): give the poster the height, slim the tray. */

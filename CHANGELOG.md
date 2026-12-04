@@ -5,6 +5,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [v1.5.3] - 2026-12-04
+
+### Fixed
+- **Footer Behind the Tab Bar** (mobile): the version badge, GitHub link and TMDB credit sat under the bottom tab bar on every screen. The footer's bottom padding lost to Tailwind's `py-3` class (a class outranks `body > footer`); it now uses `!important`.
+- **Review Text Cut Off**: the one-line and detailed review boxes now grow to fit their text (the detailed box stops at 18rem and scrolls), including text filled in by Smart Line or a Letterboxd import.
+- **Studio Tool Bar Overflow** (small phones): all seven tools share the width; at 320px Move was off-screen and Details was cut in half.
+- **Empty What's New Icon**: `fa-sparkles` is a Font Awesome Pro icon; replaced with `fa-wand-magic-sparkles`.
+
+### Changed
+- **Studio Panels**: top-aligned, so controls no longer jump up and down between tools, and the last rows fade when a panel has more below.
+- **Wording**: the rating lock badge says "From Letterboxd" (was "Locked from Review"); the clear-rating button says "Clear" (was "0★"); Letterboxd results say "Tap to build poster" (was "Click to select & build poster" with a mouse-pointer icon).
+- **Style Names**: the Studio title uses the same name as the style tray (e.g. "Vintage Ticket", not "Floating Vintage Ticket").
+
+---
+
 ## [v1.5.2] - 2026-12-04
 
 ### Changed

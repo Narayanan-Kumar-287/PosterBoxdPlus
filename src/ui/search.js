@@ -83,7 +83,7 @@ export function initSearch() {
                     <span class="text-lbblue font-semibold">@${mUser}</span>: "${mText}"
                   </div>
                   <div class="text-[10px] text-lbgreen font-mono mt-1 flex items-center gap-1 group-hover:underline">
-                    <i class="fa-solid fa-arrow-pointer text-[9px]"></i> Click to select & build poster
+                    <i class="fa-solid fa-wand-magic-sparkles text-[9px]" aria-hidden="true"></i> Tap to build poster
                   </div>
                 </div>
               </button>
@@ -168,7 +168,7 @@ export function initSearch() {
                   <span class="text-lbblue font-semibold">@${reviewData.reviewer || 'user'}</span>: "${excerpt}"
                 </div>
                 <div class="text-[10px] text-lbgreen font-mono mt-1 flex items-center gap-1 group-hover:underline">
-                  <i class="fa-solid fa-arrow-pointer text-[9px]"></i> Click to select & build poster
+                  <i class="fa-solid fa-wand-magic-sparkles text-[9px]" aria-hidden="true"></i> Tap to build poster
                 </div>
               </div>
             </button>
