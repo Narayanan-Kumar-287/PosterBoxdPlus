@@ -478,28 +478,29 @@
         <!-- STYLE -->
         <div class="editor-panel" data-editor-panel="style">
           <div id="archetype-pill-strip" class="style-strip no-scrollbar">
-            <button type="button" data-archetype="floatingticket" class="arch-select-btn active" title="1. Vintage Ticket"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Vintage Ticket</span></button>
-            <button type="button" data-archetype="classic" class="arch-select-btn" title="2. Classic"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Classic</span></button>
-            <button type="button" data-archetype="editorial" class="arch-select-btn" title="3. Editorial"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Editorial</span></button>
-            <button type="button" data-archetype="polaroid" class="arch-select-btn" title="4. Polaroid"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Polaroid</span></button>
-            <button type="button" data-archetype="criterion" class="arch-select-btn" title="5. Criterion"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Criterion</span></button>
-            <button type="button" data-archetype="ticket" data-movie-only="true" class="arch-select-btn" title="6. Full Ticket"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Full Ticket</span></button>
-            <button type="button" data-archetype="iosglass" class="arch-select-btn" title="7. iOS Glass"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">iOS Glass</span></button>
-            <button type="button" data-archetype="scoreboard" class="arch-select-btn" title="8. Big Score"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Big Score</span></button>
-            <button type="button" data-archetype="retro" class="arch-select-btn" title="9. 70s Retro"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">70s Retro</span></button>
-            <button type="button" data-archetype="marquee" data-movie-only="true" class="arch-select-btn" title="10. Marquee"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Marquee</span></button>
-            <button type="button" data-archetype="vippass" class="arch-select-btn" title="11. VIP Pass"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">VIP Pass</span></button>
-            <button type="button" data-archetype="brutalist" class="arch-select-btn" title="12. Verdict Tape"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Verdict Tape</span></button>
-            <button type="button" data-archetype="contactsheet" class="arch-select-btn" title="13. Contact Sheet"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Contact Sheet</span></button>
-            <button type="button" data-archetype="glassplayer" class="arch-select-btn" title="14. Glass Player"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Glass Player</span></button>
+            <button type="button" id="random-style-btn" class="style-random-btn" title="Random style"><span class="style-random-thumb" aria-hidden="true"><i class="fa-solid fa-shuffle"></i></span><span class="style-name">Random</span></button>
+            <button type="button" data-archetype="spatial" class="arch-select-btn active" title="1. Spatial Window"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Spatial Window</span></button>
+            <button type="button" data-archetype="glassplayer" class="arch-select-btn" title="2. Glass Player"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Glass Player</span></button>
+            <button type="button" data-archetype="criterion" class="arch-select-btn" title="3. Criterion"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Criterion</span></button>
+            <button type="button" data-archetype="editorial" class="arch-select-btn" title="4. Editorial"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Editorial</span></button>
+            <button type="button" data-archetype="archivepass" class="arch-select-btn" title="5. Archive Pass"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Archive Pass</span></button>
+            <button type="button" data-archetype="splitspread" class="arch-select-btn" title="6. Split Spread"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Split Spread</span></button>
+            <button type="button" data-archetype="classic" class="arch-select-btn" title="7. Classic"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Classic</span></button>
+            <button type="button" data-archetype="contactsheet" class="arch-select-btn" title="8. Contact Sheet"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Contact Sheet</span></button>
+            <button type="button" data-archetype="polaroid" class="arch-select-btn" title="9. Polaroid"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Polaroid</span></button>
+            <button type="button" data-archetype="swissgrid" class="arch-select-btn" title="10. Swiss Grid"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Swiss Grid</span></button>
+            <button type="button" data-archetype="floatingticket" class="arch-select-btn" title="11. Vintage Ticket"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Vintage Ticket</span></button>
+            <button type="button" data-archetype="iosglass" class="arch-select-btn" title="12. iOS Glass"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">iOS Glass</span></button>
+            <button type="button" data-archetype="glassstack" class="arch-select-btn" title="13. Glass Stack"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Glass Stack</span></button>
+            <button type="button" data-archetype="archivestub" class="arch-select-btn" title="14. Archive Stub"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Archive Stub</span></button>
             <button type="button" data-archetype="receipt" class="arch-select-btn" title="15. Receipt"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Receipt</span></button>
-            <button type="button" data-archetype="swissgrid" class="arch-select-btn" title="16. Swiss Grid"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Swiss Grid</span></button>
-            <button type="button" data-archetype="billboard" class="arch-select-btn" title="17. Billboard"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Billboard</span></button>
-            <button type="button" data-archetype="archivestub" class="arch-select-btn" title="18. Archive Stub"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Archive Stub</span></button>
-            <button type="button" data-archetype="spatial" class="arch-select-btn" title="19. Spatial Window"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Spatial Window</span></button>
-            <button type="button" data-archetype="glassstack" class="arch-select-btn" title="20. Glass Stack"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Glass Stack</span></button>
-            <button type="button" data-archetype="splitspread" class="arch-select-btn" title="21. Split Spread"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Split Spread</span></button>
-            <button type="button" data-archetype="archivepass" class="arch-select-btn" title="22. Archive Pass"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Archive Pass</span></button>
+            <button type="button" data-archetype="ticket" data-movie-only="true" class="arch-select-btn" title="16. Full Ticket"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Full Ticket</span></button>
+            <button type="button" data-archetype="vippass" class="arch-select-btn" title="17. VIP Pass"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">VIP Pass</span></button>
+            <button type="button" data-archetype="billboard" class="arch-select-btn" title="18. Billboard"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Billboard</span></button>
+            <button type="button" data-archetype="brutalist" class="arch-select-btn" title="19. Verdict Tape"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Verdict Tape</span></button>
+            <button type="button" data-archetype="scoreboard" class="arch-select-btn" title="20. Big Score"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Big Score</span></button>
+            <button type="button" data-archetype="marquee" data-movie-only="true" class="arch-select-btn" title="21. Marquee"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Marquee</span></button>
+            <button type="button" data-archetype="retro" class="arch-select-btn" title="22. 70s Retro"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">70s Retro</span></button>
           </div>
         </div>
 
@@ -539,8 +540,8 @@
         <!-- COLOUR -->
         <div class="editor-panel hidden" data-editor-panel="colour">
           <div class="flex flex-col gap-2" data-setting="palette">
-            <div class="panel-head"><span>Colours from the artwork, used for accents and the colour strip. Tap one to change it.</span><button type="button" id="reextract-palette-btn" class="link-btn">Re-sample</button></div>
-            <div id="palette-swatch-bar" class="grid grid-cols-5 gap-2"></div>
+            <div class="panel-head"><span>Accent colour: stars, badges and highlights. Auto uses colours from the artwork.</span><button type="button" id="reextract-palette-btn" class="link-btn">Re-sample</button></div>
+            <div id="palette-swatch-bar" class="accent-picker" role="group" aria-label="Accent colour"></div>
           </div>
           <div class="ios-list">
             <label class="ios-row" data-setting="vignette"><span>Vignette fade</span><input type="checkbox" id="chk-gradient" checked /></label>
@@ -556,7 +557,7 @@
             <button type="button" data-sub-target="fontscale" data-setting="textsize">Text size</button>
             <button type="button" data-sub-target="cropx" data-setting="imagex">Photo position</button>
             <button type="button" data-sub-target="cropy" data-setting="imagey">Photo position</button>
-            <button type="button" id="reset-sliders-btn" class="chip-reset">Reset all</button>
+            <button type="button" id="reset-sliders-btn" class="chip-reset" title="Back to this style's starting look">Reset style</button>
           </div>
             <div class="subpane" data-sub="brightness" data-setting="brightness">
               <div class="adjust-readout"><span>Backdrop brightness</span><span class="adjust-value" id="val-brightness">55%</span></div>
@@ -592,6 +593,8 @@
               <button type="button" data-marquee-mode="logo" class="marquee-mode-btn text-gray-400">Logo</button>
             </div>
           </div>
+          <span class="panel-label">Show on poster</span>
+          <div id="poster-element-chips" class="flex flex-wrap gap-1.5"></div>
           <span class="panel-label">Footer shows</span>
           <div id="footer-choice-chips" class="flex flex-wrap gap-1.5">
             <button type="button" data-footer-element="username" class="footer-chip">@Username</button>

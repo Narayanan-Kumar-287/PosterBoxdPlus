@@ -141,11 +141,14 @@ export function renderContactSheetPoster(ctx, w, h) {
     ty += smallPx + 18;
     ctx.font = `500 ${smallPx}px ${MONO}`;
     ctx.fillStyle = muted;
-    ctx.fillText(fitSingleLine(ctx, `${state.mediaType === 'tv' ? 'CREATOR' : 'DIRECTOR'}${state.year ? ` (${state.year})` : ''}`, rw), rx, ty);
+    // With no director (or it hidden), show the release year instead of an empty "DIRECTOR —".
+    const credit = state.episodeTitle || state.director;
+    const creditLabel = credit ? `${state.mediaType === 'tv' ? 'CREATOR' : 'DIRECTOR'}${state.year ? ` (${state.year})` : ''}` : 'RELEASED';
+    ctx.fillText(fitSingleLine(ctx, creditLabel, rw), rx, ty);
     ty += namePx + 8;
     ctx.font = `700 ${namePx}px ${MONO}`;
     ctx.fillStyle = ink;
-    ctx.fillText(fitSingleLine(ctx, state.episodeTitle || state.director || '—', rw), rx, ty);
+    ctx.fillText(fitSingleLine(ctx, credit || state.year || '—', rw), rx, ty);
   });
   ry = titleTop + titleGroupH + 22;
 

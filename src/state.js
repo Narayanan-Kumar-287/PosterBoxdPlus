@@ -24,7 +24,7 @@ function getStoredJson(key, fallback) {
 export const state = {
   currentView: 'home',
   hasSelectedMedia: false,
-  archetype: 'floatingticket',
+  archetype: 'spatial', // first (best-looking) style in ARCHETYPE_NAMES
   aspectRatio: '9:16',
   mediaType: 'movie',
   tmdbId: null,
@@ -86,6 +86,10 @@ export const state = {
     venue: true
   },
   isFromLetterboxd: false,
+  // Details › Show on poster: { rating, director, cast, genre, runtime, format } — false hides it.
+  posterElements: {},
+  // Colour › Accent: null = colours sampled from the artwork, or a '#RRGGBB' chosen by the user.
+  accentColor: null,
   // Cast and crew headshots by name (TMDB profile images), for styles that list people.
   peoplePhotoUrls: {},
   isRatingLocked: false,
@@ -139,6 +143,7 @@ export function resetMediaState() {
   state.posterOffsetX = 0;
   state.posterOffsetY = 0;
   state.peoplePhotoUrls = {};
+  state.accentColor = null; // a new film starts with colours from its own artwork
 }
 
 export { getStoredValue };

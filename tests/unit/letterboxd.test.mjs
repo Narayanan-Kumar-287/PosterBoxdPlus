@@ -148,10 +148,43 @@ test('wrapQuote: no doubled quote marks, nested quotes become single', async () 
 
 test('every poster style has a measured settings list, using known keys only', async () => {
   const { STYLE_SETTINGS, ARCHETYPE_KEYS } = await import('../../src/constants.js');
-  const known = new Set(['brightness', 'vignette', 'logo', 'palette', 'artsize', 'textsize', 'imagex', 'imagey', 'reviewlength']);
+  const known = new Set(['brightness', 'vignette', 'logo', 'palette', 'artsize', 'textsize', 'imagex', 'imagey', 'reviewlength',
+    'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format']);
   for (const style of ARCHETYPE_KEYS) {
     assert.ok(Array.isArray(STYLE_SETTINGS[style]), `${style} has no settings list`);
     for (const key of STYLE_SETTINGS[style]) assert.ok(known.has(key), `${style}: unknown setting ${key}`);
     assert.ok(STYLE_SETTINGS[style].includes('textsize'), `${style}: text size works everywhere`);
   }
+});
+
+test('Show on poster: hidden elements are left out of the render, then put back', async () => {
+  const { state } = await import('../../src/state.js');
+  const { withRenderRules, paletteFromAccent } = await import('../../src/rendering/render-rules.js');
+  Object.assign(state, { rating: 4.5, director: 'Jane Doe', cast: 'A, B', genres: 'Drama', posterElements: { rating: false, cast: false }, accentColor: '#FF0000' });
+  const before = { rating: state.rating, director: state.director, cast: state.cast, palette: state.palette };
+  let seen;
+  withRenderRules('classic', () => { seen = { rating: state.rating, director: state.director, cast: state.cast, palette: state.palette }; });
+  assert.equal(seen.rating, 0);
+  assert.equal(seen.cast, '');
+  assert.equal(seen.director, 'Jane Doe');
+  assert.deepEqual(seen.palette, paletteFromAccent('#FF0000'));
+  assert.equal(state.rating, before.rating);
+  assert.equal(state.cast, before.cast);
+  assert.deepEqual(state.palette, before.palette);
+  Object.assign(state, { posterElements: {}, accentColor: null });
+});
+
+test('each style keeps its own look', async () => {
+  const { state } = await import('../../src/state.js');
+  const looks = await import('../../src/ui/style-looks.js');
+  state.archetype = 'classic';
+  looks.applyStyleLook('classic');
+  state.backdropBrightness = 20;
+  looks.rememberStyleLook('classic');
+  looks.applyStyleLook('criterion');
+  assert.equal(state.backdropBrightness, looks.getStartingLook('criterion').backdropBrightness);
+  looks.applyStyleLook('classic');
+  assert.equal(state.backdropBrightness, 20);
+  looks.resetStyleLook('classic');
+  assert.equal(state.backdropBrightness, looks.getStartingLook('classic').backdropBrightness);
 });

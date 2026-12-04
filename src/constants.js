@@ -15,29 +15,30 @@ export const CURRENT_RELEASE_NOTES = Object.freeze([
   'Smoother on phones: tidier Review screen, one clean search box outline, nothing hidden behind the tab bar, and all Studio tools fit on small screens.'
 ]);
 
+// Ordered best-looking first (the style tray, swipe and arrows follow this order).
 export const ARCHETYPE_NAMES = Object.freeze({
-  floatingticket: '1 / 22 · Floating Vintage Ticket',
-  classic: '2 / 22 · Classic Centered',
-  editorial: '3 / 22 · Full-Bleed Editorial',
-  polaroid: '4 / 22 · Polaroid Gallery Frame',
-  criterion: '5 / 22 · Criterion Arthouse Split',
-  ticket: '6 / 22 · Full Cinema Ticket Stub',
-  iosglass: '7 / 22 · Apple iOS Glass Card',
-  scoreboard: '8 / 22 · Big Score & One-Liner',
-  retro: '9 / 22 · 70s Retro Grindhouse',
-  marquee: '10 / 22 · Movie Theater Marquee',
-  vippass: '11 / 22 · VIP Screening Pass',
-  brutalist: '12 / 22 · Brutalist Verdict Tape',
-  contactsheet: '13 / 22 · 35mm Contact Sheet',
-  glassplayer: '14 / 22 · Glass Media Player',
+  spatial: '1 / 22 · Spatial Glass Window',
+  glassplayer: '2 / 22 · Glass Media Player',
+  criterion: '3 / 22 · Criterion Arthouse Split',
+  editorial: '4 / 22 · Full-Bleed Editorial',
+  archivepass: '5 / 22 · Instant-Photo Archive Pass',
+  splitspread: '6 / 22 · Split-Tone Spread',
+  classic: '7 / 22 · Classic Centered',
+  contactsheet: '8 / 22 · 35mm Contact Sheet',
+  polaroid: '9 / 22 · Polaroid Gallery Frame',
+  swissgrid: '10 / 22 · Swiss Archival Grid',
+  floatingticket: '11 / 22 · Floating Vintage Ticket',
+  iosglass: '12 / 22 · Apple iOS Glass Card',
+  glassstack: '13 / 22 · Glass Widget Stack',
+  archivestub: '14 / 22 · 35mm Archive Stub',
   receipt: '15 / 22 · Thermal Cinema Receipt',
-  swissgrid: '16 / 22 · Swiss Archival Grid',
-  billboard: '17 / 22 · Press Billboard',
-  archivestub: '18 / 22 · 35mm Archive Stub',
-  spatial: '19 / 22 · Spatial Glass Window',
-  glassstack: '20 / 22 · Glass Widget Stack',
-  splitspread: '21 / 22 · Split-Tone Spread',
-  archivepass: '22 / 22 · Instant-Photo Archive Pass'
+  ticket: '16 / 22 · Full Cinema Ticket Stub',
+  vippass: '17 / 22 · VIP Screening Pass',
+  billboard: '18 / 22 · Press Billboard',
+  brutalist: '19 / 22 · Brutalist Verdict Tape',
+  scoreboard: '20 / 22 · Big Score & One-Liner',
+  marquee: '21 / 22 · Movie Theater Marquee',
+  retro: '22 / 22 · 70s Retro Grindhouse'
 });
 
 export const ARCHETYPE_KEYS = Object.keys(ARCHETYPE_NAMES);
@@ -45,30 +46,31 @@ export const ARCHETYPE_KEYS = Object.keys(ARCHETYPE_NAMES);
 // Which editor settings change each style. Measured: each setting was changed alone on every style
 // and listed where it visibly changed the poster, so the editor only offers controls that do something.
 // Keys: brightness, vignette, logo, palette, artsize, textsize, imagex, imagey (move the photo inside
-// its frame), reviewlength. Film grain, footer, aspect ratio and Move apply to every style.
+// its frame), reviewlength, and show-<element> for the Details › Show on poster switches (rating,
+// director, cast, genre, runtime, format; Big Score and Receipt keep their rating: it is the design). Film grain, footer, aspect ratio and Move apply to every style.
 export const STYLE_SETTINGS = Object.freeze({
-  floatingticket: ['brightness', 'artsize', 'textsize', 'logo', 'reviewlength'],
-  classic: ['brightness', 'artsize', 'textsize', 'vignette', 'palette', 'reviewlength'],
-  editorial: ['brightness', 'textsize', 'vignette', 'logo', 'palette', 'reviewlength'],
-  polaroid: ['artsize', 'textsize', 'imagey', 'reviewlength'],
-  criterion: ['artsize', 'textsize', 'imagex', 'reviewlength'],
-  ticket: ['artsize', 'textsize', 'imagex', 'vignette', 'palette', 'reviewlength'],
-  iosglass: ['brightness', 'artsize', 'textsize', 'vignette', 'palette', 'reviewlength'],
-  scoreboard: ['textsize', 'vignette', 'palette', 'reviewlength'],
-  retro: ['artsize', 'textsize', 'imagey', 'reviewlength'],
-  marquee: ['artsize', 'textsize', 'vignette', 'palette', 'reviewlength'],
-  vippass: ['artsize', 'textsize', 'imagex', 'vignette', 'palette', 'reviewlength'],
-  brutalist: ['brightness', 'textsize', 'imagex', 'palette'],
-  contactsheet: ['brightness', 'textsize'],
-  glassplayer: ['brightness', 'artsize', 'textsize', 'vignette', 'logo', 'palette', 'reviewlength'],
-  receipt: ['artsize', 'textsize', 'reviewlength'],
-  swissgrid: ['brightness', 'artsize', 'textsize'],
-  billboard: ['brightness', 'textsize', 'imagex', 'logo'],
-  archivestub: ['brightness', 'artsize', 'textsize', 'imagex'],
-  spatial: ['brightness', 'artsize', 'textsize', 'imagey', 'logo', 'palette'],
-  glassstack: ['brightness', 'artsize', 'textsize', 'imagex'],
-  splitspread: ['brightness', 'artsize', 'textsize', 'imagex'],
-  archivepass: ['brightness', 'artsize', 'textsize', 'imagex']
+  floatingticket: ['brightness', 'artsize', 'textsize', 'logo', 'reviewlength', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format'],
+  classic: ['brightness', 'artsize', 'textsize', 'vignette', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-runtime', 'show-format'],
+  editorial: ['brightness', 'textsize', 'vignette', 'logo', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
+  polaroid: ['artsize', 'textsize', 'imagey', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
+  criterion: ['artsize', 'textsize', 'imagex', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-runtime', 'show-format'],
+  ticket: ['artsize', 'textsize', 'imagex', 'vignette', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format'],
+  iosglass: ['brightness', 'artsize', 'textsize', 'vignette', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
+  scoreboard: ['textsize', 'vignette', 'palette', 'reviewlength', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
+  retro: ['artsize', 'textsize', 'imagey', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
+  marquee: ['artsize', 'textsize', 'vignette', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-runtime', 'show-format'],
+  vippass: ['artsize', 'textsize', 'imagex', 'vignette', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
+  brutalist: ['brightness', 'textsize', 'imagex', 'palette', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format'],
+  contactsheet: ['brightness', 'textsize', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
+  glassplayer: ['brightness', 'artsize', 'textsize', 'vignette', 'logo', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format'],
+  receipt: ['artsize', 'textsize', 'reviewlength', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
+  swissgrid: ['brightness', 'artsize', 'textsize', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
+  billboard: ['brightness', 'textsize', 'imagex', 'logo', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format'],
+  archivestub: ['brightness', 'artsize', 'textsize', 'imagex', 'show-rating', 'show-director', 'show-runtime', 'show-format'],
+  spatial: ['brightness', 'artsize', 'textsize', 'imagey', 'logo', 'palette', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
+  glassstack: ['brightness', 'artsize', 'textsize', 'imagex', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
+  splitspread: ['brightness', 'artsize', 'textsize', 'imagex', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
+  archivepass: ['brightness', 'artsize', 'textsize', 'imagex', 'show-rating', 'show-director', 'show-runtime', 'show-format']
 });
 
 export function styleUsesSetting(archetype, setting) {

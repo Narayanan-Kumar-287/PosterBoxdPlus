@@ -7,29 +7,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+- **Show on Poster** (Details): switch the rating, director, cast, genre, runtime and format badge on or off. Each style lists only the switches that change it (Big Score and Receipt keep their rating: it is the design). Remembered across posters and saved in History. Where a hidden element leaves a gap, the style fills it (Glass Stack shows when you logged it, Contact Sheet the release year, Ticket's serial line drops the score).
+- **Accent Colour** (Colour): Auto (from the artwork), one of the sampled colours, or any custom colour, replacing the five editable swatches. Saved in History; a new film starts on Auto.
+- **Each Style Keeps Its Own Look**: brightness, art size, text size and vignette are remembered per style, so tuning one no longer changes the others. Reset now resets just this style.
+- **Random Style** button at the start of the style tray.
+- **Cast and Crew Photos**: Spatial Glass Window, Glass Widget Stack and Split-Tone Spread show TMDB headshots in their people avatars (initials only when TMDB has no photo). Photo URLs are kept per title (`state.peoplePhotoUrls`) and saved in History.
+
 ### Changed
+- **Styles Ordered Best-First**, and new posters open in Spatial Window.
+- **Bigger Style Thumbnails on Phones**: they fill the tray's height instead of leaving an empty band below.
 - **Each Style Shows Only Its Own Settings**: every setting was changed alone on all 22 styles and the pixels compared; `STYLE_SETTINGS` (constants.js) lists where each visibly changes the poster, and the editor hides the rest (`data-setting` on each control, `src/ui/style-settings.js`). Before, all 17 controls showed for every style even where they did nothing (e.g. Brightness in 8 styles, Vignette in 13, Crop Y in 18).
 - **Removed Blur**: it changed at most 3% of any poster (0% in 15 styles), because backdrops are already dimmed and faded.
 - **Crop X / Crop Y → Photo position**: one control, shown only in styles where moving the photo inside its frame does something, and only for the axis that works there.
 - **One Export Button on Phones**: Share was removed (on phones Save already opens the share sheet with Save Image, Instagram and Messages); Copy shows only with a mouse.
-- **Colour Panel Wording**: the palette explains what it is for ("Colours from the artwork, used for accents and the colour strip").
+- **Verdict Tape Font**: the Brutalist tape now sets the review in Anton, a heavy condensed poster face (larger sizes, still fits long reviews). Anton is preloaded at startup because canvas-only fonts are not loaded by `document.fonts.ready`.
+- **QR Code Only Where It Belongs**: the review QR code is drawn only in styles where it is part of the object (Ticket, VIP Pass, Receipt, Contact Sheet, Swiss Grid, Archive Stub, Spatial Window, Glass Stack, Split Spread; `QR_CODE_ARCHETYPES`). In Vintage Ticket, Editorial, Polaroid, Criterion, Big Score, Verdict Tape, Glass Player, Billboard and Archive Pass it floated loose or collided (Criterion's footer, Archive Pass's image), so those layouts now use the space instead; the QR switch says "Not shown in this style" there.
 
 ### Fixed
+- **Sideways Scroll on Desktop** from the rating slider's default margin.
 - **Contact Sheet Frames**: all three frames showed the same still; they now use the film's next backdrops (loaded on demand), falling back to crops of one image when there is only one.
 - **Style Arrows Covering the Poster** on phones (e.g. the end of a 1:1 quote): hidden on touch screens, where you swipe the poster or use the style tray.
-
-### Fixed
 - **Blur and Tints on iPhone**: iPhone Safari has no canvas `ctx.filter`, so every blur, brightness, contrast, saturation and sepia effect (23 places: frosted glass panels, blurred backdrops, the brightness slider) was silently skipped there while Android looked right. New `src/rendering/canvas-filter-fallback.js`, installed at startup only when `ctx.filter` is missing, applies those filters to `drawImage()`: blur by GPU downscale/upscale, colour with the CSS filter formulas, cached per image and setting; `save()`/`restore()` carry the filter as natively. In a Safari simulation (Chromium with `ctx.filter` removed) the fixed render matches Chromium's own to within film-grain noise on all six filter-heavy styles checked.
 - **Empty Bottom Third on Classic**: Classic placed everything from the top, so a short review left a large gap above the footer. It now lays the content out off-screen first and centres the block in the space above the footer (Move & Resize outlines follow).
 - **Doubled Quote Marks**: reviews that already started with `"` showed as `“"…`. New `wrapQuote()` (all 16 quote styles) drops quotes around the whole review and turns inner double quotes into single curly quotes: `"Don't worry." Great.` → “‘Don't worry.’ Great.”
 : the service worker served the app's own scripts and styles cache-first (stale-while-revalidate) while loading the page HTML fresh, so the first visit after a deploy mixed new markup with the old stylesheet (seen as an unstyled Recents section and the old search box). The app's own files are now network-first with the cache as the offline fallback; only CDN fonts, libraries and images stay stale-while-revalidate. Checked with a real service worker: the first load after a deploy gets the new CSS, and the app still opens offline.
-
-### Added
-- **Cast and Crew Photos**: Spatial Glass Window, Glass Widget Stack and Split-Tone Spread show TMDB headshots in their people avatars (initials only when TMDB has no photo). Photo URLs are kept per title (`state.peoplePhotoUrls`) and saved in History.
-
-### Changed
-- **Verdict Tape Font**: the Brutalist tape now sets the review in Anton, a heavy condensed poster face (larger sizes, still fits long reviews). Anton is preloaded at startup because canvas-only fonts are not loaded by `document.fonts.ready`.
-- **QR Code Only Where It Belongs**: the review QR code is drawn only in styles where it is part of the object (Ticket, VIP Pass, Receipt, Contact Sheet, Swiss Grid, Archive Stub, Spatial Window, Glass Stack, Split Spread; `QR_CODE_ARCHETYPES`). In Vintage Ticket, Editorial, Polaroid, Criterion, Big Score, Verdict Tape, Glass Player, Billboard and Archive Pass it floated loose or collided (Criterion's footer, Archive Pass's image), so those layouts now use the space instead; the QR switch says "Not shown in this style" there.
 
 ---
 

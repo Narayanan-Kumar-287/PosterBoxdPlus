@@ -2,17 +2,11 @@ import { state } from '../state.js';
 import { drawRoundedRectPath, getVividPaletteColor } from './primitives.js';
 import { POSTER_RENDERERS } from './posters.js';
 import { renderRuntime } from './runtime.js';
-import { styleShowsQrCode } from '../constants.js';
+import { withRenderRules } from './render-rules.js';
 
-/** Runs a style renderer with the QR code switched off for styles it doesn't belong in (layouts then skip its space too). */
+/** Runs a style renderer under the render rules (QR per style, hidden elements, accent colour). */
 function renderWithQrRule(renderPoster, archetype, ctx, w, h) {
-  const wantsQr = state.showQrCode;
-  state.showQrCode = Boolean(wantsQr && styleShowsQrCode(archetype));
-  try {
-    renderPoster(ctx, w, h);
-  } finally {
-    state.showQrCode = wantsQr;
-  }
+  withRenderRules(archetype, () => renderPoster(ctx, w, h));
 }
 
 let renderPending = false;

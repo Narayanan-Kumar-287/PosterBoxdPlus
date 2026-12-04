@@ -10,6 +10,7 @@ import {
 import { scheduleCanvasRender } from '../rendering/canvas-renderer.js';
 import { recordCurrentFetchToHistory } from '../services/storage.js';
 import { showToast } from './toast.js';
+import { applyStyleLook, rememberStyleLook, resetStyleLook, STYLE_LOOK_KEYS } from './style-looks.js';
 
 const MOVIE_ONLY_ARCHETYPES = new Set(['ticket', 'marquee']);
 const DETAILED_REVIEW_LIMITS_STORAGE_KEY = 'posterboxd_detailed_review_limits_v2';
@@ -173,9 +174,12 @@ export function syncDesignControlsUI() {
 }
 
 export function initDesignControls() {
+  applyStyleLook(state.archetype);
   const setArchetype = (archetype) => {
     if (state.mediaType === 'tv' && MOVIE_ONLY_ARCHETYPES.has(archetype)) return;
     state.archetype = archetype;
+    applyStyleLook(archetype); // each style keeps its own brightness, sizes and vignette
+    syncDesignControlsUI();
     syncArchetypeUI();
     const activeButton = document.querySelector(`.arch-select-btn[data-archetype="${archetype}"]`);
     activeButton?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -185,6 +189,13 @@ export function initDesignControls() {
 
   document.querySelectorAll('.arch-select-btn').forEach((button) => {
     button.addEventListener('click', () => setArchetype(button.dataset.archetype));
+  });
+
+  // Random: any other style available for this title (TV hides the movie-only ones).
+  document.getElementById('random-style-btn')?.addEventListener('click', () => {
+    const choices = ARCHETYPE_KEYS.filter((key) => key !== state.archetype
+      && !(state.mediaType === 'tv' && MOVIE_ONLY_ARCHETYPES.has(key)));
+    if (choices.length) setArchetype(choices[Math.floor(Math.random() * choices.length)]);
   });
 
   document.getElementById('prev-style-btn')?.addEventListener('click', () => {
@@ -230,6 +241,7 @@ export function initDesignControls() {
     slider.addEventListener('input', () => {
       const number = parseFloat(slider.value);
       state[stateKey] = number;
+      if (STYLE_LOOK_KEYS.includes(stateKey)) rememberStyleLook();
       if (valueLabel) valueLabel.textContent = formatValue(number);
       scheduleCanvasRender();
       recordCurrentFetchToHistory();
@@ -282,6 +294,7 @@ export function initDesignControls() {
 
   document.getElementById('chk-gradient')?.addEventListener('change', (event) => {
     state.gradientOverlay = event.target.checked;
+    rememberStyleLook();
     scheduleCanvasRender();
     recordCurrentFetchToHistory();
   });
@@ -335,56 +348,22 @@ export function initDesignControls() {
     recordCurrentFetchToHistory();
   });
 
+  // Reset: this style's starting look, photo position centred, default review length for this style.
   document.getElementById('reset-sliders-btn')?.addEventListener('click', () => {
-    state.backdropBrightness = 55;
-    state.backdropBlur = 14;
-    state.posterScale = 1.0;
-    state.fontScale = 1.0;
-    state.detailedReviewCharacterLimits = {};
-    state.detailedReviewCharacterLimit = getDefaultDetailedReviewCharacterLimit(state.archetype);
+    resetStyleLook();
     state.posterOffsetX = 0;
     state.posterOffsetY = 0;
-
-    const brightnessSlider = document.getElementById('slider-brightness');
-    const brightnessValue = document.getElementById('val-brightness');
-    if (brightnessSlider) brightnessSlider.value = 55;
-    if (brightnessValue) brightnessValue.textContent = '55%';
-
-    const blurSlider = document.getElementById('slider-blur');
-    const blurValue = document.getElementById('val-blur');
-    if (blurSlider) blurSlider.value = 14;
-    if (blurValue) blurValue.textContent = '14px';
-
-    const posterScaleSlider = document.getElementById('slider-poster-scale');
-    const posterScaleValue = document.getElementById('val-poster-scale');
-    if (posterScaleSlider) posterScaleSlider.value = 1.0;
-    if (posterScaleValue) posterScaleValue.textContent = '1.00x';
-
-    const fontScaleSlider = document.getElementById('slider-font-scale');
-    const fontScaleValue = document.getElementById('val-font-scale');
-    if (fontScaleSlider) fontScaleSlider.value = 1.0;
-    if (fontScaleValue) fontScaleValue.textContent = '1.00x';
-
-    const detailedReviewLimitSlider = document.getElementById('slider-detailed-review-limit');
-    const defaultDetailedReviewLimit = getDefaultDetailedReviewCharacterLimit(state.archetype);
-    if (detailedReviewLimitSlider) detailedReviewLimitSlider.value = defaultDetailedReviewLimit;
-    if (detailedReviewLimitInput) detailedReviewLimitInput.value = defaultDetailedReviewLimit;
+    if (state.detailedReviewCharacterLimits) delete state.detailedReviewCharacterLimits[state.archetype];
+    state.detailedReviewCharacterLimit = getDefaultDetailedReviewCharacterLimit(state.archetype);
     persistDetailedReviewLimits();
+    syncDesignControlsUI();
+    const limitSlider = document.getElementById('slider-detailed-review-limit');
+    if (limitSlider) limitSlider.value = state.detailedReviewCharacterLimit;
     const detailedReviewCount = document.getElementById('detailed-review-char-count');
     if (detailedReviewCount) detailedReviewCount.textContent = `${(state.detailedReview || '').length} chars`;
-
-    const xSlider = document.getElementById('slider-poster-offset-x');
-    const xVal = document.getElementById('val-poster-offset-x');
-    const ySlider = document.getElementById('slider-poster-offset-y');
-    const yVal = document.getElementById('val-poster-offset-y');
-    if (xSlider) xSlider.value = 0;
-    if (xVal) xVal.textContent = '0%';
-    if (ySlider) ySlider.value = 0;
-    if (yVal) yVal.textContent = '0%';
-
     scheduleCanvasRender();
     recordCurrentFetchToHistory();
-    showToast('Sliders reset');
+    showToast(`${(ARCHETYPE_NAMES[state.archetype] || 'Style').split('·').pop().trim()} reset to its starting look`);
   });
 
   syncDesignControlsUI();

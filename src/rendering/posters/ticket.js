@@ -177,7 +177,7 @@ export function renderTicketPoster(ctx, w, h) {
   ctx.font = '600 18px "JetBrains Mono", monospace';
   ctx.fillStyle = '#57534E';
   ctx.textAlign = 'center';
-  const serialLine = [state.year, state.genre ? state.genre.toUpperCase() : '', `${(state.rating || 0).toFixed(1)} ★`].filter(Boolean).join('   ·   ');
+  const serialLine = [state.year, state.genre ? state.genre.toUpperCase() : '', state.rating > 0 ? `${state.rating.toFixed(1)} ★` : ''].filter(Boolean).join('   ·   ');
   ctx.fillText(getWrappedLines(ctx, serialLine, innerW, 1)[0] || '', innerPad + innerW / 2, barTop + barH + 30);
 
   drawFooterBrand(ctx, w / 2, isStory ? 1755 : h - 22, false);

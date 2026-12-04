@@ -377,7 +377,9 @@ export function renderGlassStackPoster(ctx, w, h) {
   ctx.font = `600 ${small}px ${MONO}`;
   ctx.fillStyle = SOFT;
   ctx.textAlign = 'left';
-  ctx.fillText('STARRING CAST', bx, botY + bp + small);
+  // With no cast (or it hidden), this widget shows when and where it was watched instead.
+  const loggedLine = [getLoggedDate(), state.watchedAt ? state.watchedAt.toUpperCase() : ''].filter(Boolean).join(' · ');
+  ctx.fillText(cast.length ? 'STARRING CAST' : 'LOGGED', bx, botY + bp + small);
   if (getScoreText()) {
     ctx.textAlign = 'right';
     ctx.fillStyle = accent;
@@ -390,11 +392,12 @@ export function renderGlassStackPoster(ctx, w, h) {
   ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(fitSingleLine(ctx, cast.join(', ') || '—', bx + bw - namesX), namesX, rowCy + 1);
+  ctx.fillText(fitSingleLine(ctx, cast.length ? cast.join(', ') : (getLoggedDate() || state.year || '—'), bx + bw - namesX), namesX, rowCy + 1);
   ctx.textBaseline = 'alphabetic';
   ctx.font = `500 ${small}px ${MONO}`;
   ctx.fillStyle = SOFT;
-  ctx.fillText(fitSingleLine(ctx, [getLoggedDate(), state.watchedAt ? state.watchedAt.toUpperCase() : ''].filter(Boolean).join(' · '), bw), bx, botY + botH - bp);
+  const widgetFoot = cast.length ? loggedLine : (state.watchedAt ? state.watchedAt.toUpperCase() : '');
+  if (widgetFoot) ctx.fillText(fitSingleLine(ctx, widgetFoot, bw), bx, botY + botH - bp);
 
   // Direction widget
   bx = pad + halfW + gap + bp;

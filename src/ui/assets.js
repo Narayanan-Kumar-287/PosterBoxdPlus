@@ -3,29 +3,11 @@ import { loadCorsImage, extractDominantPalette } from '../services/media-assets.
 import { recordCurrentFetchToHistory } from '../services/storage.js';
 import { scheduleCanvasRender } from '../rendering/canvas-renderer.js';
 import { showToast } from './toast.js';
+import { renderAccentPicker } from './poster-elements.js';
 
+/** Colour panel: the accent picker (Auto + colours sampled from the artwork + custom). */
 export function renderPaletteSwatchesUI() {
-  const container = document.getElementById('palette-swatch-bar');
-  if (!container) return;
-
-  container.innerHTML = state.palette.map((hex, index) => `
-    <label class="group flex flex-col items-center gap-1 cursor-pointer">
-      <div class="w-full h-8 rounded-lg border border-white/20 shadow-inner relative overflow-hidden" style="background-color: ${hex};">
-        <input type="color" data-swatch-idx="${index}" value="${hex}" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" />
-      </div>
-      <span class="text-[10px] font-mono text-gray-400 group-hover:text-white">${hex}</span>
-    </label>
-  `).join('');
-
-  container.querySelectorAll('input[type="color"]').forEach((input) => {
-    input.addEventListener('input', (event) => {
-      const index = parseInt(event.target.dataset.swatchIdx, 10);
-      state.palette[index] = event.target.value.toUpperCase();
-      event.target.parentElement.style.backgroundColor = state.palette[index];
-      event.target.parentElement.nextElementSibling.textContent = state.palette[index];
-      scheduleCanvasRender();
-    });
-  });
+  renderAccentPicker();
 }
 
 async function selectAndLoadAsset(type, index) {

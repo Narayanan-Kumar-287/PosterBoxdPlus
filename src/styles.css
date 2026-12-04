@@ -502,6 +502,9 @@ body.editor-open .ios-tabbar { display: none; }
   color: var(--ios-label-2) !important;
 }
 .style-strip .arch-select-btn.hidden { display: none; }
+.style-random-btn { flex: none; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; width: 4.4rem; color: var(--ios-label-2); }
+.style-random-thumb { display: flex; align-items: center; justify-content: center; width: 100%; height: 5.5rem; border-radius: 8px; border: 1.5px dashed rgba(255, 255, 255, 0.28); color: var(--ios-tint); font-size: 1.3rem; }
+.style-random-btn:active .style-random-thumb { background: rgba(0, 224, 84, 0.12); }
 .style-thumb {
   display: block;
   height: 5.5rem;
@@ -514,6 +517,18 @@ body.editor-open .ios-tabbar { display: none; }
 .style-strip .arch-select-btn.active .style-thumb { box-shadow: 0 0 0 2.5px var(--ios-tint); }
 .style-strip .arch-select-btn.active { color: var(--ios-tint) !important; }
 .style-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; font-weight: 600; }
+/* Phones: the style thumbnails fill the tray's height (it is sized for the tallest tool),
+   instead of a fixed 5.5rem that left an empty band under them on tall screens.
+   --thumb-w / --thumb-h are set by sizeStyleThumbnails() in editor.js. */
+@media (max-width: 1023px) {
+  .editor-panel[data-editor-panel="style"] { padding-bottom: 0.5rem; }
+  .editor-panel[data-editor-panel="style"] .style-strip { flex: 1 1 auto; min-height: 0; }
+  .style-strip .arch-select-btn { width: var(--thumb-w, 4.4rem); }
+  .style-strip .style-thumb { width: var(--thumb-w, auto); height: var(--thumb-h, 5.5rem); max-width: none; }
+  .style-random-btn { width: calc(var(--thumb-w, 4.4rem) * 0.72); }
+  .style-random-thumb { height: var(--thumb-h, 5.5rem); }
+}
+}
 
 /* Segmented control */
 .ios-segment {
@@ -595,6 +610,21 @@ body.editor-open .ios-tabbar { display: none; }
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* Details › Show on poster */
+.element-chip { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.1rem; padding: 0 0.75rem; border-radius: 999px; font-size: 13px; color: #8E8E93; background: var(--ios-surface-2); border: 1px solid transparent; }
+.element-chip i { font-size: 10px; opacity: 0; width: 0; transition: width 0.15s ease, opacity 0.15s ease; }
+.element-chip.is-on { color: var(--ios-tint); background: rgba(0, 224, 84, 0.12); border-color: rgba(0, 224, 84, 0.35); font-weight: 600; }
+.element-chip.is-on i { opacity: 1; width: 0.7rem; }
+
+/* Colour › Accent */
+.accent-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.accent-option { position: relative; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.5rem; padding: 0.25rem 0.6rem 0.25rem 0.3rem; border-radius: 999px; background: var(--ios-surface-2); color: #AEAEB2; font-size: 13px; font-weight: 500; cursor: pointer; }
+.accent-option[data-accent]:not([data-accent="auto"]) { padding: 0.25rem; }
+.accent-option.is-on { box-shadow: 0 0 0 2px var(--ios-tint); color: #fff; }
+.accent-dot { width: 2rem; height: 2rem; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); display: inline-flex; align-items: center; justify-content: center; }
+.accent-dot--custom { background: var(--ios-surface); color: #AEAEB2; font-size: 12px; }
+.accent-custom-input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 
 /* Details */
 .footer-chip {
@@ -835,3 +865,6 @@ details > summary::-webkit-details-marker { display: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .contents { display: contents; }
+
+/* The rating slider is full width; the browser's default 2px margin pushed it past the edge (sideways scroll). */
+#rating-range { display: block; width: 100%; margin: 0; }

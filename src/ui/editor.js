@@ -49,6 +49,7 @@ export function openEditorPanel(tool = 'style') {
   const panels = document.querySelector('.editor-panels');
   if (panels) panels.scrollTop = 0;
   updatePanelScrollCue();
+  if (tool === 'style') sizeStyleThumbnails();
 }
 
 export function closeEditorModes() {
@@ -113,6 +114,7 @@ function refreshStyleThumbnails() {
   const activeIndex = Math.max(0, buttons.findIndex((button) => button.classList.contains('active')));
   buttons.sort((a, b) => Math.abs(buttons.indexOf(a) - activeIndex) - Math.abs(buttons.indexOf(b) - activeIndex));
   const ordered = [...buttons];
+  sizeStyleThumbnails();
 
   const step = () => {
     if (token !== thumbQueueToken || !isEditorVisible()) {
@@ -122,10 +124,28 @@ function refreshStyleThumbnails() {
     const button = ordered.shift();
     if (!button) return;
     const canvas = button.querySelector('canvas.style-thumb');
-    if (canvas) renderArchetypeInto(canvas, button.dataset.archetype, 176);
+    // Draw at the thumbnail's real size on screen (it grows with the tray on phones), capped for speed.
+    const cssHeight = canvas ? canvas.getBoundingClientRect().height : 0;
+    const pixelHeight = Math.min(420, Math.max(176, Math.round(cssHeight * Math.min(2, window.devicePixelRatio || 1))));
+    if (canvas) renderArchetypeInto(canvas, button.dataset.archetype, pixelHeight);
     setTimeout(step, 30);
   };
   step();
+}
+
+/**
+ * Phones: make the style thumbnails as tall as the tray allows (it is sized for the tallest tool),
+ * in the poster's own shape, so there is no empty band under them.
+ */
+export function sizeStyleThumbnails() {
+  const strip = document.querySelector('.style-strip');
+  if (!strip || window.matchMedia('(min-width: 1024px)').matches || !strip.offsetParent) return;
+  const name = strip.querySelector('.style-name');
+  const nameH = name ? name.getBoundingClientRect().height : 14;
+  const thumbH = Math.max(56, Math.floor(strip.clientHeight - nameH - 10));
+  const [rw, rh] = ({ '9:16': [9, 16], '4:5': [4, 5], '1:1': [1, 1], '2:3': [2, 3] })[state.aspectRatio] || [9, 16];
+  strip.style.setProperty('--thumb-h', `${thumbH}px`);
+  strip.style.setProperty('--thumb-w', `${Math.round((thumbH * rw) / rh)}px`);
 }
 
 function scheduleThumbnailRefresh() {
@@ -167,7 +187,7 @@ export function initEditor({ onBack } = {}) {
   initSubTabs();
   initStageSwipe();
   document.querySelector('.editor-panels')?.addEventListener('scroll', updatePanelScrollCue, { passive: true });
-  window.addEventListener('resize', updatePanelScrollCue);
+  window.addEventListener('resize', () => { updatePanelScrollCue(); sizeStyleThumbnails(); });
 
   document.addEventListener('input', (event) => {
     if (event.target instanceof HTMLInputElement && event.target.type === 'range') syncRangeFills();
