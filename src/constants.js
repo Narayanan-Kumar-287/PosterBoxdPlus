@@ -5,9 +5,10 @@ export const CUSTOM_LOGO_SVG_DATA = `data:image/svg+xml;utf8,` + encodeURICompon
   </svg>
 `);
 
-export const APP_VERSION = 'v1.5.3';
+export const APP_VERSION = 'v1.5.4';
 export const RELEASE_DATE = '2026-12-04';
 export const CURRENT_RELEASE_NOTES = Object.freeze([
+  'Tidier Review screen: field labels and buttons line up on one row, with compact clear buttons and counters under each box.',
   'Mobile fixes: the footer no longer hides behind the tab bar, review boxes grow to fit your text, and all seven Studio tools fit on small phones.',
   'New loading animation and smoother switches that stretch when pressed and spring into place.',
   'Fixed: ratings imported from Letterboxd reviews often showed 5★. PosterBoxd now reads the reviewer’s own rating, including half stars.',

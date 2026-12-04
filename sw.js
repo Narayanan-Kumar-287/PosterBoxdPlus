@@ -1,4 +1,4 @@
-const CACHE_NAME = 'posterboxd-v1.5.3';
+const CACHE_NAME = 'posterboxd-v1.5.4';
 
 const STATIC_PRECACHE = [
   './',

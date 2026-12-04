@@ -173,7 +173,7 @@
       </svg>
       <div class="flex items-center gap-1.5 hidden sm:flex">
         <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-white">PosterBoxd</span>
-        <button type="button" data-app-version class="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-lbgreen/15 text-lbgreen border border-lbgreen/30 font-bold hover:bg-lbgreen/25 transition">v1.5.3</button>
+        <button type="button" data-app-version class="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-lbgreen/15 text-lbgreen border border-lbgreen/30 font-bold hover:bg-lbgreen/25 transition">v1.5.4</button>
       </div>
     </div>
 
@@ -317,20 +317,22 @@
     <div class="bg-slatepanel p-5 rounded-2xl border border-white/10 space-y-5 shadow-xl">
       <!-- Rating + Heart -->
       <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <label class="text-xs font-mono uppercase tracking-wider text-gray-300 font-semibold">Your Rating</label>
-          <div class="flex items-center gap-2">
-            <span id="rating-locked-badge" class="hidden whitespace-nowrap text-[10px] font-mono px-2 py-0.5 rounded bg-amber-400/15 text-amber-400 border border-amber-400/30 font-semibold items-center gap-1"><i class="fa-solid fa-lock text-[9px]"></i>From Letterboxd</span>
-            <span id="rating-numeric-badge" class="text-xs font-mono font-bold text-gray-400 bg-white/5 px-2.5 py-0.5 rounded-md">Unrated</span>
-            <button type="button" id="clear-rating-btn" class="text-[11px] font-mono text-gray-400 hover:text-white px-2 py-0.5 rounded bg-white/5" aria-label="Clear rating"><i class="fa-solid fa-xmark mr-1" aria-hidden="true"></i>Clear</button>
+        <div class="field-head">
+          <label class="field-label">Your rating</label>
+          <div class="field-actions">
+            <span id="rating-locked-badge" class="field-badge hidden"><i class="fa-solid fa-lock" aria-hidden="true"></i>From Letterboxd</span>
+            <button type="button" id="clear-rating-btn" class="field-action field-action--icon field-action--danger" aria-label="Clear rating" title="Clear rating"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
           </div>
         </div>
         <div class="flex items-center justify-between gap-3">
-          <div id="interactive-stars" class="flex items-center gap-2 select-none cursor-pointer py-1" role="slider" aria-label="Star Rating"></div>
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="interactive-stars" class="flex items-center gap-2 select-none cursor-pointer py-1" role="slider" aria-label="Star Rating"></div>
+            <span id="rating-numeric-badge" class="field-value">Unrated</span>
+          </div>
           <button type="button" id="heart-toggle-btn" aria-pressed="false"
-            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/10 bg-obsidian text-gray-400 font-semibold text-xs transition hover:text-white">
+            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/10 bg-obsidian text-gray-400 font-semibold text-xs transition hover:text-white shrink-0">
             <i class="fa-solid fa-heart text-sm"></i>
-            <span id="heart-toggle-label">Like</span>
+            <span id="heart-toggle-label" class="like-label">Like</span>
           </button>
         </div>
         <input id="rating-range" type="range" min="0" max="5" step="0.5" value="0" />
@@ -338,49 +340,41 @@
 
       <!-- Optional One-Liner Review -->
       <div class="space-y-1.5">
-        <div class="flex items-center justify-between">
-          <label for="input-review" class="text-xs font-mono uppercase tracking-wider text-gray-300 font-semibold">One-Line Review (Optional)</label>
-          <div class="flex items-center gap-2">
-            <button type="button" id="auto-fill-review-btn" class="text-[10px] font-mono text-lbgreen hover:underline">
-              <i class="fa-solid fa-wand-magic-sparkles mr-0.5"></i>Smart Line
+        <div class="field-head">
+          <label for="input-review" class="field-label">One-line review <span class="field-optional">optional</span></label>
+          <div class="field-actions">
+            <button type="button" id="auto-fill-review-btn" class="field-action field-action--accent">
+              <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>Smart line
             </button>
-            <button type="button" id="clear-review-btn" class="text-[10px] font-mono text-gray-400 hover:text-red-400 transition px-1.5 py-0.5 rounded bg-white/5 hover:bg-red-500/10">
-              <i class="fa-solid fa-xmark mr-0.5"></i>Clear
-            </button>
-            <span id="review-char-count" class="text-[10px] font-mono text-gray-400">0 / 220</span>
+            <button type="button" id="clear-review-btn" class="field-action field-action--icon field-action--danger" aria-label="Clear one-line review" title="Clear"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
           </div>
         </div>
         <textarea id="input-review" rows="2" maxlength="220" placeholder="Punchy headline quote for the poster..."
           class="w-full bg-obsidian border border-white/15 rounded-xl p-3 text-xs sm:text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-lbgreen leading-relaxed"></textarea>
+        <div class="field-foot"><span id="review-char-count">0 / 220</span></div>
       </div>
 
       <!-- Optional Detailed Review + Toggle -->
       <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <label for="input-detailed-review" class="text-xs font-mono uppercase tracking-wider text-gray-300 font-semibold">Detailed Review / Notes (Optional)</label>
-            <button type="button" id="clear-detailed-review-btn" class="text-[10px] font-mono text-gray-400 hover:text-red-400 transition px-1.5 py-0.5 rounded bg-white/5 hover:bg-red-500/10">
-              <i class="fa-solid fa-xmark mr-0.5"></i>Clear
-            </button>
+        <div class="field-head">
+          <label for="input-detailed-review" class="field-label">Detailed review <span class="field-optional">optional</span></label>
+          <div class="field-actions">
+            <button type="button" id="clear-detailed-review-btn" class="field-action field-action--icon field-action--danger" aria-label="Clear detailed review" title="Clear"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            <label class="field-switch">
+              <input type="checkbox" id="chk-show-detailed-review" checked />
+              <span>On poster</span>
+            </label>
           </div>
-          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-            <input type="checkbox" id="chk-show-detailed-review" checked class="accent-lbgreen rounded w-4 h-4" />
-            <span class="text-[11px] font-mono text-lbgreen font-semibold">Show on Poster</span>
-          </label>
         </div>
-          <textarea id="input-detailed-review" rows="3" placeholder="Longer thoughts or paragraph review (auto-adds '..... more on Letterboxd' when long)..."
-            class="w-full bg-obsidian border border-white/15 rounded-xl p-3 text-xs sm:text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-lbgreen leading-relaxed"></textarea>
-          <div class="flex justify-end">
-            <span id="detailed-review-char-count" class="text-[10px] font-mono text-gray-400">0 chars</span>
-          </div>
+        <textarea id="input-detailed-review" rows="3" placeholder="Longer thoughts or paragraph review (auto-adds '..... more on Letterboxd' when long)..."
+          class="w-full bg-obsidian border border-white/15 rounded-xl p-3 text-xs sm:text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-lbgreen leading-relaxed"></textarea>
+        <div class="field-foot"><span id="detailed-review-char-count">0 chars</span></div>
       </div>
 
       <!-- Screening Medium / Format & OTT Selector -->
       <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <label class="text-xs font-mono uppercase tracking-wider text-gray-300 font-semibold">
-            <i class="fa-solid fa-film mr-1 text-lbblue"></i>Screening Format / Platform Badge (Auto-Detected)
-          </label>
+        <div class="field-head">
+          <label class="field-label">Format <span class="field-optional">auto-detected</span></label>
           <span id="active-medium-label" class="text-[11px] font-mono text-lbblue">THEATER</span>
         </div>
         <div id="medium-pills-container" class="flex flex-wrap gap-1.5">
@@ -401,9 +395,7 @@
       <!-- Watched At (Location / Cinema / Platform) + Username + Watched Date -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div>
-          <label for="input-watched-at" class="text-[11px] font-mono uppercase text-gray-400 block mb-1">
-            <i class="fa-solid fa-location-dot text-lborange mr-1"></i>Watched At (Optional)
-          </label>
+          <label for="input-watched-at" class="field-label block mb-1.5">Watched at <span class="field-optional">optional</span></label>
           <input id="input-watched-at" type="text" list="watched-at-presets" placeholder="e.g. AMC Lincoln Square"
             class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-lbgreen" />
           <datalist id="watched-at-presets">
@@ -417,12 +409,12 @@
           </datalist>
         </div>
         <div>
-          <label for="input-username" class="text-[11px] font-mono uppercase text-gray-400 block mb-1">Username</label>
+          <label for="input-username" class="field-label block mb-1.5">Username</label>
           <input id="input-username" type="text" placeholder="@username"
             class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-lbgreen" />
         </div>
         <div>
-          <label for="input-watched-date" class="text-[11px] font-mono uppercase text-gray-400 block mb-1">Watched Date</label>
+          <label for="input-watched-date" class="field-label block mb-1.5">Watched date</label>
           <input id="input-watched-date" type="date"
             class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-lbgreen" />
         </div>
@@ -657,7 +649,7 @@
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="font-display font-semibold text-gray-300">PosterBoxd</span>
-        <button type="button" data-app-version class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-gray-400 hover:text-white hover:bg-white/15 transition">v1.5.3</button>
+        <button type="button" data-app-version class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-gray-400 hover:text-white hover:bg-white/15 transition">v1.5.4</button>
         <span class="text-gray-600">&bull;</span>
         <a href="https://github.com/emmanuelmavely/PosterBoxdPlus" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-white transition font-mono hover:underline inline-flex items-center gap-1">
           <i class="fa-brands fa-github text-xs"></i>
@@ -689,7 +681,7 @@
           </div>
           <div>
             <p class="text-[10px] font-mono uppercase tracking-widest text-lbgreen font-bold">Current release</p>
-            <h3 class="font-display font-bold text-lg text-white">What’s New in <span id="whats-new-version">v1.5.3</span></h3>
+            <h3 class="font-display font-bold text-lg text-white">What’s New in <span id="whats-new-version">v1.5.4</span></h3>
             <p class="text-[11px] font-mono text-gray-400">Released <span id="whats-new-date">2026-11-12</span></p>
           </div>
         </div>

@@ -289,7 +289,7 @@ function updateStarRatingUI(ratingValue) {
   const number = Number(ratingValue) || 0;
 
   if (slider) slider.value = number;
-  if (badge) badge.textContent = number > 0 ? `${number.toFixed(1)} ★` : 'Unrated';
+  if (badge) badge.textContent = number > 0 ? number.toFixed(1) : 'Unrated'; // sits next to the stars, so no ★
   if (!starsContainer) return;
 
   let html = '';

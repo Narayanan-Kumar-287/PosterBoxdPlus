@@ -5,6 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [v1.5.4] - 2026-12-04
+
+### Changed
+- **Review Field Headers**: every field on the Review screen uses one header pattern (`.field-head`, `.field-label`, `.field-actions`): label on the left, one-line action pills on the right. On narrow phones the actions wrap to their own row instead of squeezing ("Smart Line", "Clear" and "92 / 220" used to wrap inside their own boxes).
+- **Clear Buttons**: icon-only × circles (28px, with a 40px tap area and aria-labels) for the rating, one-line and detailed review. When the rating comes from Letterboxd, its Clear is hidden and the "From Letterboxd" badge shows instead.
+- **Counters** sit under each text box, aligned right.
+- **Rating Value** sits next to the stars as "4.0" (the ★ was redundant); the Like button drops its label below 380px so the star row stays on one line.
+- **"Show on Poster"** is now a compact switch labelled "On poster".
+- **Section Labels**: Format, Watched at, Username and Watched date use the same label style; "optional"/"auto-detected" hints show on desktop and are dropped on phones.
+
+---
+
 ## [v1.5.3] - 2026-12-04
 
 ### Fixed

@@ -608,8 +608,75 @@ body.editor-open .ios-tabbar { display: none; }
   justify-content: center;
 }
 
+/* ---------- Review form field headers ---------- */
+/* Label on the left, one-line action pills on the right; wraps cleanly on narrow screens. */
+.field-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  min-height: 1.75rem;
+}
+.field-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #D1D1D6;
+}
+.field-optional {
+  margin-left: 0.3rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #8E8E93;
+}
+.field-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+.field-action, .field-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.75rem;
+  padding: 0 0.65rem;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex: none;
+}
+.field-action { background: var(--ios-surface-2); color: #AEAEB2; transition: background 0.15s ease, color 0.15s ease; }
+.field-action i { font-size: 11px; }
+/* Icon-only clear: a 28px circle with a 40px tap area. */
+.field-action--icon { position: relative; width: 1.75rem; padding: 0; justify-content: center; }
+.field-action--icon::before { content: ""; position: absolute; inset: -6px; }
+.field-action:hover { color: #FFFFFF; }
+.field-action--accent { color: var(--ios-tint); background: rgba(0, 224, 84, 0.12); }
+.field-action--accent:hover { color: var(--ios-tint); background: rgba(0, 224, 84, 0.2); }
+.field-action--danger:hover { color: #FF6961; background: rgba(255, 69, 58, 0.14); }
+.field-action:disabled { display: none; }
+.field-badge { color: #FFD60A; background: rgba(255, 214, 10, 0.12); }
+.field-badge.hidden { display: none; }
+.field-badge i { font-size: 10px; }
+.field-value { font-size: 13px; font-weight: 600; color: #AEAEB2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.field-switch { display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; user-select: none; font-size: 12px; font-weight: 500; color: #AEAEB2; white-space: nowrap; }
+.field-switch input[type="checkbox"] { width: 38px; height: 22px; border-radius: 11px; }
+.field-switch input[type="checkbox"]::after { width: 18px; height: 18px; border-radius: 9px; }
+.field-switch input[type="checkbox"]:checked::after { transform: translateX(16px); }
+.field-switch input[type="checkbox"]:checked:active::after { transform: translateX(10px); }
+.field-switch input[type="checkbox"]:active::after { width: 24px; }
+.field-value-pill { margin-left: auto; }
+.field-foot { display: flex; justify-content: flex-end; font-size: 11px; color: #8E8E93; font-variant-numeric: tabular-nums; }
+
 /* ---------- Narrow phones ---------- */
 @media (max-width: 768px) {
+  /* "optional" is implied by the placeholder; drop it so label and actions share a row. */
+  .field-optional { display: none; }
   #app-header { gap: 0.375rem; }
   #app-header > #brand-home-trigger { gap: 0; }
   #app-header > #brand-home-trigger > svg { width: 2.25rem; height: 2.25rem; }
@@ -638,6 +705,9 @@ body.editor-open .ios-tabbar { display: none; }
   .editor-title-sub { display: none; }
   #copy-poster-btn { display: none; }
   .editor-tools { gap: 0; padding-inline: 0.2rem; }
+  /* Review form: keep the star row on one line */
+  #interactive-stars { gap: 0.35rem; }
+  .like-label { display: none; }
   .editor-tool { font-size: 9.5px; letter-spacing: -0.02em; }
 }
 
