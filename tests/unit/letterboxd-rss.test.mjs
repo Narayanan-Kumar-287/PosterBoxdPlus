@@ -77,8 +77,12 @@ test('fetchLetterboxdRecents: worker first, 404 becomes a clear message', async 
   assert.match(calls[0], /\/api\/letterboxd\/rss\?user=testuser$/);
   assert.equal(calls.length, 1);
 
-  globalThis.fetch = async () => response('{"error":"nope"}', { ok: false, status: 404 });
+  globalThis.fetch = async () => response('{"error":"No Letterboxd profile with that username"}', { ok: false, status: 404 });
   await assert.rejects(rss.fetchLetterboxdRecents('nobody'), /No Letterboxd profile called @nobody/);
+
+  // An older Worker without this route answers 404 "Unknown proxy path": not proof the profile is missing.
+  globalThis.fetch = async () => response('{"error":"Unknown proxy path"}', { ok: false, status: 404 });
+  await assert.rejects(rss.fetchLetterboxdRecents('someone'), /Couldn’t reach Letterboxd/);
 });
 
 test('worker feed fetch: only the RSS feed of a valid username, never a challenge page', async () => {

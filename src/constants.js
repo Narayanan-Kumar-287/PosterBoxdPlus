@@ -5,15 +5,14 @@ export const CUSTOM_LOGO_SVG_DATA = `data:image/svg+xml;utf8,` + encodeURICompon
   </svg>
 `);
 
-export const APP_VERSION = 'v1.5.4';
+export const APP_VERSION = 'v1.6.0';
 export const RELEASE_DATE = '2026-12-04';
 export const CURRENT_RELEASE_NOTES = Object.freeze([
-  'Tidier Review screen: field labels and buttons line up on one row, with compact clear buttons and counters under each box.',
-  'Mobile fixes: the footer no longer hides behind the tab bar, review boxes grow to fit your text, and all seven Studio tools fit on small phones.',
-  'New loading animation and smoother switches that stretch when pressed and spring into place.',
-  'Fixed: ratings imported from Letterboxd reviews often showed 5★. PosterBoxd now reads the reviewer’s own rating, including half stars.',
-  'If a review’s rating can’t be read, the import says so and leaves the rating for you to set, instead of reusing the last poster’s rating.',
-  'Re-importing a review after changing its rating on Letterboxd now picks up the new rating.'
+  'Recents: add your Letterboxd username on Home to see your latest diary entries, and tap one to make its poster.',
+  'Fixed: imported Letterboxd ratings often showed 5★. Your real rating, including half stars, is now used.',
+  'Long reviews fit: a review of up to 280 characters goes on the poster whole, at a readable size.',
+  '“Your rating” now starts empty instead of showing TMDB’s audience score.',
+  'Smoother on phones: tidier Review screen, one clean search box outline, nothing hidden behind the tab bar, and all Studio tools fit on small screens.'
 ]);
 
 export const ARCHETYPE_NAMES = Object.freeze({

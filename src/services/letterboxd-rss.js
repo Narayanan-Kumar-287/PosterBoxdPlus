@@ -94,7 +94,13 @@ export async function fetchLetterboxdRecents(username) {
   for (const url of attempts) {
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(7000) });
-      if (response.status === 404) { sawNotFound = true; continue; }
+      if (response.status === 404) {
+        // Only PosterBoxd's Worker says a profile doesn't exist; any other 404 (e.g. a Worker
+        // deployed before this route existed) just means "try the next source".
+        const body = await response.text().catch(() => '');
+        if (/No Letterboxd profile/i.test(body)) sawNotFound = true;
+        continue;
+      }
       if (!response.ok) continue;
       const xml = await response.text();
       if (!/<rss[\s>]/i.test(xml) || !/xmlns:letterboxd=/i.test(xml)) continue;
