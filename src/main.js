@@ -1,4 +1,8 @@
 import { state } from './state.js';
+import { installCanvasFilterFallback } from './rendering/canvas-filter-fallback.js';
+
+// iPhone Safari has no canvas `ctx.filter`: add it before anything is drawn.
+installCanvasFilterFallback();
 import { initRenderRuntime } from './rendering/runtime.js';
 import { loadDemoPreset, loadRegionalNowPlayingMovies } from './controllers/media.js';
 import { renderHistoryListUI, initHistory } from './ui/history.js';

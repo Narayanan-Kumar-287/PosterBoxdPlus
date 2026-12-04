@@ -18,6 +18,7 @@ import {
   getScoreText,
   getStudioFrame
 } from './studio-shared.js';
+import { wrapQuote } from '../primitives.js';
 
 // Black-and-white key art with a slashed accent "censor tape" carrying the verdict.
 export function renderBrutalistPoster(ctx, w, h) {
@@ -121,7 +122,7 @@ export function renderBrutalistPoster(ctx, w, h) {
   const tapeTopLimit = titleY + titleBlockH + 40;
   const tapeBottomLimit = metaY - metaPx - 60;
   const tapeInnerW = w - pad * 2 - 20;
-  const quote = state.review ? `“${state.review}”` : '';
+  const quote = state.review ? wrapQuote(state.review) : '';
   const verdictPx = Math.round(22 * fs);
   const maxQuoteLines = frame.isSquare ? 3 : 5;
   const fit = quote

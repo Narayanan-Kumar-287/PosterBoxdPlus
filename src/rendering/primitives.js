@@ -281,6 +281,30 @@ export function drawDetailedReviewLine(context, line, x, y, {
   context.restore();
 }
 
+/**
+ * Wraps a review in curly double quotes. Quotes the reviewer put around the whole review are
+ * removed first, and double quotes inside it become single curly quotes (the usual way to nest
+ * a quotation), so `"Don't worry." Great film.` shows as “‘Don't worry.’ Great film.”
+ * rather than “"Don't worry." Great film.”.
+ */
+export function wrapQuote(text) {
+  let body = String(text || '').trim();
+  const pairs = [['"', '"'], ['“', '”'], ['«', '»'], ['„', '“']];
+  for (let i = 0; i < 2; i += 1) {
+    const pair = pairs.find(([open, close]) => body.length > 1 && body.startsWith(open) && body.endsWith(close)
+      // Only an outer pair: no other double quote inside, otherwise they are two separate quotations.
+      && !/["“”]/.test(body.slice(1, -1)));
+    if (!pair) break;
+    body = body.slice(1, -1).trim();
+  }
+  // Nested quotations: “ ” and straight " inside become ‘ ’ (opening after a space, bracket or at the start).
+  body = body
+    .replace(/“/g, '‘').replace(/”/g, '’')
+    .replace(/(^|[\s([{\u2014\u2013-])"/g, '$1‘')
+    .replace(/"/g, '’');
+  return body ? `“${body}”` : '';
+}
+
 export function getWrappedLines(context, text, maxWidth, maxLines = 3) {
   if (!text) return [];
   const words = String(text).trim().split(/\s+/);

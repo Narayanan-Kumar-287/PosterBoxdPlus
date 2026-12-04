@@ -24,6 +24,7 @@ import {
   getStudioFrame,
   parseRuntimeMinutes
 } from './studio-shared.js';
+import { wrapQuote } from '../primitives.js';
 
 const SANS = '"Plus Jakarta Sans", sans-serif';
 const MONO = '"JetBrains Mono", monospace';
@@ -98,7 +99,7 @@ export function renderGlassPlayerPoster(ctx, w, h) {
 
   const areaTop = pillY + pillH + 30;
   const areaBottom = contentBottom - 10;
-  const quote = state.review ? `“${state.review}”` : '';
+  const quote = state.review ? wrapQuote(state.review) : '';
   const wellPad = Math.round(28 * fs);
   const wellInnerW = innerW - wellPad * 2;
   const starR = Math.round(19 * fs);

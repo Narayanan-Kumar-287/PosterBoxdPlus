@@ -51,7 +51,7 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-async function openApp(viewport, { lbStars = '★★½', lbBody } = {}) {
+async function openApp(viewport, { lbStars = '★★½', lbBody, safari = false } = {}) {
   const mobile = viewport.width < 1024;
   const context = await browser.newContext({ viewport, deviceScaleFactor: 2, isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block' });
   if (process.env.PB_TEST_EXTRA_ROUTES) await (await import(process.env.PB_TEST_EXTRA_ROUTES)).default(context);
@@ -69,6 +69,8 @@ async function openApp(viewport, { lbStars = '★★½', lbBody } = {}) {
   }));
   await context.route(/image\.tmdb\.org|ltrbxd\.com|themoviedb\.org\/assets/, (route) => route.fulfill({ contentType: 'image/png', body: PIXEL, headers: cors }));
   await context.route(/microlink|jina|cors\.dev|tyxc|allorigins|codetabs|herokuapp/, (route) => route.abort());
+  // iPhone Safari has no canvas ctx.filter: remove Chromium's so the app's fallback runs.
+  if (safari) await context.addInitScript(() => { delete CanvasRenderingContext2D.prototype.filter; });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -185,6 +187,23 @@ test('Recents from @username: a typo keeps the form, a real profile shows cards,
     assert.equal(await page.inputValue('#rating-range'), '3.5');
     assert.equal((await page.innerText('#rating-locked-badge')).trim(), 'From Letterboxd');
     assert.equal(await page.inputValue('#input-review'), 'A short test review. It has two paragraphs.');
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
+});
+
+test('iPhone Safari simulation (no ctx.filter): the filter fallback installs and blurred styles render', async () => {
+  const { page, errors, close } = await openApp({ width: 390, height: 844 }, { safari: true });
+  try {
+    await searchAndOpenReview(page);
+    await page.getByText('See Poster Designs').click();
+    await page.waitForSelector('#poster-canvas');
+    assert.equal(await page.evaluate(() => Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'filter')?.get?.toString().includes('current.get')), true, 'fallback installed');
+    for (const style of ['glassplayer', 'spatial', 'glassstack', 'vippass', 'marquee', 'classic']) {
+      await page.click(`.arch-select-btn[data-archetype="${style}"]`);
+      await page.waitForTimeout(400);
+    }
     assert.deepEqual(errors, []);
   } finally {
     await close();

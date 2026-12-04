@@ -14,6 +14,7 @@ import {
 import { fitQuoteLines } from '../primitives.js';
 import { drawPosterQrCode } from '../qr-code.js';
 import { drawMovableGroup } from '../transforms.js';
+import { wrapQuote } from '../primitives.js';
 
 export function renderCriterionPoster(ctx, w, h) {
   ctx.fillStyle = '#0E1014';
@@ -114,7 +115,7 @@ export function renderCriterionPoster(ctx, w, h) {
     rightCursor += starR * 2 + 18;
 
     if (state.review) {
-      const { px: revPx, lines: lines } = fitQuoteLines(ctx, `“${state.review}”`, colRightW, { basePx: Math.round(34 * fs), maxLines: 2, extraLines: 2, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
+      const { px: revPx, lines: lines } = fitQuoteLines(ctx, wrapQuote(state.review), colRightW, { basePx: Math.round(34 * fs), maxLines: 2, extraLines: 2, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
       ctx.fillStyle = '#FFFFFF';
       ctx.textAlign = 'left';
       lines.forEach(l => {

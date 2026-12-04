@@ -12,6 +12,7 @@ import {
 } from '../primitives.js';
 import { fitQuoteLines } from '../primitives.js';
 import { drawMovableGroup } from '../transforms.js';
+import { wrapQuote } from '../primitives.js';
 
 // Helper: Render Broadway / Cinema Marquee Lit-Up Bulb Text (with automatic fallback to clean font if too long or toggled off)
 function drawBulbLitMarqueeTitle(ctx, lines, cx, startY, fontPx, lineGap = 6) {
@@ -180,7 +181,7 @@ export function renderMarqueePoster(ctx, w, h) {
   curY += Math.round(62 * state.fontScale);
 
   if (state.review || (state.showDetailedReview && state.detailedReview)) {
-    const { px: revPx, lines: lines } = fitQuoteLines(ctx, state.review ? `“${state.review}”` : '', innerW - 30, { basePx: Math.round(36 * state.fontScale), maxLines: 3, extraLines: 1, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
+    const { px: revPx, lines: lines } = fitQuoteLines(ctx, state.review ? wrapQuote(state.review) : '', innerW - 30, { basePx: Math.round(36 * state.fontScale), maxLines: 3, extraLines: 1, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
     ctx.fillStyle = '#FEF3C7';
     ctx.textAlign = 'center';
     lines.forEach((l) => {

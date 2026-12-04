@@ -18,6 +18,7 @@ import {
   getScoreText,
   getStudioFrame
 } from './studio-shared.js';
+import { wrapQuote } from '../primitives.js';
 
 const MONO = '"JetBrains Mono", monospace';
 const AMBER = '#FBBF24';
@@ -212,7 +213,7 @@ export function renderContactSheetPoster(ctx, w, h) {
   const takeBottom = castTop - 22;
   const areaH = takeBottom - takeTop;
   const qrSize = state.showQrCode && areaH > 330 ? 100 : 0;
-  const quote = state.review ? `“${state.review}”` : '';
+  const quote = state.review ? wrapQuote(state.review) : '';
   if (quote && areaH > smallPx * 2 + 70) {
     const basePx = Math.round((quote.length > 120 ? 34 : 40) * fs);
     const room = areaH - smallPx * 2 - 56 - (qrSize ? qrSize + 20 : 0);

@@ -9,6 +9,7 @@ import {
   getReadableTextColor,
   getWrappedLines
 } from '../primitives.js';
+import { wrapQuote } from '../primitives.js';
 
 // Layout frame shared by the studio-series posters: keeps content inside the
 // Instagram Story safe band at 9:16 and reserves the footer brand row.
@@ -338,5 +339,5 @@ export function drawQuoteLines(ctx, quote, x, y, { font, color = '#FFFFFF', alig
 }
 
 export function getQuoteText() {
-  return state.review ? `“${state.review}”` : '';
+  return state.review ? wrapQuote(state.review) : '';
 }

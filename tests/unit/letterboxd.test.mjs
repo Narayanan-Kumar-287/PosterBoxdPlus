@@ -134,3 +134,14 @@ test('QR code only in styles where it is part of the design', async () => {
     assert.equal(styleShowsQrCode(style), false, style);
   }
 });
+
+test('wrapQuote: no doubled quote marks, nested quotes become single', async () => {
+  globalThis.window ??= globalThis;
+  const { wrapQuote } = await import('../../src/rendering/primitives.js');
+  assert.equal(wrapQuote('"Masterpiece."'), '“Masterpiece.”');
+  assert.equal(wrapQuote('“Already curly.”'), '“Already curly.”');
+  assert.equal(wrapQuote('"Don\'t worry. It\'s your fault."Damn! Masterpiece work.'), '“‘Don\'t worry. It\'s your fault.’Damn! Masterpiece work.”');
+  assert.equal(wrapQuote('He said "wow" twice.'), '“He said ‘wow’ twice.”');
+  assert.equal(wrapQuote('Plain, it\'s fine.'), '“Plain, it\'s fine.”');
+  assert.equal(wrapQuote(''), '');
+});

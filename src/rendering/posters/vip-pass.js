@@ -16,6 +16,7 @@ import {
 import { fitQuoteLines } from '../primitives.js';
 import { drawPosterQrCode } from '../qr-code.js';
 import { drawMovableGroup } from '../transforms.js';
+import { wrapQuote } from '../primitives.js';
 
 export function renderVipPassPoster(ctx, w, h) {
   const mainBackdrop = state.backdropImg || state.posterImg;
@@ -133,7 +134,7 @@ export function renderVipPassPoster(ctx, w, h) {
   const hasQr = Boolean(state.showQrCode);
   const textMaxW = hasQr ? innerW - 125 : innerW;
   if (state.review || (state.showDetailedReview && state.detailedReview)) {
-    const { px: revPx, lines: lines } = fitQuoteLines(ctx, state.review ? `“${state.review}”` : '', textMaxW, { basePx: Math.round(35 * fs), maxLines: 5, extraLines: 1, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
+    const { px: revPx, lines: lines } = fitQuoteLines(ctx, state.review ? wrapQuote(state.review) : '', textMaxW, { basePx: Math.round(35 * fs), maxLines: 5, extraLines: 1, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
     const detPx = Math.round(22 * fs);
     ctx.font = `400 ${detPx}px "Plus Jakarta Sans", sans-serif`;
     const dLines = getDetailedReviewLines(ctx, state.detailedReview, textMaxW);

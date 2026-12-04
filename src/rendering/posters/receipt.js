@@ -20,6 +20,7 @@ import {
   getScoreText,
   getStudioFrame
 } from './studio-shared.js';
+import { wrapQuote } from '../primitives.js';
 
 const PAPER = '#F2EFE9';
 const INK = '#111115';
@@ -148,7 +149,7 @@ export function renderReceiptPoster(ctx, w, h) {
   const qrSize = state.showQrCode && areaH > 230 ? 104 : 0;
   const textW = innerW - (qrSize ? qrSize + 30 : 0);
   if (areaH > labelPx + 50) {
-    const quote = state.review ? `“${state.review}”` : '';
+    const quote = state.review ? wrapQuote(state.review) : '';
     const basePx = Math.round((quote.length > 120 ? 34 : 42) * fs);
     const roomForQuote = areaH - labelPx - 34;
     const maxLines = Math.max(1, Math.min(7, Math.floor(roomForQuote / (basePx * 1.28))));
