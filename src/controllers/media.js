@@ -6,6 +6,7 @@ import { loadCorsImage, extractDominantPalette } from '../services/media-assets.
 import { recordCurrentFetchToHistory } from '../services/storage.js';
 import { renderHistoryListUI } from '../ui/history.js';
 import { renderPaletteSwatchesUI, renderAssetPickerStrips } from '../ui/assets.js';
+import { startNowPlayingReel } from '../ui/now-playing.js';
 import { captureTvBaseState, syncMediaTypeControls, syncReviewFormState } from '../ui/review-form.js';
 import { syncArchetypeUI } from '../ui/design-controls.js';
 import { syncQrToggleVisibility } from '../ui/qr-controls.js';
@@ -93,29 +94,11 @@ export async function loadDemoPreset(key, isExplicit = false) {
 export async function loadRegionalNowPlayingMovies() {
   const regionInfo = detectBrowserRegion();
   const regionLabel = document.getElementById('trending-region-label');
-  const chipsContainer = document.getElementById('home-trending-chips');
-  if (!chipsContainer) return;
-
-  if (regionLabel?.parentElement) regionLabel.parentElement.classList.remove('hidden');
-
-  try {
-    if (regionLabel) regionLabel.textContent = `In Theaters Now (${regionInfo.name}):`;
-    const data = await tmdbFetch('/movie/now_playing', { region: regionInfo.code });
-    const topMovies = (data.results || []).slice(0, 5);
-    if (topMovies.length === 0) return;
-
-    chipsContainer.innerHTML = topMovies.map(m => {
-      const yr = (m.release_date || '').substring(0, 4);
-      return `<button type="button" data-live-id="${m.id}" class="text-xs px-3 py-1.5 rounded-full bg-cardbg hover:bg-elevated border border-lbgreen/30 text-gray-100 transition flex items-center gap-1.5">
-        <span class="w-1.5 h-1.5 rounded-full bg-lbgreen"></span>
-        <span>${m.title}${yr ? ` (${yr})` : ''}</span>
-      </button>`;
-    }).join('');
-
-    chipsContainer.querySelectorAll('[data-live-id]').forEach(btn => {
-      btn.addEventListener('click', () => loadTmdbMediaDetails(btn.dataset.liveId, 'movie'));
-    });
-  } catch (e) {}
+  if (regionLabel) regionLabel.textContent = `In theaters · ${regionInfo.name}`;
+  await startNowPlayingReel(document.getElementById('now-playing-reel'), {
+    fetchPage: (page) => tmdbFetch('/movie/now_playing', { region: regionInfo.code, page }),
+    onPick: (id) => loadTmdbMediaDetails(id, 'movie')
+  });
 }
 export async function loadTmdbMediaDetails(id, mediaType, preserveCustomReview = false) {
   showToast('Loading TMDB artwork & credits...');

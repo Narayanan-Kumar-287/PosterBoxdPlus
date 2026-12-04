@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added
+- **In Theaters Reel** (Home): the five now-playing title chips are now a slow, endless reel of poster cards. Cards leaving on the left are dropped and new films join on the right, fetching further TMDB pages as it runs low and starting over after the last one. Hover or press pauses it, it can be dragged, a tap opens the film; with Reduce Motion it is a plain sideways-scrolling row, and it pauses while off screen.
 - **Show on Poster** (Details): switch the rating, director, cast, genre, runtime and format badge on or off. Each style lists only the switches that change it (Big Score and Receipt keep their rating: it is the design). Remembered across posters and saved in History. Where a hidden element leaves a gap, the style fills it (Glass Stack shows when you logged it, Contact Sheet the release year, Ticket's serial line drops the score).
 - **Accent Colour** (Colour): Auto (from the artwork), one of the sampled colours, or any custom colour, replacing the five editable swatches. Saved in History; a new film starts on Auto.
 - **Each Style Keeps Its Own Look**: brightness, art size, text size and vignette are remembered per style, so tuning one no longer changes the others. Reset now resets just this style.

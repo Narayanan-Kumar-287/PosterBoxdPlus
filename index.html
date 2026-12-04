@@ -292,14 +292,13 @@
       <p id="recents-status" class="recents-status hidden" role="status"></p>
     </section>
 
-    <!-- Trending In Theaters Around Browser Timezone Region -->
-    <div class="flex flex-col items-center gap-2 w-full">
-      <div class="flex items-center gap-1.5 text-[11px] font-mono text-gray-400">
-        <i class="fa-solid fa-ticket text-lbgreen"></i>
-        <span id="trending-region-label">Now Playing in Theaters Near You:</span>
+    <!-- In theaters (browser time-zone region): an endless, slow reel of now-playing posters -->
+    <section id="home-now-playing" class="home-now-playing hidden" data-reel-section aria-labelledby="trending-region-label">
+      <div class="field-head">
+        <h2 class="field-label"><i class="fa-solid fa-ticket" aria-hidden="true"></i> <span id="trending-region-label">In theaters</span></h2>
       </div>
-      <div id="home-trending-chips" class="flex items-center justify-center gap-2 flex-wrap"></div>
-    </div>
+      <div id="now-playing-reel" class="reel-viewport"></div>
+    </section>
   </section>
 
   <!-- VIEW 2: RATING, VENUE, MEDIUM & REVIEW SHEET -->

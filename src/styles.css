@@ -763,6 +763,28 @@ body.editor-open .ios-tabbar { display: none; }
 .recents-status.hidden { display: none; }
 .recents-status.is-error { color: #FF6961; }
 
+/* ---------- Home › In theaters reel ---------- */
+.home-now-playing { width: 100%; display: flex; flex-direction: column; gap: 0.5rem; }
+.home-now-playing.hidden { display: none; }
+.home-now-playing .field-label i { color: var(--ios-tint); font-size: 0.8em; margin-right: 0.15rem; }
+.reel-viewport {
+  position: relative; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
+  margin-inline: -1rem; padding: 0.15rem 0 0.25rem;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);
+}
+.reel-viewport:active { cursor: grabbing; }
+.reel-viewport.is-static { overflow-x: auto; touch-action: auto; scrollbar-width: none; cursor: auto; }
+.reel-viewport.is-static::-webkit-scrollbar { display: none; }
+.reel-track { display: flex; gap: 0.7rem; width: max-content; padding-inline: 1rem; will-change: transform; }
+.reel-card { flex: none; width: 6.4rem; display: flex; flex-direction: column; gap: 0.35rem; text-align: left; }
+.reel-poster { display: block; width: 100%; aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; background: var(--ios-surface-2); box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12) inset; }
+.reel-poster img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.5s ease, transform 0.2s ease; pointer-events: none; }
+.reel-card.is-loaded .reel-poster img { opacity: 1; }
+.reel-card:hover .reel-poster img { transform: scale(1.04); }
+.reel-card:active .reel-poster { transform: scale(0.97); }
+.reel-title { font-size: 12px; font-weight: 600; line-height: 1.25; color: #F2F2F7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* ---------- Narrow phones ---------- */
 @media (max-width: 768px) {
   /* "optional" is implied by the placeholder; drop it so label and actions share a row. */
