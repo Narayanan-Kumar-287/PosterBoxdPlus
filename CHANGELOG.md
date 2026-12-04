@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Agent Rules**: version bumps happen per release (merging `preview` into `main`), not per change; `sw.js` `CACHE_NAME` is now part of the bump.
 
 ### Fixed
+- **Search Box Outlines**: typing in the search box drew three outlines at once (the card's green border, the input's own grey box with a green border from the generic field style, and the global keyboard focus ring). The input inside the search pill now has no box or ring of its own; only the pill's border turns green. Shorter placeholder ("Search or paste link") so it isn't cut off on phones.
 - **Review Pills on Phones**: an old `pointer: coarse` rule stretched the Review screen's pills to 40px tall (the round × buttons became ovals). They keep their size and get an invisible 40px tap area instead.
 
 ---
