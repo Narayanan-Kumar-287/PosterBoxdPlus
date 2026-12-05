@@ -119,32 +119,14 @@
 </head>
 <body class="min-h-screen flex flex-col bg-obsidian text-white selection:bg-lbgreen selection:text-obsidian">
 
-  <!-- STARTUP FLASH/SPLASH SCREEN (Animated In & Out) -->
-  <div id="splash-screen" class="fixed inset-0 z-[100] bg-obsidian flex flex-col items-center justify-center p-6 text-center select-none transition-opacity duration-700 pointer-events-auto">
-    <div class="relative mb-6">
-      <div class="absolute -inset-4 bg-lbgreen/20 rounded-3xl blur-2xl animate-pulse"></div>
-      <svg class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl shadow-2xl border border-white/10" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-        <rect width="1024" height="1024" rx="220" fill="#1C1B1A"/>
-        <path fill-rule="evenodd" clip-rule="evenodd" d="M270 196H556C718 196 814 290 814 432C814 574 718 668 556 668H402V828C402 848 386 864 366 864H270C250 864 234 848 234 828V232C234 212 250 196 270 196ZM402 332V532H544C624 532 674 494 674 432C674 370 624 332 544 332H402ZM268 272H330V334H268V272ZM268 386H330V448H268V386ZM268 500H330V562H268V500ZM268 614H330V676H268V614ZM268 728H330V790H268V728Z" fill="#F4EFE6"/>
-      </svg>
-    </div>
-    <h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-white mb-1">
-      PosterBoxd
-    </h1>
-    <p class="text-[11px] sm:text-xs font-mono text-lbgreen uppercase tracking-widest font-semibold mb-6">
-      Studio Edition · Archival Poster Generator
-    </p>
-
-    <!-- Animated progress line -->
-    <div class="w-52 sm:w-64 h-1 bg-white/10 rounded-full overflow-hidden mb-3">
-      <div id="splash-progress-bar" class="h-full bg-gradient-to-r from-lbgreen via-lbblue to-lbgreen w-0 transition-all duration-300"></div>
-    </div>
-
-    <!-- Status message lines -->
-    <div id="splash-status-text" class="text-xs font-mono text-gray-400 min-h-[1.5rem] flex items-center justify-center gap-1.5 transition-opacity duration-200">
-      <span class="pb-loader" aria-hidden="true"><span></span><span></span><span></span></span>
-      <span id="splash-status-message">Initializing studio engine...</span>
-    </div>
+  <!-- Splash: the P punches its film holes one by one while the app loads -->
+  <div id="splash-screen" class="splash" role="status" aria-label="Loading PosterBoxd">
+    <svg class="splash-p" viewBox="200 160 650 740" aria-hidden="true">
+      <path fill-rule="evenodd" d="M270 196H556C718 196 814 290 814 432C814 574 718 668 556 668H402V828C402 848 386 864 366 864H270C250 864 234 848 234 828V232C234 212 250 196 270 196ZM402 332V532H544C624 532 674 494 674 432C674 370 624 332 544 332H402Z" fill="#F4EFE6"/>
+      <rect class="splash-hole" style="--i:0" x="268" y="272" width="62" height="62" rx="6"/><rect class="splash-hole" style="--i:1" x="268" y="386" width="62" height="62" rx="6"/><rect class="splash-hole" style="--i:2" x="268" y="500" width="62" height="62" rx="6"/><rect class="splash-hole" style="--i:3" x="268" y="614" width="62" height="62" rx="6"/><rect class="splash-hole" style="--i:4" x="268" y="728" width="62" height="62" rx="6"/>
+    </svg>
+    <div class="splash-track" aria-hidden="true"><div id="splash-progress-bar" class="splash-bar"></div></div>
+    <span id="splash-status-message" class="sr-only">Loading</span>
   </div>
 
   <div id="studio-loading-overlay" class="hidden fixed inset-0 z-[90] bg-obsidian/95 backdrop-blur-md items-center justify-center p-6 text-center">
@@ -193,11 +175,6 @@
 
     <!-- Right Action: Install Button + History Button -->
     <div class="flex items-center gap-2 shrink-0">
-      <button id="install-pwa-btn" type="button" title="Install PosterBoxd App" aria-label="Install PosterBoxd App"
-        class="hidden px-2.5 sm:px-3 h-10 rounded-xl bg-cardbg hover:bg-elevated border border-lbgreen/40 hover:border-lbgreen/80 items-center justify-center gap-1.5 text-xs font-semibold text-lbgreen transition shadow-md group">
-        <i class="fa-solid fa-download text-xs text-lbgreen group-hover:translate-y-0.5 transition-transform pointer-events-none"></i>
-        <span class="hidden sm:inline text-xs font-mono pointer-events-none">Install</span>
-      </button>
       <button id="header-history-btn" type="button" title="View Saved History" aria-label="View Saved History"
         class="hidden px-3 h-10 rounded-xl bg-cardbg hover:bg-elevated border border-white/15 items-center justify-center gap-1.5 text-xs font-semibold text-gray-200 hover:text-lbgreen transition shadow-md">
         <i class="fa-solid fa-clock-rotate-left text-sm pointer-events-none text-lbblue"></i>
@@ -229,30 +206,19 @@
   </nav>
 
   <!-- VIEW 1: CLEAN GOOGLE-STYLE SEARCH HOME -->
-  <section id="view-home" class="app-view flex-1 flex flex-col items-center justify-center px-4 py-10 max-w-2xl mx-auto w-full text-center">
-    <div class="mb-7 flex flex-col items-center space-y-3">
-      <svg class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl shadow-2xl border border-white/10 mb-1" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-        <rect width="1024" height="1024" rx="220" fill="#1C1B1A"/>
-        <path fill-rule="evenodd" clip-rule="evenodd" d="M270 196H556C718 196 814 290 814 432C814 574 718 668 556 668H402V828C402 848 386 864 366 864H270C250 864 234 848 234 828V232C234 212 250 196 270 196ZM402 332V532H544C624 532 674 494 674 432C674 370 624 332 544 332H402ZM268 272H330V334H268V272ZM268 386H330V448H268V386ZM268 500H330V562H268V500ZM268 614H330V676H268V614ZM268 728H330V790H268V728Z" fill="#F4EFE6"/>
-      </svg>
-      <h1 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-white">
-        PosterBoxd
-      </h1>
-      <p class="text-xs text-gray-400">
-        Cinema & TV review poster studio
-      </p>
-    </div>
+  <section id="view-home" class="app-view home-view flex-1 flex flex-col items-center px-4 max-w-2xl mx-auto w-full text-center">
+    <h1 class="wordmark" aria-label="PosterBoxd">
+      <span class="wm-row" aria-hidden="true"><svg class="wm-p" viewBox="234 196 580 668"><path fill-rule="evenodd" d="M270 196H556C718 196 814 290 814 432C814 574 718 668 556 668H402V828C402 848 386 864 366 864H270C250 864 234 848 234 828V232C234 212 250 196 270 196ZM402 332V532H544C624 532 674 494 674 432C674 370 624 332 544 332H402Z"/><g class="wm-holes"><rect x="268" y="272" width="62" height="62" rx="6"/><rect x="268" y="386" width="62" height="62" rx="6"/><rect x="268" y="500" width="62" height="62" rx="6"/><rect x="268" y="614" width="62" height="62" rx="6"/><rect x="268" y="728" width="62" height="62" rx="6"/></g></svg>OSTER</span>
+      <span class="wm-row wm-boxd" aria-hidden="true"><span>B</span><span>O</span><span>X</span><span>D</span></span>
+    </h1>
 
     <!-- Main Google-Style Search Bar -->
     <div class="w-full relative mb-4">
-      <div class="google-search-pill rounded-full flex items-center px-4 sm:px-5 py-3 sm:py-4 gap-3">
-        <i class="fa-solid fa-magnifying-glass text-lbgreen text-base sm:text-lg shrink-0"></i>
+      <div class="google-search-pill home-search-pill rounded-full flex items-center gap-2">
         <input id="home-search-input" type="text" autocomplete="off"
           placeholder="Search or paste link"
           class="w-full bg-transparent text-sm sm:text-base text-white placeholder-gray-500 focus:outline-none" />
-        <button id="home-search-submit-btn" type="button" class="px-4 sm:px-5 py-2 rounded-full bg-lbgreen hover:bg-[#1ed760] text-obsidian font-bold text-xs sm:text-sm shrink-0 transition">
-          Search
-        </button>
+        <button id="home-search-submit-btn" type="button" class="home-search-go" aria-label="Search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
       </div>
 
       <!-- Search Results Dropdown -->
@@ -261,10 +227,6 @@
 
     <!-- Letterboxd Fetch Status Banner -->
     <div class="mb-6 flex flex-col items-center gap-2">
-      <div class="inline-flex items-center gap-2 text-[11px] font-mono text-gray-400">
-        <i class="fa-solid fa-link text-lbgreen"></i>
-        <span>Paste Letterboxd review link or search by title</span>
-      </div>
       <div id="lb-fetch-status-banner" class="hidden items-center gap-2 text-xs font-mono text-lbblue bg-lbblue/10 border border-lbblue/30 px-3.5 py-1.5 rounded-full">
         <span class="pb-loader" aria-hidden="true"><span></span><span></span><span></span></span>
         <span id="lb-fetch-status-text">Fetching Letterboxd review...</span>
@@ -476,31 +438,32 @@
 
         <!-- STYLE -->
         <div class="editor-panel" data-editor-panel="style">
+          <div class="style-strip-wrap">
           <div id="archetype-pill-strip" class="style-strip no-scrollbar">
-            <button type="button" id="random-style-btn" class="style-random-btn" title="Random style"><span class="style-random-thumb" aria-hidden="true"><i class="fa-solid fa-shuffle"></i></span><span class="style-name">Random</span></button>
-            <button type="button" data-archetype="spatial" class="arch-select-btn active" title="1. Spatial Window"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Spatial Window</span></button>
-            <button type="button" data-archetype="glassplayer" class="arch-select-btn" title="2. Glass Player"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Glass Player</span></button>
-            <button type="button" data-archetype="criterion" class="arch-select-btn" title="3. Criterion"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Criterion</span></button>
-            <button type="button" data-archetype="editorial" class="arch-select-btn" title="4. Editorial"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Editorial</span></button>
-            <button type="button" data-archetype="archivepass" class="arch-select-btn" title="5. Archive Pass"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Archive Pass</span></button>
-            <button type="button" data-archetype="splitspread" class="arch-select-btn" title="6. Split Spread"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Split Spread</span></button>
-            <button type="button" data-archetype="classic" class="arch-select-btn" title="7. Classic"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Classic</span></button>
-            <button type="button" data-archetype="contactsheet" class="arch-select-btn" title="8. Contact Sheet"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Contact Sheet</span></button>
-            <button type="button" data-archetype="polaroid" class="arch-select-btn" title="9. Polaroid"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Polaroid</span></button>
-            <button type="button" data-archetype="swissgrid" class="arch-select-btn" title="10. Swiss Grid"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Swiss Grid</span></button>
-            <button type="button" data-archetype="floatingticket" class="arch-select-btn" title="11. Vintage Ticket"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Vintage Ticket</span></button>
-            <button type="button" data-archetype="iosglass" class="arch-select-btn" title="12. iOS Glass"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">iOS Glass</span></button>
-            <button type="button" data-archetype="glassstack" class="arch-select-btn" title="13. Glass Stack"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Glass Stack</span></button>
-            <button type="button" data-archetype="archivestub" class="arch-select-btn" title="14. Archive Stub"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Archive Stub</span></button>
-            <button type="button" data-archetype="receipt" class="arch-select-btn" title="15. Receipt"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Receipt</span></button>
-            <button type="button" data-archetype="ticket" data-movie-only="true" class="arch-select-btn" title="16. Full Ticket"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Full Ticket</span></button>
-            <button type="button" data-archetype="vippass" class="arch-select-btn" title="17. VIP Pass"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">VIP Pass</span></button>
-            <button type="button" data-archetype="billboard" class="arch-select-btn" title="18. Billboard"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Billboard</span></button>
-            <button type="button" data-archetype="brutalist" class="arch-select-btn" title="19. Verdict Tape"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Verdict Tape</span></button>
+            <button type="button" data-archetype="floatingticket" class="arch-select-btn active" title="1. Vintage Ticket"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Vintage Ticket</span></button>
+            <button type="button" data-archetype="editorial" class="arch-select-btn" title="2. Editorial"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Editorial</span></button>
+            <button type="button" data-archetype="receipt" class="arch-select-btn" title="3. Receipt"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Receipt</span></button>
+            <button type="button" data-archetype="billboard" class="arch-select-btn" title="4. Billboard"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Billboard</span></button>
+            <button type="button" data-archetype="brutalist" class="arch-select-btn" title="5. Verdict Tape"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Verdict Tape</span></button>
+            <button type="button" data-archetype="glassplayer" class="arch-select-btn" title="6. Glass Player"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Glass Player</span></button>
+            <button type="button" data-archetype="spatial" class="arch-select-btn" title="7. Spatial Window"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Spatial Window</span></button>
+            <button type="button" data-archetype="criterion" class="arch-select-btn" title="8. Criterion"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Criterion</span></button>
+            <button type="button" data-archetype="archivepass" class="arch-select-btn" title="9. Archive Pass"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Archive Pass</span></button>
+            <button type="button" data-archetype="splitspread" class="arch-select-btn" title="10. Split Spread"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Split Spread</span></button>
+            <button type="button" data-archetype="classic" class="arch-select-btn" title="11. Classic"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Classic</span></button>
+            <button type="button" data-archetype="contactsheet" class="arch-select-btn" title="12. Contact Sheet"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Contact Sheet</span></button>
+            <button type="button" data-archetype="polaroid" class="arch-select-btn" title="13. Polaroid"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Polaroid</span></button>
+            <button type="button" data-archetype="swissgrid" class="arch-select-btn" title="14. Swiss Grid"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Swiss Grid</span></button>
+            <button type="button" data-archetype="iosglass" class="arch-select-btn" title="15. iOS Glass"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">iOS Glass</span></button>
+            <button type="button" data-archetype="glassstack" class="arch-select-btn" title="16. Glass Stack"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Glass Stack</span></button>
+            <button type="button" data-archetype="archivestub" class="arch-select-btn" title="17. Archive Stub"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Archive Stub</span></button>
+            <button type="button" data-archetype="ticket" data-movie-only="true" class="arch-select-btn" title="18. Full Ticket"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Full Ticket</span></button>
+            <button type="button" data-archetype="vippass" class="arch-select-btn" title="19. VIP Pass"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">VIP Pass</span></button>
             <button type="button" data-archetype="scoreboard" class="arch-select-btn" title="20. Big Score"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Big Score</span></button>
-            <button type="button" data-archetype="marquee" data-movie-only="true" class="arch-select-btn" title="21. Marquee"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Marquee</span></button>
-            <button type="button" data-archetype="retro" class="arch-select-btn" title="22. 70s Retro"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">70s Retro</span></button>
+            <button type="button" data-archetype="retro" class="arch-select-btn" title="21. 70s Retro"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">70s Retro</span></button>
           </div>
+          </div>
+          <button type="button" id="random-style-btn" class="random-pill" title="Pick a random style"><i class="fa-solid fa-shuffle" aria-hidden="true"></i> Random</button>
         </div>
 
         <!-- SIZE -->
@@ -584,14 +547,6 @@
 
         <!-- DETAILS -->
         <div class="editor-panel hidden" data-editor-panel="details">
-          <div id="marquee-mode-selector-row" class="hidden flex-col gap-1.5">
-            <span class="panel-label">Marquee title style</span>
-            <div class="ios-segment">
-              <button type="button" data-marquee-mode="normal" class="marquee-mode-btn text-gray-400">Plain text</button>
-              <button type="button" data-marquee-mode="bulb" class="marquee-mode-btn bg-amber-400/20 text-amber-300 font-bold">Bulbs</button>
-              <button type="button" data-marquee-mode="logo" class="marquee-mode-btn text-gray-400">Logo</button>
-            </div>
-          </div>
           <span class="panel-label">Show on poster</span>
           <div id="poster-element-chips" class="flex flex-wrap gap-1.5"></div>
           <span class="panel-label">Footer shows</span>
@@ -683,11 +638,12 @@
   </footer>
 
   <!-- ANIMATED MOBILE-FIRST BOTTOM NAVIGATION BAR (Safe spacing, never overlaps controls) -->
-  <nav id="mobile-bottom-nav" aria-label="App navigation" class="ios-tabbar">
-    <button type="button" data-nav-target="home" class="bottom-nav-btn"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Search</span></button>
-    <button type="button" data-nav-target="review" class="bottom-nav-btn"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i><span>Review</span></button>
-    <button type="button" data-nav-target="design" class="bottom-nav-btn"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>Studio</span></button>
-    <button type="button" data-nav-target="history" class="bottom-nav-btn"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span>History</span></button>
+  <nav id="mobile-bottom-nav" aria-label="App navigation" class="ios-tabbar float-nav">
+    <button type="button" data-nav-target="home" class="bottom-nav-btn" aria-label="Search" title="Search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+    <button type="button" data-nav-target="review" class="bottom-nav-btn" aria-label="Review" title="Review"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button>
+    <button type="button" data-nav-target="design" class="bottom-nav-btn" aria-label="Studio" title="Studio"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></button>
+    <button type="button" data-nav-target="history" class="bottom-nav-btn" aria-label="History" title="History"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></button>
+    <button type="button" id="install-pwa-btn" class="bottom-nav-btn nav-install hidden" aria-label="Install the app" title="Install the app"><i class="fa-solid fa-download" aria-hidden="true"></i></button>
   </nav>
 
   <!-- WHAT'S NEW MENU -->

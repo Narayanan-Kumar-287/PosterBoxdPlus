@@ -5,7 +5,7 @@
 :root {
   --app-header-height: 4rem;
   --app-subnav-height: 2.625rem;
-  --tabbar-height: 3.25rem;
+  --tabbar-height: 4.5rem; /* the floating nav: 3.7rem pill + 0.75rem gap below it */
   --ios-bg: #000000;
   --ios-surface: #1C1C1E;
   --ios-surface-2: #2C2C2E;
@@ -502,9 +502,29 @@ body.editor-open .ios-tabbar { display: none; }
   color: var(--ios-label-2) !important;
 }
 .style-strip .arch-select-btn.hidden { display: none; }
-.style-random-btn { flex: none; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; width: 4.4rem; color: var(--ios-label-2); }
-.style-random-thumb { display: flex; align-items: center; justify-content: center; width: 100%; height: 5.5rem; border-radius: 8px; border: 1.5px dashed rgba(255, 255, 255, 0.28); color: var(--ios-tint); font-size: 1.3rem; }
-.style-random-btn:active .style-random-thumb { background: rgba(0, 224, 84, 0.12); }
+/* The strip's ends fade to black under a blur, so cards slide in and out of view instead of being cut. */
+.style-strip-wrap { position: relative; display: flex; flex-direction: column; min-height: 0; }
+.style-strip-wrap::before, .style-strip-wrap::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 2.25rem; z-index: 2; pointer-events: none;
+  -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); transition: opacity 0.2s ease;
+}
+.style-strip-wrap.at-start::before, .style-strip-wrap.at-end::after { opacity: 0; }
+.style-strip-wrap::before {
+  left: -0.85rem; background: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent); mask-image: linear-gradient(90deg, #000 30%, transparent);
+}
+.style-strip-wrap::after {
+  right: -0.85rem; background: linear-gradient(270deg, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent);
+  -webkit-mask-image: linear-gradient(270deg, #000 30%, transparent); mask-image: linear-gradient(270deg, #000 30%, transparent);
+}
+.random-pill {
+  align-self: center; flex: none; display: inline-flex; align-items: center; gap: 0.45rem;
+  min-height: 2.2rem; padding: 0 1rem; border-radius: 999px;
+  background: var(--ios-surface-2); color: var(--ios-label); font-size: 13px; font-weight: 600;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14) inset;
+}
+.random-pill i { color: var(--ios-tint); }
+.random-pill:active { transform: scale(0.96); background: var(--ios-surface-3); }
 .style-thumb {
   display: block;
   height: 5.5rem;
@@ -522,12 +542,10 @@ body.editor-open .ios-tabbar { display: none; }
    --thumb-w / --thumb-h are set by sizeStyleThumbnails() in editor.js. */
 @media (max-width: 1023px) {
   .editor-panel[data-editor-panel="style"] { padding-bottom: 0.5rem; }
+  .editor-panel[data-editor-panel="style"] .style-strip-wrap { flex: 1 1 auto; }
   .editor-panel[data-editor-panel="style"] .style-strip { flex: 1 1 auto; min-height: 0; }
   .style-strip .arch-select-btn { width: var(--thumb-w, 4.4rem); }
   .style-strip .style-thumb { width: var(--thumb-w, auto); height: var(--thumb-h, 5.5rem); max-width: none; }
-  .style-random-btn { width: calc(var(--thumb-w, 4.4rem) * 0.72); }
-  .style-random-thumb { height: var(--thumb-h, 5.5rem); }
-}
 }
 
 /* Segmented control */
@@ -861,6 +879,8 @@ body.editor-open .ios-tabbar { display: none; }
   .editor-panels { flex: 1 1 0; height: auto; min-height: 0; }
   .editor-panel { justify-content: flex-start; gap: 0.9rem; padding: 1.1rem; }
   .style-strip { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; gap: 0.9rem 0.6rem; }
+  .style-strip-wrap::before, .style-strip-wrap::after { display: none; }
+  .random-pill { align-self: flex-start; order: -1; }
   .style-strip .arch-select-btn { width: 5.2rem; }
   .style-thumb { height: 7.5rem; }
   /* All sliders are visible at once in the inspector. */
@@ -890,3 +910,73 @@ details > summary::-webkit-details-marker { display: none; }
 
 /* The rating slider is full width; the browser's default 2px margin pushed it past the edge (sideways scroll). */
 #rating-range { display: block; width: 100%; margin: 0; }
+
+/* ======================================================================
+   Redesign (Dec 2026): splash, Home without a top bar, wordmark,
+   floating icon nav.
+   ====================================================================== */
+
+/* ---------- Splash: the P punches its five film holes, one by one ---------- */
+.splash {
+  position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.25rem;
+  background: #000; transition: opacity 0.45s ease;
+}
+.splash.is-leaving { opacity: 0; pointer-events: none; }
+.splash-p { width: 6.5rem; height: auto; overflow: visible; }
+.splash-hole { fill: #000; opacity: 0; animation: splash-hole 1.6s calc(var(--i) * 0.14s) ease-out infinite both; }
+@keyframes splash-hole {
+  0% { opacity: 0; transform: scale(0.4); }
+  14%, 72% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+.splash-hole { transform-box: fill-box; transform-origin: center; }
+.splash-track { width: 9.5rem; height: 4px; border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, 0.12); }
+.splash-bar { width: 100%; height: 100%; border-radius: inherit; background: var(--ios-tint); transform: scaleX(0.05); transform-origin: left; transition: transform 0.35s ease; }
+
+/* ---------- Home: no top bar; the wordmark and search sit at the top ---------- */
+body[data-view="home"] #app-header,
+body[data-view="home"] #breadcrumb-nav { display: none !important; }
+.home-view { padding-top: max(2.75rem, calc(env(safe-area-inset-top) + 1.75rem)); gap: 0; }
+.home-view > * { width: 100%; }
+.home-view .home-recents, .home-view .home-now-playing { text-align: left; margin-top: 1.6rem; }
+
+.wordmark {
+  width: auto !important; display: inline-flex; flex-direction: column; align-items: stretch; margin: 0 auto 1.75rem;
+  font-family: "Anton", "Impact", "Arial Narrow", sans-serif; font-weight: 400; line-height: 0.86; color: #F4EFE6;
+  letter-spacing: 0.01em; user-select: none;
+}
+.wm-row { display: flex; align-items: flex-end; font-size: 3.6rem; }
+.wm-p { height: 0.86em; width: auto; margin-right: 0.04em; fill: #F4EFE6; }
+.wm-p .wm-holes rect { fill: #000; }
+.wm-boxd { justify-content: space-between; font-size: 3.5rem; color: transparent; -webkit-text-stroke: 2px #F4EFE6; margin-top: 0.1em; padding-left: 0.02em; }
+@media (min-width: 640px) {
+  .wm-row { font-size: 4.6rem; }
+  .wm-boxd { font-size: 4.45rem; }
+}
+
+.home-search-pill { padding: 0.35rem 0.35rem 0.35rem 1.25rem; min-height: 3.4rem; }
+.home-search-go {
+  flex: none; width: 2.7rem; height: 2.7rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--ios-tint); color: #000; font-size: 1.05rem;
+}
+.home-search-go:active { transform: scale(0.94); }
+
+/* ---------- Floating icon nav (phones; on desktop only Home, which has no top bar) ---------- */
+.ios-tabbar.float-nav {
+  left: 50%; right: auto; bottom: calc(0.75rem + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  min-height: 0; padding: 0.35rem; gap: 0.15rem; border-radius: 999px;
+  background: rgba(28, 28, 30, 0.72); border: 0.5px solid rgba(255, 255, 255, 0.12); border-top: 0.5px solid rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: saturate(180%) blur(22px); backdrop-filter: saturate(180%) blur(22px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+.ios-tabbar.float-nav .bottom-nav-btn {
+  flex: none; width: 3rem; height: 3rem; min-height: 0; border-radius: 999px; gap: 0; color: #AEAEB2;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.ios-tabbar.float-nav .bottom-nav-btn i { font-size: 1.15rem; }
+.ios-tabbar.float-nav .bottom-nav-btn.active { color: #000; background: var(--ios-tint); }
+.ios-tabbar.float-nav .bottom-nav-btn.hidden { display: none; }
+.ios-tabbar.float-nav .nav-install { color: var(--ios-tint); }
+@media (min-width: 1024px) {
+  body[data-view="home"] .ios-tabbar.float-nav { display: flex !important; }
+}

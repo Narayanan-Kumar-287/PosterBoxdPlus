@@ -200,7 +200,7 @@ test('iPhone Safari simulation (no ctx.filter): the filter fallback installs and
     await page.getByText('See Poster Designs').click();
     await page.waitForSelector('#poster-canvas');
     assert.equal(await page.evaluate(() => Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'filter')?.get?.toString().includes('current.get')), true, 'fallback installed');
-    for (const style of ['glassplayer', 'spatial', 'glassstack', 'vippass', 'marquee', 'classic']) {
+    for (const style of ['glassplayer', 'spatial', 'glassstack', 'vippass', 'floatingticket', 'classic']) {
       await page.click(`.arch-select-btn[data-archetype="${style}"]`);
       await page.waitForTimeout(400);
     }

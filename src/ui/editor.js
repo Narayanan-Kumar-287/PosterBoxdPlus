@@ -177,6 +177,19 @@ function initStageSwipe() {
 }
 
 export function initEditor({ onBack } = {}) {
+  // Style tray: fade only the ends that have more cards beyond them.
+  const strip = document.querySelector('.style-strip');
+  const wrap = strip?.closest('.style-strip-wrap');
+  if (strip && wrap) {
+    const syncEdges = () => {
+      wrap.classList.toggle('at-start', strip.scrollLeft < 4);
+      wrap.classList.toggle('at-end', strip.scrollLeft + strip.clientWidth > strip.scrollWidth - 4);
+    };
+    strip.addEventListener('scroll', syncEdges, { passive: true });
+    window.addEventListener('resize', syncEdges);
+    new ResizeObserver(syncEdges).observe(strip);
+    syncEdges();
+  }
   document.querySelectorAll('[data-editor-tool]').forEach((button) => {
     button.addEventListener('click', () => openEditorPanel(button.dataset.editorTool));
   });

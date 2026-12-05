@@ -70,7 +70,6 @@ export function recordCurrentFetchToHistory() {
     fontScale: state.fontScale,
     gradientOverlay: state.gradientOverlay,
     filmGrain: state.filmGrain,
-    marqueeBulbMode: state.marqueeBulbMode,
     useLogoImage: state.useLogoImage,
     selectedPosterUrl: state.posters[state.selectedPosterIndex] || '',
     selectedBackdropUrl: state.backdrops[state.selectedBackdropIndex] || '',

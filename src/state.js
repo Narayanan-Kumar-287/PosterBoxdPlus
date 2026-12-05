@@ -24,7 +24,7 @@ function getStoredJson(key, fallback) {
 export const state = {
   currentView: 'home',
   hasSelectedMedia: false,
-  archetype: 'spatial', // first (best-looking) style in ARCHETYPE_NAMES
+  archetype: 'floatingticket', // first style in ARCHETYPE_NAMES
   aspectRatio: '9:16',
   mediaType: 'movie',
   tmdbId: null,
@@ -77,8 +77,6 @@ export const state = {
   gradientOverlay: true,
   filmGrain: true,
   showQrCode: false,
-  marqueeBulbMode: true,
-  marqueeTitleMode: 'bulb',
   footerItems: {
     username: true,
     posterboxd: true,

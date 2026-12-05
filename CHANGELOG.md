@@ -7,6 +7,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Redesign
+- **Splash**: the P punches its five film holes one by one over a thin progress bar, about a second on every launch. It no longer waits for the In Theaters reel, which fills in by itself.
+- **Home**: no top bar. A POSTER/BOXD wordmark (Anton, the P drawn with film holes), a single search pill with a round search button, then Recents and In Theaters rows.
+- **Floating Icon Nav**: Search, Review, Studio, History in a floating pill; an Install button joins it only when the app is not installed and can be (Android/Chrome prompt, or iOS Safari). The header's install button is gone. On desktop the pill shows on Home, which has no top bar.
+- **Style Order**: Vintage Ticket, Editorial, Receipt, Billboard, Verdict Tape, Glass Player, Spatial Window, Criterion, then the rest. New posters open in Vintage Ticket.
+- **Marquee Style Removed** (renderer, its title-style setting, and its settings entries). History entries saved in Marquee open in the current style.
+- **Style Picker**: the ends of the tray fade to black under a blur where more styles continue, and Random is a pill under the tray.
+
+### Fixed
+- **Size Menu (and every segmented control) Broken**: a stray `}` in styles.css, added with the tray-thumbnail change, made the browser drop the segmented-control rules, so 9:16 / 4:5 / 1:1 / 2:3 stacked vertically and pushed the safe-zone switch out of view.
+
 ### Added
 - **In Theaters Reel** (Home): the five now-playing title chips are now a slow, endless reel of poster cards. Cards leaving on the left are dropped and new films join on the right, fetching further TMDB pages as it runs low and starting over after the last one. Hover or press pauses it, it can be dragged, a tap opens the film; with Reduce Motion it is a plain sideways-scrolling row, and it pauses while off screen.
 - **Show on Poster** (Details): switch the rating, director, cast, genre, runtime and format badge on or off. Each style lists only the switches that change it (Big Score and Receipt keep their rating: it is the design). Remembered across posters and saved in History. Where a hidden element leaves a gap, the style fills it (Glass Stack shows when you logged it, Contact Sheet the release year, Ticket's serial line drops the score).

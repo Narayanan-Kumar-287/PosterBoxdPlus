@@ -19,22 +19,24 @@ import { initPwaInstall } from './ui/pwa-install.js';
 import { initWhatsNewMenu } from './ui/whats-new.js';
 import { initEditor } from './ui/editor.js';
 
+const SPLASH_MIN_MS = 900; // long enough for the P to punch its holes once
+const splashShownAt = performance.now();
+
 function setSplashProgress(pct, msg) {
   const bar = document.getElementById('splash-progress-bar');
   const text = document.getElementById('splash-status-message');
-  if (bar) bar.style.width = `${pct}%`;
+  if (bar) bar.style.transform = `scaleX(${pct / 100})`;
   if (text && msg) text.textContent = msg;
 }
 
 async function dismissSplashScreen() {
   const splash = document.getElementById('splash-screen');
   if (!splash) return;
-  setSplashProgress(100, 'Studio ready!');
-  await new Promise((resolve) => setTimeout(resolve, 450));
-  splash.classList.add('opacity-0', 'pointer-events-none');
-  setTimeout(() => {
-    splash.classList.add('hidden');
-  }, 700);
+  setSplashProgress(100, 'Ready');
+  const wait = Math.max(250, SPLASH_MIN_MS - (performance.now() - splashShownAt));
+  await new Promise((resolve) => setTimeout(resolve, wait));
+  splash.classList.add('is-leaving');
+  setTimeout(() => splash.remove(), 450);
 }
 
 async function bootstrap() {
@@ -63,15 +65,12 @@ async function bootstrap() {
         // Canvas-only fonts are not used by the page, so `ready` alone would not load them.
         Promise.all(['400 48px "Anton"'].map((font) => document.fonts.load(font).catch(() => null)))
           .then(() => document.fonts.ready),
-        new Promise((resolve) => setTimeout(resolve, 2500))
+        new Promise((resolve) => setTimeout(resolve, 1500))
       ]);
     }
 
-    setSplashProgress(70, 'Connecting regional cinema database...');
-    await Promise.race([
-      loadRegionalNowPlayingMovies(),
-      new Promise((resolve) => setTimeout(resolve, 3500))
-    ]);
+    setSplashProgress(80, 'Loading films in theaters');
+    loadRegionalNowPlayingMovies(); // the reel fills in by itself; the splash does not wait for it
   } catch (error) {
     console.error('PosterBoxd startup recovered from an initialization error:', error);
     setSplashProgress(90, 'Starting with limited network features...');

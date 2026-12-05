@@ -61,6 +61,7 @@ export function switchView(viewName, openSettingsDrawer = false) {
 
   if (state.currentView === 'preview' && viewName !== 'preview') closeEditorModes();
   state.currentView = viewName;
+  document.body.dataset.view = viewName; // Home has no top bar (styles.css)
   // The editor is a full-screen sheet: page chrome is hidden and the page cannot scroll behind it.
   document.body.classList.toggle('editor-open', viewName === 'preview');
   const homeView = document.getElementById('view-home');

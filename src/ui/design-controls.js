@@ -12,7 +12,7 @@ import { recordCurrentFetchToHistory } from '../services/storage.js';
 import { showToast } from './toast.js';
 import { applyStyleLook, rememberStyleLook, resetStyleLook, STYLE_LOOK_KEYS } from './style-looks.js';
 
-const MOVIE_ONLY_ARCHETYPES = new Set(['ticket', 'marquee']);
+const MOVIE_ONLY_ARCHETYPES = new Set(['ticket']);
 const DETAILED_REVIEW_LIMITS_STORAGE_KEY = 'posterboxd_detailed_review_limits_v2';
 
 function clampDetailedReviewLimit(value, archetype = state.archetype) {
@@ -63,24 +63,7 @@ export function syncArchetypeUI() {
   const detailedReviewCount = document.getElementById('detailed-review-char-count');
   if (detailedReviewCount) detailedReviewCount.textContent = `${(state.detailedReview || '').length} chars`;
 
-  const marqueeModeRow = document.getElementById('marquee-mode-selector-row');
-  if (marqueeModeRow) {
-    const isMarquee = state.archetype === 'marquee';
-    marqueeModeRow.classList.toggle('hidden', !isMarquee);
-    marqueeModeRow.classList.toggle('flex', isMarquee);
 
-    const activeMode = state.marqueeTitleMode || 'bulb';
-    document.querySelectorAll('.marquee-mode-btn').forEach((btn) => {
-      const active = btn.dataset.marqueeMode === activeMode;
-      btn.classList.toggle('bg-amber-400/20', active);
-      btn.classList.toggle('text-amber-300', active);
-      btn.classList.toggle('font-bold', active);
-      btn.classList.toggle('border', active);
-      btn.classList.toggle('border-amber-400/30', active);
-      btn.classList.toggle('text-gray-400', !active);
-      btn.classList.toggle('font-normal', !active);
-    });
-  }
 }
 
 export function syncFooterChipsUI() {
@@ -311,23 +294,7 @@ export function initDesignControls() {
     recordCurrentFetchToHistory();
   });
 
-  document.querySelectorAll('.marquee-mode-btn').forEach((button) => {
-    button.addEventListener('click', () => {
-      state.marqueeTitleMode = button.dataset.marqueeMode;
-      document.querySelectorAll('.marquee-mode-btn').forEach((btn) => {
-        const active = btn === button;
-        btn.classList.toggle('bg-amber-400/20', active);
-        btn.classList.toggle('text-amber-300', active);
-        btn.classList.toggle('font-bold', active);
-        btn.classList.toggle('border', active);
-        btn.classList.toggle('border-amber-400/30', active);
-        btn.classList.toggle('text-gray-400', !active);
-        btn.classList.toggle('font-normal', !active);
-      });
-      scheduleCanvasRender();
-      recordCurrentFetchToHistory();
-    });
-  });
+
 
   document.querySelectorAll('.footer-chip').forEach((chip) => {
     chip.addEventListener('click', () => {

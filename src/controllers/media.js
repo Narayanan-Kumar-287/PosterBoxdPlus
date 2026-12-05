@@ -218,7 +218,7 @@ export async function loadTmdbMediaDetails(id, mediaType, preserveCustomReview =
 
     // In TV Series, skip movie-only poster styles if user is currently on a cinema ticket style
     if (mediaType === 'tv') {
-      if (['ticket', 'marquee'].includes(state.archetype)) {
+      if (state.archetype === 'ticket') {
         state.archetype = 'classic';
       }
     }
