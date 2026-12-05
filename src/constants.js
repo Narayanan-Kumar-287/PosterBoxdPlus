@@ -5,14 +5,14 @@ export const CUSTOM_LOGO_SVG_DATA = `data:image/svg+xml;utf8,` + encodeURICompon
   </svg>
 `);
 
-export const APP_VERSION = 'v1.6.0';
-export const RELEASE_DATE = '2026-12-04';
+export const APP_VERSION = 'v1.7.0';
+export const RELEASE_DATE = '2026-12-05';
 export const CURRENT_RELEASE_NOTES = Object.freeze([
-  'Recents: add your Letterboxd username on Home to see your latest diary entries, and tap one to make its poster.',
-  'Fixed: imported Letterboxd ratings often showed 5★. Your real rating, including half stars, is now used.',
-  'Long reviews fit: a review of up to 280 characters goes on the poster whole, at a readable size.',
-  '“Your rating” now starts empty instead of showing TMDB’s audience score.',
-  'Smoother on phones: tidier Review screen, one clean search box outline, nothing hidden behind the tab bar, and all Studio tools fit on small screens.'
+  'Show on poster: switch the rating, director, cast, genre, runtime and format badge on or off, and pick an accent colour.',
+  'Styles in a best-first order, a Random button, and each style keeps its own look. Marquee is retired.',
+  'Choose each Contact Sheet frame, a punchline font for Verdict Tape, and cast photos in Spatial, Glass Stack and Split Spread.',
+  'Better search: exact titles and films in your language first (try “Dude 2025”), and results you can close.',
+  'Fixed on iPhone: blurred and tinted styles now look as they do on Android, and saving from Move no longer includes the guides.'
 ]);
 
 // Ordered best-looking first (the style tray, swipe and arrows follow this order).

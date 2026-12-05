@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+> **v1.7.0** (2026-12-05) shipped the editor, review and search fixes below to `main`. Still preview-only: the redesigned Home (floating posters, Christmas edition), For you, the floating nav, the new splash and the In Theaters reel.
+
 ### Redesign
 - **Floating Posters Drift Freely, Decoration Only**: every poster now wanders on its own slow, curving path (near ones faster), turns slowly and wraps round to the other side when it floats off screen, passing behind the P and the search box. Tapping, captions, hover highlights and the "Drag to explore · Tap a poster to open it" line are gone. Dragging, the mouse, tilt and the idle sway still turn the scene; with Reduce Motion the posters stay still.
 - **Home Field for Everyone**: the floating posters are now this week's trending and in-theaters films for every visitor, with or without a Letterboxd profile (your diary stays in For You). Tapping one starts a poster for that film.
