@@ -1083,3 +1083,5 @@ html { overflow-x: clip; }
   -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04) inset, 0 10px 40px rgba(0, 0, 0, 0.6), 0 0 32px rgba(120, 170, 255, 0.08);
 }
+/* The search results open over the rows below, so the search block stacks above its siblings. */
+.home-view > .home-search-block { z-index: 20; }
