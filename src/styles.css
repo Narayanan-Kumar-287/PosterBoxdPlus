@@ -65,7 +65,7 @@ button:active:not(:disabled) { opacity: 0.72; }
 .app-view { padding-bottom: var(--mobile-content-safe-space) !important; }
 /* Home, Review and History are followed by the footer, which already keeps clear of the floating nav;
    reserving that space twice made Home scroll into an empty band. */
-#view-home, #view-review, #view-history { padding-bottom: 1.5rem !important; }
+#view-home, #view-review, #view-history, #view-foryou { padding-bottom: 1.5rem !important; }
 
 /* ---------- Navigation bar (header) ---------- */
 #app-header {
@@ -1061,7 +1061,7 @@ html { overflow-x: clip; }
 .pf-card {
   position: absolute; aspect-ratio: 2 / 3; opacity: 0; transition: opacity 1.2s ease;
   transform: translate(-50%, -50%)
-             translate3d(calc(var(--px) * var(--depth) * -70px), calc(var(--py) * var(--depth) * -110px), 0)
+             translate3d(calc(var(--px) * (0.15 + var(--depth)) * -90px), calc(var(--py) * (0.15 + var(--depth)) * -120px), 0)
              rotateY(var(--tilt)) rotate(var(--rot));
 }
 .pf-card.is-in { opacity: var(--o, 0.9); }
@@ -1127,3 +1127,22 @@ body:not([data-view="home"]) .poster-field { display: none; }
 .foryou-view .home-recents, .foryou-view .home-now-playing { margin-top: 1.25rem; }
 body[data-view="foryou"] #app-header, body[data-view="foryou"] #breadcrumb-nav { display: none !important; }
 @media (min-width: 1024px) { body[data-view="foryou"] .ios-tabbar.float-nav { display: flex !important; } }
+
+/* ---------- Round 4: no scroll on Home; For you fits one screen ---------- */
+/* min-h-screen is 100vh, which on Android Chrome is the height *without* the address bar, so the
+   page was always taller than what you see and Home could scroll. dvh is the visible height. */
+body { min-height: 100vh; min-height: 100dvh; }
+#view-home.home-view { min-height: 100vh; min-height: 100dvh; }
+html:has(body[data-view="home"]), body[data-view="home"] { overflow: hidden; overscroll-behavior: none; height: 100dvh; }
+.poster-field { height: 100lvh; }
+
+/* For you: the posters size to the screen height, so both rows and the footer fit without scrolling
+   (cards between 4.2rem and 6.4rem wide). */
+.foryou-view { --fy-card: clamp(4.2rem, calc((100dvh - 410px) / 3), 6.4rem); }
+.foryou-view .recent-card, .foryou-view .reel-card { width: var(--fy-card); }
+.foryou-view .foryou-title { font-size: 1.6rem; margin-bottom: 0; }
+.foryou-view .home-recents, .foryou-view .home-now-playing { margin-top: 0.9rem; }
+@media (max-width: 1023px) {
+  body[data-view="foryou"] > footer > div { flex-direction: row; flex-wrap: wrap; justify-content: center; column-gap: 0.75rem; row-gap: 0.2rem; }
+  body[data-view="foryou"] > footer { padding-top: 0.4rem !important; }
+}

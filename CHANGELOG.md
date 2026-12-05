@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Redesign
 - **Home Is Just the P, the Search and the Nav**: the wordmark, Recents and In Theaters left Home; it fits one screen with no footer.
 - **For You Tab** (film icon in the nav): Recents from your Letterboxd diary and the In Theaters reel.
-- **Floating Posters Over Running Stars**: once a Letterboxd profile is set in For You, Home's background fills with your diary's posters floating in depth (far ones small and soft, middle sharp, a few near ones large and blurred at the sides), over three layers of stars drifting at different speeds. Sharp posters keep clear of the P and the search; the search is frosted glass. Still with Reduce Motion. Without a profile Home stays plain black.
+- **Floating Posters Over Running Stars**: once a Letterboxd profile is set in For You, Home's background fills with your diary's posters floating in depth (far ones small and soft, middle sharp, a few near ones large and blurred at the sides), over three layers of stars drifting at different speeds. Sharp posters keep clear of the P and the search; the search is frosted glass. A new arrangement and poster order on every visit; the field follows your finger, the mouse, or tilting the phone (Android), with near posters moving most. Still with Reduce Motion. Without a profile Home stays plain black.
 - **Brief Loading**: the splash now waits for your diary and the first background posters (4.5s at most), so Home appears complete instead of filling in.
 - **Home Logo** (sketch, round 2): the film-hole P on top, POSTER in solid Anton beneath it, BOXD drawn in outline with a square O.
 - **No Top Bar on Review and History** either; a small history count now sits on the History icon in the floating nav.
@@ -27,6 +27,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Style Picker**: the ends of the tray fade to black under a blur where more styles continue, and Random is a pill under the tray.
 
 ### Fixed
+- **Home Could Scroll on Android**: the page used 100vh, which in Chrome on Android is the height without the address bar, so it was always taller than the screen. It now uses the visible height (dvh), and Home can't scroll at all.
+- **For You Footer Below the Fold**: posters in For You size to the screen height and the footer is one compact line, so both rows and the footer fit without scrolling (checked at 360×640, 390×844 and 412×780).
 - **Letterboxd Footer Switch Frozen for Other Reviews**: the Letterboxd mark only shows on reviews imported from Letterboxd, so for a TMDB title the switch is now locked (shown off, with a lock) instead of toggling nothing.
 - **Footer Spacing** in 70s Retro (frame ended 8px above the footer row), Vintage Ticket (the details line touched the footer) and Polaroid (credits strip close to the footer, empty band above it; the review now sits a third of the way down the free space).
 - **Watched Date Box Overflowing on iOS**: Safari gives date inputs an intrinsic width; it now fits its column.

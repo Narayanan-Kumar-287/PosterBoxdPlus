@@ -19,7 +19,7 @@ function seeded(seed) {
 }
 
 function layout(count, isWide) {
-  const rand = seeded(20261205);
+  const rand = seeded(Math.floor(Math.random() * 2 ** 31)); // a new arrangement on every visit
   const cards = [];
   let guard = 0;
   while (cards.length < count && guard++ < 600) {
@@ -77,6 +77,10 @@ function whenImagesLoad(images, count, timeoutMs) {
 export function renderPosterField(host, entries) {
   if (!host) return Promise.resolve();
   const posters = [...new Set((entries || []).map((entry) => entry.posterUrl).filter(Boolean))];
+  for (let i = posters.length - 1; i > 0; i -= 1) { // and a new order of posters
+    const j = Math.floor(Math.random() * (i + 1));
+    [posters[i], posters[j]] = [posters[j], posters[i]];
+  }
   if (posters.length < 1) {
     host.replaceChildren();
     host.classList.remove('is-on');
@@ -121,6 +125,8 @@ export function renderPosterField(host, entries) {
   return whenImagesLoad(images.filter((_, i) => cards[i].depth > 0.3 && cards[i].depth < 0.82), 8, 3000);
 }
 
+// The field reacts to the pointer, a finger moving on Home, and (on Android) tilting the phone:
+// near posters move more than far ones. A minute after the last input it settles back.
 let parallaxBound = false;
 let parallaxLayer = null;
 function bindParallax(host, layer) {
@@ -132,17 +138,34 @@ function bindParallax(host, layer) {
   let curX = 0;
   let curY = 0;
   let raf = 0;
+  let settleTimer = 0;
+  const visible = () => document.body.dataset.view === 'home' && host.classList.contains('is-on');
   const tick = () => {
-    curX += (targetX - curX) * 0.08;
-    curY += (targetY - curY) * 0.08;
+    curX += (targetX - curX) * 0.07;
+    curY += (targetY - curY) * 0.07;
     parallaxLayer?.style.setProperty('--px', curX.toFixed(3));
     parallaxLayer?.style.setProperty('--py', curY.toFixed(3));
     raf = (Math.abs(targetX - curX) > 0.001 || Math.abs(targetY - curY) > 0.001) ? requestAnimationFrame(tick) : 0;
   };
-  window.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse' || host.offsetParent === null) return;
-    targetX = event.clientX / window.innerWidth - 0.5;
-    targetY = event.clientY / window.innerHeight - 0.5;
+  const aim = (x, y) => {
+    if (!visible()) return;
+    targetX = Math.max(-1, Math.min(1, x));
+    targetY = Math.max(-1, Math.min(1, y));
     if (!raf) raf = requestAnimationFrame(tick);
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => aim(0, 0), 60000);
+  };
+  const fromPoint = (clientX, clientY) => aim((clientX / window.innerWidth - 0.5) * 2, (clientY / window.innerHeight - 0.5) * 2);
+  window.addEventListener('pointermove', (event) => fromPoint(event.clientX, event.clientY), { passive: true });
+  window.addEventListener('pointerdown', (event) => fromPoint(event.clientX, event.clientY), { passive: true });
+  window.addEventListener('touchmove', (event) => {
+    const touch = event.touches[0];
+    if (touch) fromPoint(touch.clientX, touch.clientY);
+  }, { passive: true });
+  // Tilt (Android and desktop browsers fire this without asking; iOS needs a permission prompt, so
+  // it relies on touch there).
+  window.addEventListener('deviceorientation', (event) => {
+    if (event.gamma == null || event.beta == null) return;
+    aim(event.gamma / 30, (event.beta - 45) / 30);
   }, { passive: true });
 }
