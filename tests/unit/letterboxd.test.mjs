@@ -206,3 +206,22 @@ test('tmdbFetch: identical requests share one fetch and repeats come from the se
     globalThis.fetch = realFetch;
   }
 });
+
+test('search ranking: an exact title in the visitor\'s languages beats bigger films with similar names', async () => {
+  const { rankSearchResults, splitQueryYear } = await import('../../src/services/search-rank.js');
+  const movies = [
+    { id: 1, title: "Dude, Where's My Car?", popularity: 40, original_language: 'en', poster_path: '/a' },
+    { id: 2, title: 'Dude Bro Party Massacre III', popularity: 12, original_language: 'en', poster_path: '/b' },
+    { id: 3, title: 'Dude', popularity: 9, original_language: 'ta', release_date: '2025-10-17', poster_path: '/c' },
+    { id: 4, title: 'Dude', popularity: 3, original_language: 'en', release_date: '2018-04-20', poster_path: '/d' }
+  ];
+  const shows = [{ id: 9, name: 'Dude Perfect Show', popularity: 80, original_language: 'en', poster_path: '/e' }];
+  assert.equal(rankSearchResults(movies, shows, 'Dude', { languages: ['ta', 'hi'] })[0].id, 3);
+  assert.equal(rankSearchResults(movies, [], 'Dude', { year: '2018' })[0].id, 4);
+  assert.deepEqual(splitQueryYear('Dude 2025'), { text: 'Dude', year: '2025' });
+  assert.deepEqual(splitQueryYear('Dude (2025)'), { text: 'Dude', year: '2025' });
+  assert.equal(splitQueryYear('Blade Runner 2049').year, '');
+  assert.equal(splitQueryYear('Wonder Woman 1984').year, '1984'); // searched both ways, see search.js
+  const ww = [{ id: 10, title: 'Wonder Woman', popularity: 50, release_date: '2017-05-30' }, { id: 11, title: 'Wonder Woman 1984', popularity: 30, release_date: '2020-12-16' }];
+  assert.equal(rankSearchResults(ww, [], 'Wonder Woman', { year: '1984', typed: 'Wonder Woman 1984' })[0].id, 11);
+});

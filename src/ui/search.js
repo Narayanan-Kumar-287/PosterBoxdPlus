@@ -1,5 +1,6 @@
 import { state } from '../state.js';
-import { tmdbFetch } from '../services/tmdb.js';
+import { tmdbFetch, detectBrowserRegion } from '../services/tmdb.js';
+import { REGION_LANGUAGES, splitQueryYear, rankSearchResults } from '../services/search-rank.js';
 
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 import { fetchLetterboxdReview } from '../services/letterboxd.js';
@@ -27,6 +28,12 @@ async function resolvePosterPreview(reviewData) {
     return hit?.poster_path ? `https://image.tmdb.org/t/p/w185${hit.poster_path}` : '';
   } catch (error) { return ''; }
 }
+
+const languageName = (() => {
+  let names = null;
+  try { names = new Intl.DisplayNames(['en'], { type: 'language' }); } catch { /* old browsers */ }
+  return (code) => { try { return code && names ? names.of(code) : ''; } catch { return ''; } };
+})();
 
 export async function openLoadedPosterStudio(loadTask) {
   setStudioLoading(true);
@@ -194,14 +201,22 @@ export function initSearch() {
 
     const searchId = (resultsEl.dataset.searchId = String(Number(resultsEl.dataset.searchId || 0) + 1));
     try {
-      const [movies, tvShows] = await Promise.all([
+      // Search what was typed. If it ends in a year ("Dude 2025"), also search the title alone for
+      // that year; a title that really ends in a number ("Wonder Woman 1984") still matches the first.
+      const { text, year } = splitQueryYear(q);
+      const [movies, tvShows, moviesInYear, showsInYear] = await Promise.all([
         tmdbFetch('/search/movie', { query: q }),
-        tmdbFetch('/search/tv', { query: q })
+        tmdbFetch('/search/tv', { query: q }),
+        year ? tmdbFetch('/search/movie', { query: text, year }).catch(() => null) : null,
+        year ? tmdbFetch('/search/tv', { query: text, first_air_date_year: year }).catch(() => null) : null
       ]);
-      const combined = [
-        ...(movies.results || []).map(m => ({ ...m, media_type: 'movie' })),
-        ...(tvShows.results || []).map(t => ({ ...t, media_type: 'tv' }))
-      ].sort((a, b) => (b.popularity || 0) - (a.popularity || 0)).slice(0, 6);
+      const mergeUnique = (...lists) => {
+        const seen = new Set();
+        return lists.flatMap((list) => list?.results || []).filter((item) => !seen.has(item.id) && seen.add(item.id));
+      };
+      const languages = REGION_LANGUAGES[detectBrowserRegion().code] || [];
+      (navigator.languages || []).forEach((tag) => { const base = String(tag).slice(0, 2).toLowerCase(); if (base && base !== 'en' && !languages.includes(base)) languages.push(base); });
+      const combined = rankSearchResults(mergeUnique(moviesInYear, movies), mergeUnique(showsInYear, tvShows), year ? text : q, { year, languages, typed: q }).slice(0, 10);
       if (resultsEl.dataset.searchId !== searchId) return; // a newer search has started; don't overwrite it
 
       if (combined.length === 0) {
@@ -209,7 +224,7 @@ export function initSearch() {
         return;
       }
 
-      resultsEl.innerHTML = combined.map(item => {
+      resultsEl.innerHTML = `<div class="search-results-head"><span>${combined.length} result${combined.length === 1 ? '' : 's'}</span><button type="button" class="search-results-close" aria-label="Close results"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>` + combined.map(item => {
         const title = item.title || item.name;
         const year = (item.release_date || item.first_air_date || '').substring(0, 4) || '—';
         const poster = item.poster_path ? `https://image.tmdb.org/t/p/w185${item.poster_path}` : '';
@@ -219,7 +234,7 @@ export function initSearch() {
             ${poster ? `<img src="${poster}" class="w-9 h-13 object-cover rounded shrink-0" />` : `<div class="w-9 h-13 bg-obsidian rounded shrink-0"></div>`}
             <div class="flex-1 min-w-0">
               <div class="text-xs font-bold text-white truncate">${escapeHtml(title)} (${year})</div>
-              <div class="text-[11px] text-gray-400 truncate">${item.media_type === 'tv' ? 'TV Series' : 'Movie'} · ${escapeHtml(item.overview || 'Tap to select')}</div>
+              <div class="text-[11px] text-gray-400 truncate">${item.media_type === 'tv' ? 'TV Series' : 'Movie'}${item.original_language && item.original_language !== 'en' && languageName(item.original_language) ? ` · ${escapeHtml(languageName(item.original_language))}` : ''} · ${escapeHtml(item.overview || 'Tap to select')}</div>
             </div>
           </button>
         `;
@@ -250,10 +265,32 @@ export function initSearch() {
     runLiveSearch(headerInput, headerResults);
   });
 
-  // Close search dropdowns on outside click
+  // Close the results: tapping outside the search box (Home is all one view, so this used to check
+  // the whole page and never closed), the × in the results, or Escape.
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#header-search-container')) headerResults?.classList.add('hidden');
-    if (!e.target.closest('#view-home')) homeResults?.classList.add('hidden');
+    if (!e.target.closest('.home-search-block')) homeResults?.classList.add('hidden');
+    const close = e.target.closest('.search-results-close');
+    if (close) close.closest('#home-search-results, #header-search-results')?.classList.add('hidden');
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    homeResults?.classList.add('hidden');
+    headerResults?.classList.add('hidden');
+  });
+  // Clear (×) inside the search box, shown while it has text.
+  const clearBtn = document.getElementById('home-search-clear');
+  const syncClear = () => clearBtn?.classList.toggle('hidden', !homeInput?.value);
+  homeInput?.addEventListener('input', syncClear);
+  clearBtn?.addEventListener('click', () => {
+    homeInput.value = '';
+    homeResults?.classList.add('hidden');
+    syncClear();
+    homeInput.focus();
+  });
+  // Coming back to a search you already ran: show its results again.
+  homeInput?.addEventListener('focus', () => {
+    if (homeInput.value.trim() && homeResults?.querySelector('[data-sel-id]')) homeResults.classList.remove('hidden');
   });
 
   document.querySelectorAll('.demo-chip').forEach(btn => {
