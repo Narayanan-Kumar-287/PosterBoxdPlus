@@ -4,15 +4,18 @@
 // Each drifts slowly; the field shifts with the pointer (desktop) by depth. With no profile, Home
 // stays plain black.
 
-// Packing: posters are placed biggest first and never overlap each other, the P, the search box or
-// the nav (with a small gap, so drifting never makes them touch). Three sizes: a few large sharp
-// "feature" posters, sharp mid-size ones, and small softly blurred far ones.
+// Composition (after the reference): a camera focused on the search box. A few big posters sit at
+// the corners, close to the lens, half off screen and heavily blurred; sharp mid-size posters gather
+// around the search box, tilted in 3D; small soft ones sit far behind. Sharp and far posters never
+// overlap each other, the P, the search box or the nav; the blurred corner ones only avoid the P and
+// the search box. Bokeh circles and dust float in between.
 const TIERS = [
-  { name: 'feature', min: 76, max: 98, count: [3, 6], depth: 0.85, blur: 0, opacity: 1 },
-  { name: 'mid', min: 50, max: 74, count: [18, 34], depth: 0.5, blur: 0, opacity: 0.95 },
-  { name: 'far', min: 28, max: 42, count: [24, 44], depth: 0.15, blur: 1.2, opacity: 0.55 }
+  { name: 'near', min: 150, max: 205, count: [4, 6], depth: 0.95, blur: [9, 13], opacity: 0.78, corners: true, z: [260, 340] },
+  { name: 'mid', min: 52, max: 92, count: [18, 34], depth: 0.5, blur: [0, 0], opacity: 1, centred: true, z: [-90, 90] },
+  { name: 'far', min: 26, max: 40, count: [14, 30], depth: 0.15, blur: [1.4, 2], opacity: 0.5, z: [-700, -450] }
 ];
 const GAP = 8;
+const PERSPECTIVE = 900;
 
 function seeded(seed) {
   let t = seed >>> 0;
@@ -46,31 +49,52 @@ function blockedAreas(W, H) {
 function layout(W, H) {
   const rand = seeded(Math.floor(Math.random() * 2 ** 31)); // a new arrangement on every visit
   const scale = Math.min(1.35, Math.max(0.85, Math.min(W, H * 0.6) / 390));
-  const blocked = blockedAreas(W, H);
+  const [markArea, searchArea, navArea] = blockedAreas(W, H);
+  const focusX = (searchArea.left + searchArea.right) / 2;
+  const focusY = (searchArea.top + searchArea.bottom) / 2;
+  const gauss = () => (rand() + rand() + rand() - 1.5) / 1.5; // -1..1, most near 0
   const placed = [];
   const cards = [];
+  const corners = [[0, 0.06], [1, 0.12], [0, 0.86], [1, 0.8], [0.5, 1.02], [0.5, -0.04]];
   TIERS.forEach((tier) => {
     const wanted = Math.round(tier.count[0] + (tier.count[1] - tier.count[0]) * Math.min(1, (W * H) / (1440 * 900)));
+    const blocked = tier.corners ? [markArea, searchArea] : [markArea, searchArea, navArea];
     let made = 0;
     for (let attempt = 0; attempt < 1500 && made < wanted; attempt += 1) {
-      const w = (tier.min + rand() * (tier.max - tier.min)) * scale;
+      let w = (tier.min + rand() * (tier.max - tier.min)) * scale;
+      if (tier.corners) w = Math.min(w, W * 0.36); // phones: big, but not half the screen
       const h = w * 1.5;
-      const rot = (rand() - 0.5) * 30;
+      const rot = (rand() - 0.5) * (tier.corners ? 24 : 34);
       const rad = Math.abs(rot) * Math.PI / 180;
       const bw = w * Math.cos(rad) + h * Math.sin(rad);
       const bh = w * Math.sin(rad) + h * Math.cos(rad);
-      const cx = bw / 2 + 4 + rand() * (W - bw - 8);
-      const cy = bh / 2 + 4 + rand() * (H - bh - 8);
+      let cx;
+      let cy;
+      if (tier.corners) {
+        const [fx, fy] = corners[made % corners.length];
+        cx = fx * W + (fx === 0 ? 1 : fx === 1 ? -1 : 0) * bw * (0.05 + rand() * 0.2) + (fx === 0.5 ? (rand() - 0.5) * W * 0.5 : 0);
+        cy = fy * H + (rand() - 0.5) * H * 0.08;
+      } else if (tier.centred) {
+        cx = focusX + gauss() * W * 0.62;
+        cy = focusY + gauss() * H * 0.62;
+        if (cx - bw / 2 < 2 || cx + bw / 2 > W - 2 || cy - bh / 2 < 2 || cy + bh / 2 > H - 2) continue;
+      } else {
+        cx = bw / 2 + 4 + rand() * (W - bw - 8);
+        cy = bh / 2 + 4 + rand() * (H - bh - 8);
+      }
       const box = { left: cx - bw / 2, right: cx + bw / 2, top: cy - bh / 2, bottom: cy + bh / 2 };
       const padded = expand(box, GAP / 2);
       if (blocked.some((b) => hits(padded, b)) || placed.some((p) => hits(padded, p))) continue;
-      placed.push(expand(box, GAP / 2));
+      // A blurred corner poster is mostly off screen and soft at its edges: let sharp ones come closer.
+      placed.push(tier.corners ? expand(box, -Math.min(bw, bh) * 0.18) : padded);
       cards.push({
         x: (cx / W) * 100, y: (cy / H) * 100, width: Math.round(w), depth: tier.depth + (rand() - 0.5) * 0.1,
-        blur: tier.blur, opacity: tier.opacity, rot,
-        tilt: (rand() - 0.5) * 30,
-        drift: 9 + rand() * 9,
-        delay: -rand() * 18,
+        z: tier.z[0] + rand() * (tier.z[1] - tier.z[0]),
+        blur: tier.blur[0] + rand() * (tier.blur[1] - tier.blur[0]), opacity: tier.opacity, rot,
+        tilt: (rand() - 0.5) * 50,
+        tiltX: (rand() - 0.5) * 30,
+        drift: 10 + rand() * 10,
+        delay: -rand() * 20,
         dx: (rand() - 0.5) * 8,
         dy: -3 - rand() * 4
       });
@@ -78,6 +102,18 @@ function layout(W, H) {
     }
   });
   return cards.sort((a, b) => a.depth - b.depth);
+}
+
+/** Soft out-of-focus circles and specks of dust, scattered over the field. */
+function bokeh(W, H) {
+  const rand = Math.random;
+  let html = '';
+  for (let i = 0; i < 16; i += 1) {
+    const size = Math.round(18 + rand() ** 2 * 110);
+    const alpha = (0.035 + rand() * 0.07).toFixed(3);
+    html += `<span class="pf-bokeh" style="left:${(rand() * 100).toFixed(1)}%;top:${(rand() * 100).toFixed(1)}%;width:${size}px;height:${size}px;--a:${alpha};--dur:${(14 + rand() * 12).toFixed(1)}s;--delay:${(-rand() * 20).toFixed(1)}s;--dx:${((rand() - 0.5) * 30).toFixed(0)}px;--dy:${(-10 - rand() * 30).toFixed(0)}px"></span>`;
+  }
+  return `<div class="pf-bokeh-layer">${html}</div>`;
 }
 
 const STARS = '<div class="pf-stars pf-stars--far"></div><div class="pf-stars pf-stars--mid"></div><div class="pf-stars pf-stars--near"></div>';
@@ -141,12 +177,20 @@ export function renderPosterField(host, entries) {
   layer.className = 'pf-layer';
   const images = [];
   cards.forEach((card, index) => {
-    const { width, blur, opacity } = card;
+    const { blur, opacity } = card;
+    // Real 3D: each poster sits at a depth z in a scene with perspective PERSPECTIVE, seen from the
+    // screen centre. Its position and size are pre-shrunk by (P - z) / P so it projects exactly onto
+    // the packed layout above; turning the scene then moves near and far posters against each other.
+    const z = card.z;
+    const k = (PERSPECTIVE - z) / PERSPECTIVE;
+    const left = 50 + (card.x - 50) * k;
+    const top = 50 + (card.y - 50) * k;
+    const width = card.width * k;
     const el = document.createElement('div');
     el.className = 'pf-card';
     el.style.cssText = [
-      `left:${card.x.toFixed(2)}%`, `top:${card.y.toFixed(2)}%`, `width:${width}px`,
-      `--rot:${card.rot.toFixed(1)}deg`, `--tilt:${card.tilt.toFixed(1)}deg`,
+      `left:${left.toFixed(2)}%`, `top:${top.toFixed(2)}%`, `width:${width.toFixed(1)}px`, `--z:${z.toFixed(0)}px`,
+      `--rot:${card.rot.toFixed(1)}deg`, `--tilt:${card.tilt.toFixed(1)}deg`, `--tiltx:${card.tiltX.toFixed(1)}deg`,
       `--dx:${card.dx.toFixed(1)}px`, `--dy:${card.dy.toFixed(1)}px`,
       `--depth:${card.depth.toFixed(3)}`,
       `--dur:${card.drift.toFixed(1)}s`, `--delay:${card.delay.toFixed(1)}s`,
@@ -164,7 +208,7 @@ export function renderPosterField(host, entries) {
     layer.appendChild(el);
     images.push(img);
   });
-  host.innerHTML = STARS;
+  host.innerHTML = STARS + bokeh();
   host.appendChild(layer);
   host.classList.add('is-on');
   document.body.classList.add('has-poster-field');
