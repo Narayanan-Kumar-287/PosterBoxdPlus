@@ -1345,3 +1345,6 @@ body.is-xmas .home-mark-p { display: none; }
 body.is-xmas .home-mark-xmas { display: block; width: 8.6rem; height: auto; margin: -1.2rem auto -0.4rem; transform: translateX(0.45rem); }
 @media (min-width: 640px) { body.is-xmas .home-mark-xmas { width: 10.2rem; } }
 .pf-snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 207; pointer-events: none; }
+/* The Christmas P (hat, snow) is taller than the plain P: never clip it */
+body.is-xmas .home-mark { overflow: visible; max-height: none; }
+body.is-xmas .home-mark-xmas { margin: 0 auto 0.2rem; }
