@@ -1283,3 +1283,11 @@ body:not(.has-poster-field) .home-field-hint { display: none; }
 .search-results-close:active { transform: scale(0.92); }
 /* The box itself shows focus (brighter edge), so no ring on the text inside it */
 #home-search-input:focus, #home-search-input:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important; }
+
+/* Adjust tabs fit one row on a phone: short labels, icon tabs for photo position, icon reset */
+.adjust-chips > [data-sub-target] i { font-size: 0.95em; }
+.adjust-chips > .chip-reset--icon {
+  margin-left: auto; flex: none; width: 2.4rem; min-width: 2.4rem; padding: 0; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(0, 224, 84, 0.12); color: var(--ios-tint); font-size: 0.95rem;
+}

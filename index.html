@@ -520,12 +520,12 @@
         <!-- ADJUST -->
         <div class="editor-panel hidden" data-editor-panel="adjust">
           <div class="adjust-chips subtabs no-scrollbar" role="tablist">
-            <button type="button" data-sub-target="brightness" data-setting="brightness" class="active">Brightness</button>
-            <button type="button" data-sub-target="artscale" data-setting="artsize">Art size</button>
-            <button type="button" data-sub-target="fontscale" data-setting="textsize">Text size</button>
-            <button type="button" data-sub-target="cropx" data-setting="imagex">Photo ↔</button>
-            <button type="button" data-sub-target="cropy" data-setting="imagey">Photo ↕</button>
-            <button type="button" id="reset-sliders-btn" class="chip-reset" title="Back to this style's starting look">Reset style</button>
+            <button type="button" data-sub-target="brightness" data-setting="brightness" class="active" title="Brightness">Light</button>
+            <button type="button" data-sub-target="artscale" data-setting="artsize" title="Art size">Art</button>
+            <button type="button" data-sub-target="fontscale" data-setting="textsize" title="Text size">Text</button>
+            <button type="button" data-sub-target="cropx" data-setting="imagex" title="Move photo left / right" aria-label="Move photo left or right"><i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i></button>
+            <button type="button" data-sub-target="cropy" data-setting="imagey" title="Move photo up / down" aria-label="Move photo up or down"><i class="fa-solid fa-arrows-up-down" aria-hidden="true"></i></button>
+            <button type="button" id="reset-sliders-btn" class="chip-reset chip-reset--icon" title="Reset this style" aria-label="Reset this style to its starting look"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
           </div>
             <div class="subpane" data-sub="brightness" data-setting="brightness">
               <div class="adjust-readout"><span>Backdrop brightness</span><span class="adjust-value" id="val-brightness">55%</span></div>
