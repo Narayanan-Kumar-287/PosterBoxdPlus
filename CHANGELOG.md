@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Redesign
+- **Floating Poster Field on Home**: posters from this week's trending and now-playing films float in depth behind the logo and search, with far ones small and soft, the middle sharp and a few near ones large and blurred at the edges. They drift slowly and shift with the pointer (desktop) or scrolling (phones); sharp posters keep clear of the logo and search, which is now frosted glass. Still with Reduce Motion, and skipped when offline. Uses the cached now-playing request plus one trending request.
 - **Home Logo** (sketch, round 2): the film-hole P on top, POSTER in solid Anton beneath it, BOXD drawn in outline with a square O.
 - **No Top Bar on Review and History** either; a small history count now sits on the History icon in the floating nav.
 - **Like Is Just a Heart** beside the rating (orange when liked).

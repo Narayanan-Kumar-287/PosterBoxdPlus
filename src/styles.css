@@ -1041,3 +1041,45 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 
 /* Details › Footer shows: the Letterboxd switch is locked for reviews not imported from Letterboxd */
 .footer-chip.is-frozen { opacity: 0.45; cursor: not-allowed; }
+
+/* ---------- Home hero: posters floating in depth behind the logo and search ---------- */
+html { overflow-x: clip; }
+.home-view { position: relative; }
+.home-view > :not(.poster-field) { position: relative; z-index: 1; }
+.poster-field {
+  position: absolute; top: 0; left: calc(50% - 50vw); width: 100vw !important; height: clamp(30rem, 64svh, 44rem); z-index: 0;
+  pointer-events: none; overflow: hidden; perspective: 1100px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
+}
+.poster-field::after { /* soft vignette + a dim centre so the logo and search read first */
+  content: ""; position: absolute; inset: 0; z-index: 200;
+  background: radial-gradient(ellipse 46% 42% at 50% 40%, rgba(0, 0, 0, 0.7), transparent 80%),
+              radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.55));
+}
+.pf-layer { position: absolute; inset: 0; transform-style: preserve-3d; --px: 0; --py: 0; }
+.pf-card {
+  position: absolute; aspect-ratio: 2 / 3; opacity: 0; transition: opacity 1.2s ease;
+  transform: translate(-50%, -50%)
+             translate3d(calc(var(--px) * var(--depth) * -70px), calc(var(--py) * var(--depth) * -110px), 0)
+             rotateY(var(--tilt)) rotate(var(--rot));
+}
+.pf-card.is-in { opacity: var(--o, 0.9); }
+.pf-card img {
+  width: 100%; height: 100%; object-fit: cover; border-radius: 3px; display: block;
+  box-shadow: 0 0 0 calc(1px + var(--depth) * 3px) rgba(244, 239, 230, 0.9), 0 18px 40px rgba(0, 0, 0, 0.55);
+  animation: pf-drift var(--dur, 12s) ease-in-out var(--delay, 0s) infinite alternate;
+  will-change: transform;
+}
+@keyframes pf-drift {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to { transform: translate3d(var(--dx, 0px), var(--dy, -12px), 0) rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) { .pf-card img { animation: none; } }
+
+/* Frosted glass search over the field */
+#view-home .home-search-pill {
+  background: rgba(28, 28, 32, 0.55); border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04) inset, 0 10px 40px rgba(0, 0, 0, 0.6), 0 0 32px rgba(120, 170, 255, 0.08);
+}
