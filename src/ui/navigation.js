@@ -74,6 +74,7 @@ export function switchView(viewName, openSettingsDrawer = false) {
   const reviewView = document.getElementById('view-review');
   const previewView = document.getElementById('view-preview');
   const historyView = document.getElementById('view-history');
+  document.getElementById('view-foryou')?.classList.toggle('hidden', viewName !== 'foryou');
   const headerSearch = document.getElementById('header-search-container');
   const bottomNavigation = document.getElementById('mobile-bottom-nav');
 
@@ -96,7 +97,7 @@ export function switchView(viewName, openSettingsDrawer = false) {
   headerSearch?.classList.toggle('hidden', viewName === 'home');
   bottomNavigation?.classList.remove('bottom-nav-hidden');
 
-  const activeTab = { home: 'home', review: 'review', history: 'history', preview: 'design' }[viewName] || 'home';
+  const activeTab = { home: 'home', foryou: 'foryou', review: 'review', history: 'history', preview: 'design' }[viewName] || 'home';
   document.querySelectorAll('.bottom-nav-btn').forEach((button) => {
     const isActive = button.dataset.navTarget === activeTab;
     button.classList.toggle('active', isActive);
@@ -143,6 +144,7 @@ export function initNavigation() {
       else if (target === 'design') switchView('preview', false);
       else if (target === 'settings') switchView('preview', true);
       else if (target === 'history') switchView('history', false);
+      else if (target === 'foryou') switchView('foryou', false);
     });
   });
 

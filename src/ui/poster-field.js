@@ -1,11 +1,9 @@
-// Home hero: a field of film posters floating in depth behind the logo and search, like a camera
-// focused on the search box. Far posters are small and soft, near ones large and very blurred, the
-// middle layer is sharp. Each drifts slowly; the whole field shifts with the pointer or the page
-// scroll by depth (parallax). Posters come from the same now-playing request as the In Theaters row
-// (served from the session cache), plus this week's trending films for variety.
-import { tmdbFetch, detectBrowserRegion } from '../services/tmdb.js';
+// Home background, shown once a Letterboxd profile is set (For you › Recents): the posters from the
+// user's diary float in depth over a slowly moving star field, like a camera focused on the search
+// box. Far posters are small and soft, near ones large and very blurred, the middle layer is sharp.
+// Each drifts slowly; the field shifts with the pointer (desktop) by depth. With no profile, Home
+// stays plain black.
 
-const IMG = 'https://image.tmdb.org/t/p/';
 const COUNT_PHONE = 18;
 const COUNT_WIDE = 28;
 
@@ -32,8 +30,10 @@ function layout(count, isWide) {
     // Only far, soft posters may sit behind the logo and search; sharp and near ones keep to the sides.
     const inBand = y > 8 && y < 78 && x > 16 && x < 84;
     if (inBand && depth > 0.3) continue;
-    // Near (big, very blurred) posters only at the edges, and only a few of them.
-    if (depth > 0.82 && (x > 12 && x < 88)) continue;
+    // The search row spans the width: nothing sharp or near crosses it.
+    if (y > 36 && y < 58 && depth > 0.3) continue;
+    // Near (big, very blurred) posters only at the side edges, and clear of the nav at the bottom.
+    if (depth > 0.82 && ((x > 12 && x < 88) || y > 80)) continue;
     // Avoid stacking two posters of the same layer on top of each other.
     if (cards.some((c) => Math.abs(c.depth - depth) < 0.25 && Math.hypot(c.x - x, (c.y - y) * (isWide ? 0.6 : 1.4)) < 11)) continue;
     cards.push({
@@ -59,31 +59,37 @@ function cardStyle(card, isWide) {
   return { width, blur: Math.max(0, blur), opacity };
 }
 
-export async function startPosterField(host) {
-  if (!host || host.dataset.started) return;
-  host.dataset.started = '1';
+const STARS = '<div class="pf-stars pf-stars--far"></div><div class="pf-stars pf-stars--mid"></div><div class="pf-stars pf-stars--near"></div>';
+
+/** Resolves once the first posters have loaded (or after `timeoutMs`), so the splash can wait for it. */
+function whenImagesLoad(images, count, timeoutMs) {
+  const first = images.slice(0, count);
+  return Promise.race([
+    Promise.all(first.map((img) => (img.complete ? null : new Promise((r) => { img.onload = r; img.onerror = r; })))),
+    new Promise((r) => setTimeout(r, timeoutMs))
+  ]);
+}
+
+/**
+ * Builds (or clears) the field from Letterboxd diary entries. Returns a promise that settles when
+ * the visible posters have loaded, for the startup splash.
+ */
+export function renderPosterField(host, entries) {
+  if (!host) return Promise.resolve();
+  const posters = [...new Set((entries || []).map((entry) => entry.posterUrl).filter(Boolean))];
+  if (posters.length < 1) {
+    host.replaceChildren();
+    host.classList.remove('is-on');
+    document.body.classList.remove('has-poster-field');
+    return Promise.resolve();
+  }
   const isWide = window.matchMedia('(min-width: 768px)').matches;
-  const region = detectBrowserRegion();
-
-  let posters = [];
-  try {
-    const [nowPlaying, trending] = await Promise.all([
-      tmdbFetch('/movie/now_playing', { region: region.code, page: 1 }).catch(() => null),
-      tmdbFetch('/trending/movie/week').catch(() => null)
-    ]);
-    const seen = new Set();
-    [...(nowPlaying?.results || []), ...(trending?.results || [])].forEach((movie) => {
-      if (movie?.poster_path && !seen.has(movie.poster_path)) { seen.add(movie.poster_path); posters.push(movie.poster_path); }
-    });
-  } catch { posters = []; }
-  if (posters.length < 6) return; // offline or no data: the plain black hero is fine
-
   const cards = layout(isWide ? COUNT_WIDE : COUNT_PHONE, isWide);
   const layer = document.createElement('div');
   layer.className = 'pf-layer';
+  const images = [];
   cards.forEach((card, index) => {
     const { width, blur, opacity } = cardStyle(card, isWide);
-    const size = width > 120 ? 'w342' : (width > 70 ? 'w185' : 'w92');
     const el = document.createElement('div');
     el.className = 'pf-card';
     el.style.cssText = [
@@ -100,16 +106,27 @@ export async function startPosterField(host) {
     img.alt = '';
     img.decoding = 'async';
     img.draggable = false;
-    img.src = `${IMG}${size}${posters[index % posters.length]}`;
+    img.src = posters[index % posters.length];
     img.addEventListener('load', () => el.classList.add('is-in'), { once: true });
     el.appendChild(img);
     layer.appendChild(el);
+    images.push(img);
   });
-  host.replaceChildren(layer);
+  host.innerHTML = STARS;
+  host.appendChild(layer);
+  host.classList.add('is-on');
+  document.body.classList.add('has-poster-field');
+  bindParallax(host, layer);
+  // The sharp middle layer is what the eye sees first; wait for those (a few seconds at most).
+  return whenImagesLoad(images.filter((_, i) => cards[i].depth > 0.3 && cards[i].depth < 0.82), 8, 3000);
+}
 
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  // Parallax: near posters move more than far ones. Pointer on desktop, scroll on phones.
+let parallaxBound = false;
+let parallaxLayer = null;
+function bindParallax(host, layer) {
+  parallaxLayer = layer;
+  if (parallaxBound || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  parallaxBound = true;
   let targetX = 0;
   let targetY = 0;
   let curX = 0;
@@ -118,20 +135,14 @@ export async function startPosterField(host) {
   const tick = () => {
     curX += (targetX - curX) * 0.08;
     curY += (targetY - curY) * 0.08;
-    layer.style.setProperty('--px', curX.toFixed(3));
-    layer.style.setProperty('--py', curY.toFixed(3));
+    parallaxLayer?.style.setProperty('--px', curX.toFixed(3));
+    parallaxLayer?.style.setProperty('--py', curY.toFixed(3));
     raf = (Math.abs(targetX - curX) > 0.001 || Math.abs(targetY - curY) > 0.001) ? requestAnimationFrame(tick) : 0;
   };
-  const nudge = () => { if (!raf) raf = requestAnimationFrame(tick); };
   window.addEventListener('pointermove', (event) => {
     if (event.pointerType !== 'mouse' || host.offsetParent === null) return;
     targetX = event.clientX / window.innerWidth - 0.5;
     targetY = event.clientY / window.innerHeight - 0.5;
-    nudge();
-  }, { passive: true });
-  window.addEventListener('scroll', () => {
-    if (host.offsetParent === null) return;
-    targetY = Math.min(1.5, window.scrollY / 400);
-    nudge();
+    if (!raf) raf = requestAnimationFrame(tick);
   }, { passive: true });
 }

@@ -1085,3 +1085,45 @@ html { overflow-x: clip; }
 }
 /* The search results open over the rows below, so the search block stacks above its siblings. */
 .home-view > .home-search-block { z-index: 20; }
+
+/* ---------- Home: just the P, the search and the nav (Dec 2026, round 3) ---------- */
+body[data-view="home"] > footer { display: none !important; }
+#view-home.home-view {
+  justify-content: center; min-height: 100svh; padding-top: env(safe-area-inset-top) !important;
+  padding-bottom: calc(var(--tabbar-height) + 2.5rem + env(safe-area-inset-bottom)) !important;
+}
+.home-mark { width: auto !important; margin: 0 auto 2rem; line-height: 0; }
+.home-mark-p { width: 5.4rem; height: auto; fill: #F4EFE6; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.6)); }
+.home-mark-p .wm-holes rect { fill: #000; }
+@media (min-width: 640px) { .home-mark-p { width: 6.5rem; } }
+.poster-field { position: fixed; top: 0; left: 0; width: 100vw !important; height: 100svh; -webkit-mask-image: none; mask-image: none; }
+.poster-field:not(.is-on) { display: none; }
+body:not([data-view="home"]) .poster-field { display: none; }
+
+/* Star field behind the posters: three layers of dots drifting at different speeds. */
+.pf-stars { position: absolute; inset: -600px 0 0; z-index: 0; background-repeat: repeat; animation: pf-stars linear infinite; will-change: transform; }
+.pf-stars--far {
+  background-image: radial-gradient(1px 1px at 20px 30px, rgba(255,255,255,0.55), transparent 50%), radial-gradient(1px 1px at 140px 90px, rgba(255,255,255,0.4), transparent 50%),
+    radial-gradient(1px 1px at 80px 160px, rgba(200,210,255,0.5), transparent 50%), radial-gradient(1px 1px at 190px 210px, rgba(255,255,255,0.35), transparent 50%);
+  background-size: 220px 240px; --tile: 240px; animation-duration: 40s;
+}
+.pf-stars--mid {
+  background-image: radial-gradient(1.5px 1.5px at 60px 70px, rgba(255,255,255,0.7), transparent 50%), radial-gradient(1.5px 1.5px at 260px 200px, rgba(220,225,255,0.6), transparent 50%),
+    radial-gradient(1.2px 1.2px at 170px 330px, rgba(255,255,255,0.55), transparent 50%);
+  background-size: 340px 380px; --tile: 380px; animation-duration: 38s;
+}
+.pf-stars--near {
+  background-image: radial-gradient(2px 2px at 120px 140px, rgba(255,255,255,0.85), transparent 50%), radial-gradient(2.5px 2.5px at 420px 470px, rgba(255,240,220,0.7), transparent 50%);
+  background-size: 520px 560px; --tile: 560px; animation-duration: 30s;
+}
+/* Moving by exactly one tile makes the loop seamless. */
+@keyframes pf-stars { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, var(--tile), 0); } }
+@media (prefers-reduced-motion: reduce) { .pf-stars { animation: none; } }
+.poster-field.is-on { background: radial-gradient(ellipse at 50% 120%, rgba(60, 40, 120, 0.35), transparent 60%), radial-gradient(ellipse at 80% -10%, rgba(30, 60, 140, 0.25), transparent 55%); }
+
+/* ---------- For you ---------- */
+.foryou-view { padding-top: max(1.5rem, calc(env(safe-area-inset-top) + 1rem)) !important; text-align: left; }
+.foryou-title { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+.foryou-view .home-recents, .foryou-view .home-now-playing { margin-top: 1.25rem; }
+body[data-view="foryou"] #app-header, body[data-view="foryou"] #breadcrumb-nav { display: none !important; }
+@media (min-width: 1024px) { body[data-view="foryou"] .ios-tabbar.float-nav { display: flex !important; } }

@@ -8,7 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Redesign
-- **Floating Poster Field on Home**: posters from this week's trending and now-playing films float in depth behind the logo and search, with far ones small and soft, the middle sharp and a few near ones large and blurred at the edges. They drift slowly and shift with the pointer (desktop) or scrolling (phones); sharp posters keep clear of the logo and search, which is now frosted glass. Still with Reduce Motion, and skipped when offline. Uses the cached now-playing request plus one trending request.
+- **Home Is Just the P, the Search and the Nav**: the wordmark, Recents and In Theaters left Home; it fits one screen with no footer.
+- **For You Tab** (film icon in the nav): Recents from your Letterboxd diary and the In Theaters reel.
+- **Floating Posters Over Running Stars**: once a Letterboxd profile is set in For You, Home's background fills with your diary's posters floating in depth (far ones small and soft, middle sharp, a few near ones large and blurred at the sides), over three layers of stars drifting at different speeds. Sharp posters keep clear of the P and the search; the search is frosted glass. Still with Reduce Motion. Without a profile Home stays plain black.
+- **Brief Loading**: the splash now waits for your diary and the first background posters (4.5s at most), so Home appears complete instead of filling in.
 - **Home Logo** (sketch, round 2): the film-hole P on top, POSTER in solid Anton beneath it, BOXD drawn in outline with a square O.
 - **No Top Bar on Review and History** either; a small history count now sits on the History icon in the floating nav.
 - **Like Is Just a Heart** beside the rating (orange when liked).

@@ -7,7 +7,6 @@ import { recordCurrentFetchToHistory } from '../services/storage.js';
 import { renderHistoryListUI } from '../ui/history.js';
 import { renderPaletteSwatchesUI, renderAssetPickerStrips } from '../ui/assets.js';
 import { startNowPlayingReel } from '../ui/now-playing.js';
-import { startPosterField } from '../ui/poster-field.js';
 import { captureTvBaseState, syncMediaTypeControls, syncReviewFormState } from '../ui/review-form.js';
 import { syncArchetypeUI } from '../ui/design-controls.js';
 import { syncQrToggleVisibility } from '../ui/qr-controls.js';
@@ -93,7 +92,6 @@ export async function loadDemoPreset(key, isExplicit = false) {
 
 // End of TMDB media controller.
 export async function loadRegionalNowPlayingMovies() {
-  startPosterField(document.getElementById('home-poster-field'));
   const regionInfo = detectBrowserRegion();
   const regionLabel = document.getElementById('trending-region-label');
   if (regionLabel) regionLabel.textContent = `In theaters · ${regionInfo.name}`;

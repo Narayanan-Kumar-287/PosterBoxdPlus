@@ -8,7 +8,8 @@ import { loadDemoPreset, loadRegionalNowPlayingMovies } from './controllers/medi
 import { renderHistoryListUI, initHistory } from './ui/history.js';
 import { configureNavigation, initNavigation, switchView } from './ui/navigation.js';
 import { initSearch } from './ui/search.js';
-import { initRecents } from './ui/recents.js';
+import { initRecents, recentsReady } from './ui/recents.js';
+import { renderPosterField } from './ui/poster-field.js';
 import { initPosterElements, initAccentPicker, initPunchlineFont } from './ui/poster-elements.js';
 import { initReviewForm } from './ui/review-form.js';
 import { initAssetControls } from './ui/assets.js';
@@ -46,6 +47,12 @@ async function bootstrap() {
     configureNavigation({ historyRenderer: renderHistoryListUI });
     initNavigation();
     initSearch();
+    // Home's floating posters come from the Letterboxd diary (For you › Recents); rebuilt whenever
+    // the profile is set, changed or refreshed.
+    let posterFieldReady = Promise.resolve();
+    document.addEventListener('pb:recents', (event) => {
+      posterFieldReady = renderPosterField(document.getElementById('home-poster-field'), event.detail);
+    });
     initRecents();
     initHistory();
     initReviewForm();
@@ -70,8 +77,14 @@ async function bootstrap() {
       ]);
     }
 
-    setSplashProgress(80, 'Loading films in theaters');
-    loadRegionalNowPlayingMovies(); // the reel fills in by itself; the splash does not wait for it
+    loadRegionalNowPlayingMovies(); // For you › In theaters fills in by itself
+    // A brief load: wait for the diary and the first posters of Home's background (at most 4.5s),
+    // so Home appears complete instead of popping in.
+    setSplashProgress(70, 'Loading your diary');
+    await Promise.race([
+      recentsReady.then(() => posterFieldReady),
+      new Promise((resolve) => setTimeout(resolve, 4500))
+    ]);
   } catch (error) {
     console.error('PosterBoxd startup recovered from an initialization error:', error);
     setSplashProgress(90, 'Starting with limited network features...');

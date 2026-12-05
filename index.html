@@ -208,15 +208,8 @@
   <!-- VIEW 1: CLEAN GOOGLE-STYLE SEARCH HOME -->
   <section id="view-home" class="app-view home-view flex-1 flex flex-col items-center px-4 max-w-2xl mx-auto w-full text-center">
     <div id="home-poster-field" class="poster-field" aria-hidden="true"></div>
-    <h1 class="wordmark wordmark--stack" aria-label="PosterBoxd">
-      <svg class="wm-p" viewBox="234 196 580 668"><path fill-rule="evenodd" d="M270 196H556C718 196 814 290 814 432C814 574 718 668 556 668H402V828C402 848 386 864 366 864H270C250 864 234 848 234 828V232C234 212 250 196 270 196ZM402 332V532H544C624 532 674 494 674 432C674 370 624 332 544 332H402Z"/><g class="wm-holes"><rect x="268" y="272" width="62" height="62" rx="6"/><rect x="268" y="386" width="62" height="62" rx="6"/><rect x="268" y="500" width="62" height="62" rx="6"/><rect x="268" y="614" width="62" height="62" rx="6"/><rect x="268" y="728" width="62" height="62" rx="6"/></g></svg>
-      <span class="wm-word wm-poster" aria-hidden="true"><span>P</span><span>O</span><span>S</span><span>T</span><span>E</span><span>R</span></span>
-      <svg class="wm-boxd-svg" viewBox="0 0 200 42" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
-        <path d="M3 3H26a9 9 0 0 1 0 18H3Z M3 21H28a9.5 9.5 0 0 1 0 18H3Z"/>
-        <rect x="60" y="3" width="36" height="36" rx="1.5"/>
-        <path d="M117 3L145 39M145 3L117 39"/>
-        <path d="M166 3H180a17 18 0 0 1 0 36H166Z"/>
-      </svg>
+    <h1 class="home-mark" aria-label="PosterBoxd">
+      <svg class="home-mark-p" aria-hidden="true" viewBox="234 196 580 668"><path fill-rule="evenodd" d="M270 196H556C718 196 814 290 814 432C814 574 718 668 556 668H402V828C402 848 386 864 366 864H270C250 864 234 848 234 828V232C234 212 250 196 270 196ZM402 332V532H544C624 532 674 494 674 432C674 370 624 332 544 332H402Z"/><g class="wm-holes"><rect x="268" y="272" width="62" height="62" rx="6"/><rect x="268" y="386" width="62" height="62" rx="6"/><rect x="268" y="500" width="62" height="62" rx="6"/><rect x="268" y="614" width="62" height="62" rx="6"/><rect x="268" y="728" width="62" height="62" rx="6"/></g></svg>
     </h1>
 
     <!-- Main Google-Style Search Bar -->
@@ -240,6 +233,11 @@
       </div>
     </div>
 
+  </section>
+
+  <!-- VIEW: FOR YOU — the user's Letterboxd diary and films in theaters -->
+  <section id="view-foryou" class="app-view foryou-view hidden flex-1 max-w-2xl mx-auto w-full px-4">
+    <h1 class="foryou-title">For you</h1>
     <!-- Recents from the user's Letterboxd profile (RSS feed) -->
     <section id="home-recents" class="home-recents" aria-labelledby="recents-title">
       <div class="field-head">
@@ -650,6 +648,7 @@
   <!-- ANIMATED MOBILE-FIRST BOTTOM NAVIGATION BAR (Safe spacing, never overlaps controls) -->
   <nav id="mobile-bottom-nav" aria-label="App navigation" class="ios-tabbar float-nav">
     <button type="button" data-nav-target="home" class="bottom-nav-btn" aria-label="Search" title="Search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+    <button type="button" data-nav-target="foryou" class="bottom-nav-btn" aria-label="For you" title="For you"><i class="fa-solid fa-film" aria-hidden="true"></i></button>
     <button type="button" data-nav-target="review" class="bottom-nav-btn" aria-label="Review" title="Review"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button>
     <button type="button" data-nav-target="design" class="bottom-nav-btn" aria-label="Studio" title="Studio"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></button>
     <button type="button" data-nav-target="history" class="bottom-nav-btn" aria-label="History" title="History"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span id="nav-history-count" class="nav-count hidden" aria-hidden="true">0</span></button>

@@ -13,6 +13,14 @@ const MAX_CARDS = 12;
 const LOADER = '<span class="pb-loader" aria-hidden="true"><span></span><span></span><span></span></span>';
 let entries = [];
 
+// Home's poster field shows the diary's posters: it listens for this event (detail: the entries,
+// or [] when no profile is set), and the splash waits for the first one (see main.js).
+const announce = () => document.dispatchEvent(new CustomEvent('pb:recents', { detail: entries.slice() }));
+let resolveFirst;
+export const recentsReady = new Promise((resolve) => { resolveFirst = resolve; });
+const settleFirst = () => { if (resolveFirst) { resolveFirst(entries.slice()); resolveFirst = null; } };
+export const hasLetterboxdProfile = () => Boolean(readProfile());
+
 const readProfile = () => {
   try { return normaliseUsername(localStorage.getItem(LETTERBOXD_PROFILE_STORAGE_KEY)); } catch { return ''; }
 };
@@ -84,6 +92,8 @@ async function loadRecents(user, { fromForm = false } = {}) {
     renderCards();
     setStatus(escapeHtml(error.message), { error: true });
   }
+  announce();
+  settleFirst();
 }
 
 export function initRecents() {
@@ -110,6 +120,7 @@ export function initRecents() {
     entries = [];
     setStatus('');
     showConnected('');
+    announce();
     if (input) {
       input.value = current;
       input.focus();
@@ -138,5 +149,6 @@ export function initRecents() {
     try { lastUsed = normaliseUsername(localStorage.getItem('posterboxd_username')); } catch { /* ignore */ }
     if (input && lastUsed) input.value = lastUsed;
     showConnected('');
+    settleFirst();
   }
 }

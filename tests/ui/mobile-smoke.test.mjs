@@ -162,9 +162,11 @@ test('Letterboxd import: rating is read and locked, a short review stays whole',
   }
 });
 
-test('Recents from @username: a typo keeps the form, a real profile shows cards, a card opens its poster', async () => {
+test('For you › Recents from @username: a typo keeps the form, a real profile shows cards, a card opens its poster', async () => {
   const { page, errors, close } = await openApp({ width: 390, height: 844 });
   try {
+    assert.equal(await page.locator('#view-home .pf-card').count(), 0, 'no profile: Home has no floating posters');
+    await page.click('[data-nav-target=foryou]');
     await page.fill('#recents-username-input', 'nobody');
     await page.click('#recents-connect-form button[type=submit]');
     await page.waitForSelector('#recents-status.is-error');
@@ -175,6 +177,8 @@ test('Recents from @username: a typo keeps the form, a real profile shows cards,
     await page.click('#recents-connect-form button[type=submit]');
     await page.waitForSelector('.recent-card');
     assert.equal(await page.locator('.recent-card').count(), 3);
+    // With a profile set, Home's background shows the diary's posters.
+    assert.ok(await page.locator('#home-poster-field .pf-card').count() > 0, 'profile set: Home gets floating posters');
     assert.equal((await page.innerText('#recents-handle')).trim(), 'from @testuser');
     assert.equal(await page.evaluate(() => localStorage.getItem('posterboxd_letterboxd_profile')), 'testuser');
     assert.ok(await horizontalOverflow(page) <= 0, 'the recents row must scroll inside itself, not the page');
