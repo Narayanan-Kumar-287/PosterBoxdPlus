@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added
-- **Try the New Beta**: a ribbon across the top of Home (dark with a green BETA tag and "Try it" link) and a footer link, both to preview.posterboxd.com.
+- **Try the New Beta**: a ribbon across the top of Home (dark with a green BETA tag and "Try it" link) and a footer link, both to preview.posterboxd.com. The ribbon stays pinned under the status bar and the header below no longer doubles the iPhone safe-area gap.
 
 ---
 

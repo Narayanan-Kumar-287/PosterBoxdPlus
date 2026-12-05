@@ -855,4 +855,10 @@ details > summary::-webkit-details-marker { display: none; }
 .beta-ribbon:active { opacity: 0.85; }
 /* Home only */
 body:has(#view-home.hidden) .beta-ribbon { display: none; }
+/* On Home the ribbon owns the status-bar area and stays pinned; the header below it
+   drops its own safe-area padding (it was doubling the gap on iPhone) and scrolls away. */
+body:not(:has(#view-home.hidden)) .beta-ribbon { position: sticky; top: 0; z-index: 45; }
+body:not(:has(#view-home.hidden)) #app-header {
+  position: relative; padding-top: 0.5rem; min-height: var(--app-header-height);
+}
 @media (max-width: 360px) { .beta-ribbon-text { display: none; } }
