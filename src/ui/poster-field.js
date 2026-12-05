@@ -128,7 +128,12 @@ function startDust(canvas) {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   let w = 0;
   let h = 0;
-  const size = () => { w = window.innerWidth; h = window.innerHeight; canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  const size = () => {
+    const nw = canvas.clientWidth || window.innerWidth;
+    const nh = canvas.clientHeight || window.innerHeight;
+    if (nw === w && nh === h) return; // the keyboard does not change the field's size
+    w = nw; h = nh; canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
   size();
   const specks = Array.from({ length: 64 }, () => ({
     x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.4 + 0.5,
@@ -182,9 +187,11 @@ function placeDrifter(d) {
 }
 
 /** Moves every poster along its path by dt seconds; called from the camera loop (Home only). */
+let fieldW = 0;
+let fieldH = 0;
 function stepDrifters(dt) {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
+  const W = fieldW || window.innerWidth;
+  const H = fieldH || window.innerHeight;
   drifters.forEach((d) => {
     // A gentle wander: the heading turns a little all the time, so paths curve instead of running straight.
     const angle = d.turn * dt;
@@ -218,7 +225,12 @@ function watchForHome(host) {
     if (pending && document.body.dataset.view === 'home') { pending = false; renderPosterField(host, lastEntries); }
   }).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
   let timer = 0;
+  let laidOutWidth = window.innerWidth;
   window.addEventListener('resize', () => {
+    // The on-screen keyboard only changes the height: leave the posters alone. A rotation (or a
+    // desktop window resize) changes the width: lay them out again for the new shape.
+    if (Math.abs(window.innerWidth - laidOutWidth) < 2) return;
+    laidOutWidth = window.innerWidth;
     clearTimeout(timer);
     timer = setTimeout(() => {
       if (document.body.dataset.view === 'home') renderPosterField(host, lastEntries); else pending = true;
@@ -248,7 +260,10 @@ export function renderPosterField(host, entries) {
     document.body.classList.remove('has-poster-field');
     return Promise.resolve();
   }
-  const cards = layout(window.innerWidth, window.innerHeight);
+  // The field is 100lvh tall, which the on-screen keyboard does not change.
+  fieldW = host.clientWidth || window.innerWidth;
+  fieldH = host.clientHeight || window.innerHeight;
+  const cards = layout(fieldW, fieldH);
   drifters = [];
   const layer = document.createElement('div');
   layer.className = 'pf-layer';
@@ -299,7 +314,7 @@ export function renderPosterField(host, entries) {
     const speed = (6 + Math.random() * 10) * (0.5 + (card.depth || 0.5));
     const heading = Math.random() * Math.PI * 2;
     drifters.push({
-      el, z, k, tilt, tiltX, rot: card.rot, baseX: (left / 100) * window.innerWidth, baseY: (top / 100) * window.innerHeight,
+      el, z, k, tilt, tiltX, rot: card.rot, baseX: (left / 100) * fieldW, baseY: (top / 100) * fieldH,
       w: width, mx: 0, my: 0, vx: Math.cos(heading) * speed, vy: Math.sin(heading) * speed,
       turn: (Math.random() - 0.5) * 0.25, spin: 0, spinRate: (Math.random() - 0.5) * 3
     });

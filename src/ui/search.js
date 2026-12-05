@@ -293,26 +293,58 @@ export function initSearch() {
     if (homeInput.value.trim() && homeResults?.querySelector('[data-sel-id]')) homeResults.classList.remove('hidden');
   });
 
-  // Search mode on Home: while typing (keyboard up) or while results are open, the P steps aside
-  // and the search box moves to the top, so neither it nor the results end up behind the keyboard.
+  // Search mode on Home: while typing (keyboard up) or while results are open, the P fades away and
+  // the search box glides to the top, so neither it nor the results end up behind the keyboard.
+  // The move is animated from where the box was (FLIP), and leaving waits for the keyboard to close,
+  // so the box travels once, smoothly, instead of jumping as the screen resizes.
   let typing = false;
-  const syncSearchMode = () => {
-    const on = typing || Boolean(homeResults && !homeResults.classList.contains('hidden'));
-    document.body.classList.toggle('is-searching', on);
-    document.body.classList.toggle('is-typing', typing);
-    // Fit the results into what is visible above the keyboard.
+  let mode = false;
+  let exitTimer = 0;
+  const searchBlock = document.querySelector('#view-home .home-search-block');
+  const glide = (change) => {
+    if (!searchBlock || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { change(); return; }
+    const before = searchBlock.getBoundingClientRect().top;
+    change();
+    const delta = before - searchBlock.getBoundingClientRect().top;
+    if (Math.abs(delta) < 1) return;
+    searchBlock.style.transition = 'none';
+    searchBlock.style.transform = `translateY(${delta}px)`;
+    searchBlock.getBoundingClientRect(); // apply the start position before animating
+    searchBlock.style.transition = 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)';
+    searchBlock.style.transform = '';
+  };
+  const fitResults = () => {
     const vv = window.visualViewport;
-    if (on && homeResults && vv) {
+    if (!homeResults) return;
+    if (mode && vv) {
       const top = homeResults.getBoundingClientRect().top;
       homeResults.style.maxHeight = `${Math.max(160, vv.height + vv.offsetTop - top - 12)}px`;
-    } else if (homeResults) {
+    } else {
       homeResults.style.maxHeight = '';
     }
   };
+  const syncSearchMode = () => {
+    const want = typing || Boolean(homeResults && !homeResults.classList.contains('hidden'));
+    document.body.classList.toggle('is-typing', typing);
+    clearTimeout(exitTimer);
+    if (want && !mode) {
+      mode = true;
+      glide(() => document.body.classList.add('is-searching'));
+    } else if (!want && mode) {
+      // Let the keyboard finish closing (the screen grows back), then glide back to the centre once.
+      exitTimer = setTimeout(() => {
+        if (typing || (homeResults && !homeResults.classList.contains('hidden'))) return;
+        mode = false;
+        glide(() => document.body.classList.remove('is-searching'));
+        fitResults();
+      }, 280);
+    }
+    fitResults();
+  };
   homeInput?.addEventListener('focus', () => { typing = true; syncSearchMode(); });
-  homeInput?.addEventListener('blur', () => { typing = false; setTimeout(syncSearchMode, 120); });
+  homeInput?.addEventListener('blur', () => { typing = false; setTimeout(syncSearchMode, 60); });
   if (homeResults) new MutationObserver(syncSearchMode).observe(homeResults, { attributes: true, attributeFilter: ['class'] });
-  window.visualViewport?.addEventListener('resize', syncSearchMode);
+  window.visualViewport?.addEventListener('resize', fitResults);
 
   document.querySelectorAll('.demo-chip').forEach(btn => {
     btn.addEventListener('click', () => loadDemoPreset(btn.dataset.demo, true));

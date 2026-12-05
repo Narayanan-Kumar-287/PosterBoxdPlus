@@ -1323,3 +1323,13 @@ body.is-searching #home-search-results { overscroll-behavior: contain; }
 
 /* In Move the header button is "Done" (leaves Move), shown as a quieter pill than Save */
 #download-poster-btn.is-done { background: #fff; color: #000; }
+
+/* Smooth search mode: the P leaves the layout at once (so the search box knows where it is going)
+   and fades; the search box glides (search.js); the nav slides away instead of vanishing. */
+body.is-searching .home-mark { position: absolute; top: max(1rem, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%) scale(0.7); max-height: none; margin: 0; opacity: 0; }
+.home-mark { transition: opacity 0.3s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+@media (max-width: 1023px) {
+  body.is-typing #mobile-bottom-nav { display: flex !important; }
+  #mobile-bottom-nav.float-nav { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease; }
+  body.is-typing #mobile-bottom-nav.float-nav { transform: translate(-50%, 140%); opacity: 0; pointer-events: none; }
+}
