@@ -1038,3 +1038,6 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 /* Details › Punchline font (Verdict Tape) */
 .font-chip { min-height: 2.3rem; padding: 0 0.85rem; border-radius: 10px; background: var(--ios-surface-2); color: #D1D1D6; font-size: 17px; line-height: 1; border: 1px solid transparent; }
 .font-chip.is-on { color: #000; background: var(--ios-tint); }
+
+/* Details › Footer shows: the Letterboxd switch is locked for reviews not imported from Letterboxd */
+.footer-chip.is-frozen { opacity: 0.45; cursor: not-allowed; }

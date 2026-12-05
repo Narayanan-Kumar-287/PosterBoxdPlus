@@ -7,7 +7,7 @@ import {
   getReviewCharacterLimit,
   MAX_DETAILED_REVIEW_CHARACTER_LIMIT
 } from '../constants.js';
-import { scheduleCanvasRender } from '../rendering/canvas-renderer.js';
+import { addAfterRenderListener, scheduleCanvasRender } from '../rendering/canvas-renderer.js';
 import { recordCurrentFetchToHistory } from '../services/storage.js';
 import { showToast } from './toast.js';
 import { applyStyleLook, rememberStyleLook, resetStyleLook, STYLE_LOOK_KEYS } from './style-looks.js';
@@ -76,6 +76,19 @@ export function syncFooterChipsUI() {
   };
   document.querySelectorAll('.footer-chip').forEach((chip) => {
     const key = chip.dataset.footerElement;
+    // The Letterboxd mark only appears on reviews imported from Letterboxd, so for anything else the
+    // switch is frozen (shown off and locked) instead of toggling something that never shows.
+    const frozen = key === 'letterboxd' && !state.isFromLetterboxd;
+    chip.disabled = frozen;
+    chip.setAttribute('aria-disabled', String(frozen));
+    chip.title = frozen ? 'Only for reviews imported from Letterboxd' : '';
+    chip.classList.toggle('is-frozen', frozen);
+    if (frozen) {
+      chip.className = chip.className.replace(/\b(bg-lbgreen\/15|text-lbgreen|border-lbgreen\/40|font-semibold)\b/g, '').trim();
+      chip.classList.add('bg-cardbg', 'text-gray-400', 'border-white/10', 'font-normal');
+      chip.innerHTML = `<i class="fa-solid fa-lock text-[9px]" aria-hidden="true"></i> ${labels[key]}`;
+      return;
+    }
     const active = Boolean(cfg[key]);
     chip.classList.toggle('bg-lbgreen/15', active);
     chip.classList.toggle('text-lbgreen', active);
@@ -157,6 +170,7 @@ export function syncDesignControlsUI() {
 }
 
 export function initDesignControls() {
+  addAfterRenderListener(() => syncFooterChipsUI());
   applyStyleLook(state.archetype);
   const setArchetype = (archetype) => {
     if (state.mediaType === 'tv' && MOVIE_ONLY_ARCHETYPES.has(archetype)) return;
@@ -298,6 +312,7 @@ export function initDesignControls() {
 
   document.querySelectorAll('.footer-chip').forEach((chip) => {
     chip.addEventListener('click', () => {
+      if (chip.disabled) return;
       const key = chip.dataset.footerElement;
       if (!state.footerItems) {
         state.footerItems = { username: true, posterboxd: true, letterboxd: true, venue: true };

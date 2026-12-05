@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Style Picker**: the ends of the tray fade to black under a blur where more styles continue, and Random is a pill under the tray.
 
 ### Fixed
+- **Letterboxd Footer Switch Frozen for Other Reviews**: the Letterboxd mark only shows on reviews imported from Letterboxd, so for a TMDB title the switch is now locked (shown off, with a lock) instead of toggling nothing.
 - **Footer Spacing** in 70s Retro (frame ended 8px above the footer row), Vintage Ticket (the details line touched the footer) and Polaroid (credits strip close to the footer, empty band above it; the review now sits a third of the way down the free space).
 - **Watched Date Box Overflowing on iOS**: Safari gives date inputs an intrinsic width; it now fits its column.
 - **Home Scrolled Into an Empty Band**: Home, Review and History reserved space for the floating nav twice (the view and the footer).
