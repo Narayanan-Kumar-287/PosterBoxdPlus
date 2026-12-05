@@ -165,6 +165,74 @@ function startDust(canvas) {
   dustStop = () => { cancelAnimationFrame(raf); observer.disconnect(); document.removeEventListener('visibilitychange', go); window.removeEventListener('resize', size); };
 }
 
+// ---------- Christmas: 1 December to 6 January (or ?xmas=1 / ?xmas=0) ----------
+export function isChristmasSeason(date = new Date()) {
+  const forced = new URLSearchParams(location.search).get('xmas');
+  if (forced === '1') return true;
+  if (forced === '0') return false;
+  return date.getMonth() === 11 || (date.getMonth() === 0 && date.getDate() <= 6);
+}
+
+// Falling snow in front of the posters: soft flakes of three sizes (big ones nearer, faster and
+// softer), each swaying as it falls. Frame-rate independent; runs only while Home is on screen.
+let snowStop = null;
+function startSnow(canvas) {
+  if (snowStop) snowStop();
+  if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  let w = 0;
+  let h = 0;
+  const size = () => {
+    const nw = canvas.clientWidth || window.innerWidth;
+    const nh = canvas.clientHeight || window.innerHeight;
+    if (nw === w && nh === h) return;
+    w = nw; h = nh; canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  size();
+  const count = Math.round(Math.min(140, Math.max(60, (w * h) / 9000)));
+  const flake = (top = false) => {
+    const depth = Math.random() ** 1.6;                // most flakes far and small
+    return {
+      x: Math.random() * w, y: top ? -10 - Math.random() * 40 : Math.random() * h,
+      r: 0.7 + depth * 3.2, fall: 18 + depth * 55, sway: 6 + Math.random() * 14,
+      phase: Math.random() * Math.PI * 2, speed: 0.6 + Math.random() * 1.2, a: 0.35 + depth * 0.5
+    };
+  };
+  const flakes = Array.from({ length: count }, () => flake());
+  let raf = 0;
+  let last = 0;
+  const draw = (now) => {
+    raf = 0;
+    if (document.body.dataset.view !== 'home' || document.hidden) { last = 0; return; }
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+    last = now;
+    ctx.clearRect(0, 0, w, h);
+    flakes.forEach((f, i) => {
+      f.phase += f.speed * dt;
+      f.y += f.fall * dt;
+      const x = f.x + Math.sin(f.phase) * f.sway;
+      if (f.y > h + 10) flakes[i] = flake(true);
+      const glow = ctx.createRadialGradient(x, f.y, 0, x, f.y, f.r * 1.8);
+      glow.addColorStop(0, `rgba(255, 255, 255, ${f.a})`);
+      glow.addColorStop(0.55, `rgba(240, 246, 255, ${f.a * 0.55})`);
+      glow.addColorStop(1, 'rgba(240, 246, 255, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(x, f.y, f.r * 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    raf = requestAnimationFrame(draw);
+  };
+  const go = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  const observer = new MutationObserver(go);
+  observer.observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
+  document.addEventListener('visibilitychange', go);
+  window.addEventListener('resize', size);
+  go();
+  snowStop = () => { cancelAnimationFrame(raf); observer.disconnect(); document.removeEventListener('visibilitychange', go); window.removeEventListener('resize', size); };
+}
+
 const STARS = '<div class="pf-stars pf-stars--far"></div><div class="pf-stars pf-stars--mid"></div><div class="pf-stars pf-stars--near"></div>';
 
 /** Resolves once the first posters have loaded (or after `timeoutMs`), so the splash can wait for it. */
@@ -320,8 +388,10 @@ export function renderPosterField(host, entries) {
     });
     placeDrifter(drifters[drifters.length - 1]);
   });
-  host.innerHTML = '<canvas class="pf-dust"></canvas><div class="pf-vignette"></div><div class="pf-grain"></div>';
+  const christmas = isChristmasSeason();
+  host.innerHTML = `<canvas class="pf-dust"></canvas><div class="pf-vignette"></div>${christmas ? '<canvas class="pf-snow"></canvas>' : ''}<div class="pf-grain"></div>`;
   startDust(host.querySelector('.pf-dust'));
+  if (christmas) startSnow(host.querySelector('.pf-snow'));
   host.appendChild(layer);
   host.classList.add('is-on');
   document.body.classList.add('has-poster-field');

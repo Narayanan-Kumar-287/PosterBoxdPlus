@@ -29,7 +29,7 @@ import { renderHistoryListUI, initHistory } from './ui/history.js';
 import { configureNavigation, initNavigation, switchView } from './ui/navigation.js';
 import { initSearch } from './ui/search.js';
 import { initRecents, recentsReady } from './ui/recents.js';
-import { renderPosterField } from './ui/poster-field.js';
+import { renderPosterField, isChristmasSeason } from './ui/poster-field.js';
 import { initPosterElements, initAccentPicker, initPunchlineFont } from './ui/poster-elements.js';
 import { initReviewForm } from './ui/review-form.js';
 import { initAssetControls, initFramePicker } from './ui/assets.js';
@@ -61,6 +61,11 @@ async function dismissSplashScreen() {
 }
 
 async function bootstrap() {
+  // Christmas edition (1 Dec to 6 Jan): the festive P on Home and falling snow (poster-field.js).
+  if (isChristmasSeason()) {
+    document.body.classList.add('is-xmas');
+    document.querySelector('.home-mark-xmas')?.removeAttribute('hidden');
+  }
   try {
     setSplashProgress(20, 'Initializing rendering engine...');
     initRenderRuntime();
