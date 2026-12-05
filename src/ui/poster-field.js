@@ -1,13 +1,19 @@
 // Home background, shown once a Letterboxd profile is set (For you › Recents): the posters from the
 // user's diary float in depth over a slowly moving star field, like a camera focused on the search
-// box. Far posters are small and soft, near ones large and very blurred, the middle layer is sharp.
+// box. Far posters are small and soft; mid-size and a few large ones are sharp. None overlap.
 // Each drifts slowly; the field shifts with the pointer (desktop) by depth. With no profile, Home
 // stays plain black.
 
-const COUNT_PHONE = 18;
-const COUNT_WIDE = 28;
+// Packing: posters are placed biggest first and never overlap each other, the P, the search box or
+// the nav (with a small gap, so drifting never makes them touch). Three sizes: a few large sharp
+// "feature" posters, sharp mid-size ones, and small softly blurred far ones.
+const TIERS = [
+  { name: 'feature', min: 76, max: 98, count: [3, 6], depth: 0.85, blur: 0, opacity: 1 },
+  { name: 'mid', min: 50, max: 74, count: [18, 34], depth: 0.5, blur: 0, opacity: 0.95 },
+  { name: 'far', min: 28, max: 42, count: [24, 44], depth: 0.15, blur: 1.2, opacity: 0.55 }
+];
+const GAP = 8;
 
-// Small seeded random, so the layout is the same on every visit (no jumping around between loads).
 function seeded(seed) {
   let t = seed >>> 0;
   return () => {
@@ -18,45 +24,60 @@ function seeded(seed) {
   };
 }
 
-function layout(count, isWide) {
-  const rand = seeded(Math.floor(Math.random() * 2 ** 31)); // a new arrangement on every visit
-  const cards = [];
-  let guard = 0;
-  while (cards.length < count && guard++ < 600) {
-    const depth = rand(); // 0 = far, 1 = near
-    const x = rand() * 100;
-    const y = rand() * 100;
-    // Keep the band behind the logo and search clear of sharp posters, so they stay readable.
-    // Only far, soft posters may sit behind the logo and search; sharp and near ones keep to the sides.
-    const inBand = y > 8 && y < 78 && x > 16 && x < 84;
-    if (inBand && depth > 0.3) continue;
-    // The search row spans the width: nothing sharp or near crosses it.
-    if (y > 36 && y < 58 && depth > 0.3) continue;
-    // Near (big, very blurred) posters only at the side edges, and clear of the nav at the bottom.
-    if (depth > 0.82 && ((x > 12 && x < 88) || y > 80)) continue;
-    // Avoid stacking two posters of the same layer on top of each other.
-    if (cards.some((c) => Math.abs(c.depth - depth) < 0.25 && Math.hypot(c.x - x, (c.y - y) * (isWide ? 0.6 : 1.4)) < 11)) continue;
-    cards.push({
-      x, y, depth,
-      rot: (rand() - 0.5) * 34,
-      tilt: (rand() - 0.5) * 40,
-      drift: 9 + rand() * 9,
-      delay: -rand() * 18,
-      dx: (rand() - 0.5) * 22,
-      dy: -8 - rand() * 18
-    });
-  }
-  return cards.sort((a, b) => a.depth - b.depth);
+const expand = (r, by) => ({ left: r.left - by, top: r.top - by, right: r.right + by, bottom: r.bottom + by });
+const hits = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+/** Areas no poster may cover: the P, the search box, and everything from the nav down. */
+function blockedAreas(W, H) {
+  const rectOf = (selector) => {
+    const r = document.querySelector(selector)?.getBoundingClientRect();
+    return r && r.height > 0 ? r : null;
+  };
+  const mark = rectOf('#view-home .home-mark') || { left: W / 2 - 55, right: W / 2 + 55, top: H * 0.33, bottom: H * 0.48 };
+  const search = rectOf('#view-home .home-search-block') || { left: 16, right: W - 16, top: H * 0.52, bottom: H * 0.52 + 60 };
+  const navTop = rectOf('#mobile-bottom-nav')?.top ?? H - 90;
+  return [
+    expand(mark, 16),
+    expand({ left: 0, right: W, top: search.top, bottom: search.bottom }, 14),
+    { left: 0, right: W, top: navTop - 12, bottom: H + 999 }
+  ];
 }
 
-function cardStyle(card, isWide) {
-  const base = isWide ? 1.25 : 1;
-  const width = Math.round((30 + card.depth * card.depth * 118) * base);
-  let blur = 0;
-  let opacity = 0.95;
-  if (card.depth < 0.3) { blur = 2.2 - card.depth * 5; opacity = 0.45 + card.depth; }
-  else if (card.depth > 0.82) { blur = 6 + (card.depth - 0.82) * 40; opacity = 0.8; }
-  return { width, blur: Math.max(0, blur), opacity };
+function layout(W, H) {
+  const rand = seeded(Math.floor(Math.random() * 2 ** 31)); // a new arrangement on every visit
+  const scale = Math.min(1.35, Math.max(0.85, Math.min(W, H * 0.6) / 390));
+  const blocked = blockedAreas(W, H);
+  const placed = [];
+  const cards = [];
+  TIERS.forEach((tier) => {
+    const wanted = Math.round(tier.count[0] + (tier.count[1] - tier.count[0]) * Math.min(1, (W * H) / (1440 * 900)));
+    let made = 0;
+    for (let attempt = 0; attempt < 1500 && made < wanted; attempt += 1) {
+      const w = (tier.min + rand() * (tier.max - tier.min)) * scale;
+      const h = w * 1.5;
+      const rot = (rand() - 0.5) * 30;
+      const rad = Math.abs(rot) * Math.PI / 180;
+      const bw = w * Math.cos(rad) + h * Math.sin(rad);
+      const bh = w * Math.sin(rad) + h * Math.cos(rad);
+      const cx = bw / 2 + 4 + rand() * (W - bw - 8);
+      const cy = bh / 2 + 4 + rand() * (H - bh - 8);
+      const box = { left: cx - bw / 2, right: cx + bw / 2, top: cy - bh / 2, bottom: cy + bh / 2 };
+      const padded = expand(box, GAP / 2);
+      if (blocked.some((b) => hits(padded, b)) || placed.some((p) => hits(padded, p))) continue;
+      placed.push(expand(box, GAP / 2));
+      cards.push({
+        x: (cx / W) * 100, y: (cy / H) * 100, width: Math.round(w), depth: tier.depth + (rand() - 0.5) * 0.1,
+        blur: tier.blur, opacity: tier.opacity, rot,
+        tilt: (rand() - 0.5) * 30,
+        drift: 9 + rand() * 9,
+        delay: -rand() * 18,
+        dx: (rand() - 0.5) * 8,
+        dy: -3 - rand() * 4
+      });
+      made += 1;
+    }
+  });
+  return cards.sort((a, b) => a.depth - b.depth);
 }
 
 const STARS = '<div class="pf-stars pf-stars--far"></div><div class="pf-stars pf-stars--mid"></div><div class="pf-stars pf-stars--near"></div>';
@@ -74,8 +95,36 @@ function whenImagesLoad(images, count, timeoutMs) {
  * Builds (or clears) the field from Letterboxd diary entries. Returns a promise that settles when
  * the visible posters have loaded, for the startup splash.
  */
+let lastEntries = null;
+let watching = false;
+function watchForHome(host) {
+  if (watching) return;
+  watching = true;
+  // Laid out against Home's real P and search box, so a change made elsewhere (For you) is laid out
+  // when Home is next shown; a resize or rotation lays it out again.
+  let pending = false;
+  new MutationObserver(() => {
+    if (pending && document.body.dataset.view === 'home') { pending = false; renderPosterField(host, lastEntries); }
+  }).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
+  let timer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (document.body.dataset.view === 'home') renderPosterField(host, lastEntries); else pending = true;
+    }, 300);
+  });
+  watchForHome.defer = () => { pending = true; };
+}
+
 export function renderPosterField(host, entries) {
   if (!host) return Promise.resolve();
+  lastEntries = entries;
+  watchForHome(host);
+  const view = document.body.dataset.view;
+  if (view && view !== 'home' && (entries || []).some((entry) => entry.posterUrl)) {
+    watchForHome.defer();
+    return Promise.resolve();
+  }
   const posters = [...new Set((entries || []).map((entry) => entry.posterUrl).filter(Boolean))];
   for (let i = posters.length - 1; i > 0; i -= 1) { // and a new order of posters
     const j = Math.floor(Math.random() * (i + 1));
@@ -87,13 +136,12 @@ export function renderPosterField(host, entries) {
     document.body.classList.remove('has-poster-field');
     return Promise.resolve();
   }
-  const isWide = window.matchMedia('(min-width: 768px)').matches;
-  const cards = layout(isWide ? COUNT_WIDE : COUNT_PHONE, isWide);
+  const cards = layout(window.innerWidth, window.innerHeight);
   const layer = document.createElement('div');
   layer.className = 'pf-layer';
   const images = [];
   cards.forEach((card, index) => {
-    const { width, blur, opacity } = cardStyle(card, isWide);
+    const { width, blur, opacity } = card;
     const el = document.createElement('div');
     el.className = 'pf-card';
     el.style.cssText = [
@@ -122,7 +170,7 @@ export function renderPosterField(host, entries) {
   document.body.classList.add('has-poster-field');
   bindParallax(host, layer);
   // The sharp middle layer is what the eye sees first; wait for those (a few seconds at most).
-  return whenImagesLoad(images.filter((_, i) => cards[i].depth > 0.3 && cards[i].depth < 0.82), 8, 3000);
+  return whenImagesLoad(images.filter((_, i) => !cards[i].blur), 10, 3000);
 }
 
 // The field reacts to the pointer, a finger moving on Home, and (on Android) tilting the phone:

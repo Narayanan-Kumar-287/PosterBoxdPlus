@@ -1048,7 +1048,7 @@ html { overflow-x: clip; }
 .home-view > :not(.poster-field) { position: relative; z-index: 1; }
 .poster-field {
   position: absolute; top: 0; left: calc(50% - 50vw); width: 100vw !important; height: clamp(30rem, 64svh, 44rem); z-index: 0;
-  pointer-events: none; overflow: hidden; perspective: 1100px;
+  pointer-events: none; overflow: hidden;
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
 }
@@ -1057,12 +1057,12 @@ html { overflow-x: clip; }
   background: radial-gradient(ellipse 46% 42% at 50% 40%, rgba(0, 0, 0, 0.7), transparent 80%),
               radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.55));
 }
-.pf-layer { position: absolute; inset: 0; transform-style: preserve-3d; --px: 0; --py: 0; }
+.pf-layer { position: absolute; inset: 0; --px: 0; --py: 0; }
 .pf-card {
   position: absolute; aspect-ratio: 2 / 3; opacity: 0; transition: opacity 1.2s ease;
   transform: translate(-50%, -50%)
              translate3d(calc(var(--px) * (0.15 + var(--depth)) * -90px), calc(var(--py) * (0.15 + var(--depth)) * -120px), 0)
-             rotateY(var(--tilt)) rotate(var(--rot));
+             perspective(700px) rotateY(var(--tilt)) rotate(var(--rot)); /* per-card perspective: no shift off-centre */
 }
 .pf-card.is-in { opacity: var(--o, 0.9); }
 .pf-card img {

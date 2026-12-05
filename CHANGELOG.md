@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Style Picker**: the ends of the tray fade to black under a blur where more styles continue, and Random is a pill under the tray.
 
 ### Fixed
+- **Floating Posters Overlapping and Under the Nav**: posters are now packed biggest first with a small gap and never overlap each other, the P, the search box or the bottom nav (they used to stack, sit blurred behind the P, and peek out under the nav). The large blurred near layer is gone; three sizes remain (a few large sharp, many mid sharp, small soft far ones), more of them. The layout is measured against Home's real P and search box (also after a rotation or when coming back from For you), and each poster's 3D tilt is local so it no longer shifts posters off-centre.
 - **Home Could Scroll on Android**: the page used 100vh, which in Chrome on Android is the height without the address bar, so it was always taller than the screen. It now uses the visible height (dvh), and Home can't scroll at all.
 - **For You Footer Below the Fold**: posters in For You size to the screen height and the footer is one compact line, so both rows and the footer fit without scrolling (checked at 360×640, 390×844 and 412×780).
 - **Letterboxd Footer Switch Frozen for Other Reviews**: the Letterboxd mark only shows on reviews imported from Letterboxd, so for a TMDB title the switch is now locked (shown off, with a lock) instead of toggling nothing.
