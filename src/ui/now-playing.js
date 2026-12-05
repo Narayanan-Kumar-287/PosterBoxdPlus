@@ -1,5 +1,5 @@
 // Home › In theaters: a slow, endless reel of now-playing posters. Cards that leave on the left are
-// removed and the next film is added on the right; more pages are fetched from TMDB as the reel runs
+// removed and the next film is added on the right (a swipe to the right brings them back); more pages are fetched from TMDB as the reel runs
 // low, and once every page is shown it starts over. Hover or press pauses it, it can be dragged, and a
 // tap opens the film. With "reduce motion" it is a plain sideways-scrolling row.
 
@@ -57,6 +57,7 @@ export async function startNowPlayingReel(viewport, { fetchPage, onPick }) {
     card.type = 'button';
     card.className = 'reel-card';
     card.dataset.liveId = movie.id;
+    card.movie = movie;
     card.setAttribute('role', 'listitem');
     card.title = `${movie.title}${year ? ` (${year})` : ''}`;
     card.innerHTML = `
@@ -67,8 +68,12 @@ export async function startNowPlayingReel(viewport, { fetchPage, onPick }) {
     return card;
   };
 
+  // Cards that left on the left wait in `behind` (newest last) so a swipe to the right brings them
+  // back; cards pushed off the right by that wait in `ahead` and come back first going forward.
+  const behind = [];
+  const ahead = [];
   const appendNext = () => {
-    const movie = nextMovie();
+    const movie = ahead.pop() || nextMovie();
     if (!movie) return false;
     track.appendChild(makeCard(movie));
     return true;
@@ -118,8 +123,24 @@ export async function startNowPlayingReel(viewport, { fetchPage, onPick }) {
     let first = track.firstElementChild;
     while (first && first.offsetWidth > 0 && first.offsetWidth + gap() <= -offset) {
       offset += first.offsetWidth + gap();
+      if (first.movie) { behind.push(first.movie); if (behind.length > 120) behind.shift(); }
       first.remove();
       first = track.firstElementChild;
+    }
+    // Swiped right past the first card: bring back the ones that left on the left.
+    let guard = 0;
+    while (offset > 0 && behind.length && guard++ < 20) {
+      const card = makeCard(behind.pop());
+      track.prepend(card);
+      offset -= (card.offsetWidth || 102) + gap();
+    }
+    if (!behind.length && offset > 0) offset = 0; // the very first film: nothing before it
+    // Keep the right side short: cards far off the right go back to `ahead`.
+    let tail = track.lastElementChild;
+    while (tail && track.children.length > 4 && track.scrollWidth + offset - tail.offsetWidth > viewport.clientWidth * 3) {
+      if (tail.movie) ahead.push(tail.movie);
+      tail.remove();
+      tail = track.lastElementChild;
     }
     if (track.scrollWidth + offset < viewport.clientWidth * 2) fill();
   };
@@ -162,7 +183,7 @@ export async function startNowPlayingReel(viewport, { fetchPage, onPick }) {
   viewport.addEventListener('pointermove', (event) => {
     if (!pressed) return;
     if (!dragged && Math.abs(event.clientX - startX) > 6) { dragged = true; viewport.setPointerCapture?.(event.pointerId); }
-    if (dragged) offset = Math.min(0, offset + (event.clientX - lastX));
+    if (dragged) offset += event.clientX - lastX; // recycle() adds or removes cards at either end
     lastX = event.clientX;
   });
   const release = () => { pressed = false; setTimeout(() => { dragged = false; }, 0); };

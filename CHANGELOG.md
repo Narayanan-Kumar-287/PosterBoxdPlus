@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 - **Page Freezing After Leaving Home**: the In Theaters reel kept running while Home was hidden; its cards then measured 0px, so it deleted and re-added cards every frame (about 2,400 a second in testing) and ran through every TMDB page. Tapping the logo or searching (anything that left Home) froze the page. The reel now stops while hidden or in a background tab and resumes when shown, and reads at most 5 pages (100 films).
+- **Reel Could Not Be Swiped Back**: cards that had left on the left were gone, so a swipe to the right stopped at once. They are now kept and come back when you swipe right, back to the first film.
 - **Reel Running Away While Dragged**: a card recycled during a drag was added back on the next finger move, so the reel jumped a card per frame. Drags now move by the finger's change only.
 - **Search Results**: an older, slower search can no longer replace a newer one's results; titles and overviews are escaped.
 - **Sideways Scroll on Desktop** from the rating slider's default margin.
