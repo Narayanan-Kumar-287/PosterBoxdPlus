@@ -1348,3 +1348,6 @@ body.is-xmas .home-mark-xmas { display: block; width: 8.6rem; height: auto; marg
 /* The Christmas P (hat, snow) is taller than the plain P: never clip it */
 body.is-xmas .home-mark { overflow: visible; max-height: none; }
 body.is-xmas .home-mark-xmas { margin: 0 auto 0.2rem; }
+
+/* iPhone: keep the search box at the top of the visible area (search.js sets --vv-top) */
+body.is-searching #view-home.home-view { padding-top: calc(max(1rem, calc(env(safe-area-inset-top) + 0.75rem)) + var(--vv-top, 0px)) !important; }

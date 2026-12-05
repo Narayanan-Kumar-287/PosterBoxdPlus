@@ -313,7 +313,21 @@ export function initSearch() {
     searchBlock.style.transition = 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)';
     searchBlock.style.transform = '';
   };
+  // iPhone: Safari does not shrink the page for the keyboard; it scrolls the page up to keep the
+  // tapped box in view. The search box then moves to the top of a page that has been scrolled off
+  // screen and vanishes. While searching, undo that scroll and pin the box to the top of what is
+  // actually visible (visualViewport.offsetTop), following it as the keyboard animates.
+  const pinToVisibleTop = () => {
+    const vv = window.visualViewport;
+    if (!mode) { document.documentElement.style.removeProperty('--vv-top'); return; }
+    if (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) {
+      window.scrollTo(0, 0);
+      document.body.scrollTop = 0;
+    }
+    document.documentElement.style.setProperty('--vv-top', `${Math.max(0, Math.round(vv?.offsetTop || 0))}px`);
+  };
   const fitResults = () => {
+    pinToVisibleTop();
     const vv = window.visualViewport;
     if (!homeResults) return;
     if (mode && vv) {
@@ -341,10 +355,17 @@ export function initSearch() {
     }
     fitResults();
   };
-  homeInput?.addEventListener('focus', () => { typing = true; syncSearchMode(); });
+  homeInput?.addEventListener('focus', () => {
+    typing = true;
+    syncSearchMode();
+    // Safari scrolls in steps while the keyboard slides up: re-pin a few times.
+    [50, 150, 300, 500, 800].forEach((ms) => setTimeout(fitResults, ms));
+  });
   homeInput?.addEventListener('blur', () => { typing = false; setTimeout(syncSearchMode, 60); });
   if (homeResults) new MutationObserver(syncSearchMode).observe(homeResults, { attributes: true, attributeFilter: ['class'] });
   window.visualViewport?.addEventListener('resize', fitResults);
+  window.visualViewport?.addEventListener('scroll', fitResults);
+  window.addEventListener('scroll', () => { if (mode) pinToVisibleTop(); }, { passive: true });
 
   document.querySelectorAll('.demo-chip').forEach(btn => {
     btn.addEventListener('click', () => loadDemoPreset(btn.dataset.demo, true));
