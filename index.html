@@ -491,13 +491,13 @@
         <!-- ARTWORK -->
         <div class="editor-panel hidden" data-editor-panel="artwork">
           <div class="ios-segment subtabs" role="tablist">
-            <button type="button" data-sub-target="poster" class="active">Poster <span id="poster-count-badge" class="seg-count"></span></button>
-            <button type="button" data-sub-target="backdrop">Backdrop <span id="backdrop-count-badge" class="seg-count"></span></button>
-            <button type="button" data-sub-target="logo">Title logo</button>
+            <button type="button" data-sub-target="poster" data-setting="art-poster" class="active">Poster <span id="poster-count-badge" class="seg-count"></span></button>
+            <button type="button" data-sub-target="backdrop" data-setting="art-backdrop">Backdrop <span id="backdrop-count-badge" class="seg-count"></span></button>
+            <button type="button" data-sub-target="logo" data-setting="logo">Title logo</button>
           </div>
-          <div class="subpane" data-sub="poster"><div id="poster-picker-strip" class="asset-strip"></div></div>
-          <div class="subpane hidden" data-sub="backdrop"><div id="backdrop-picker-strip" class="asset-strip"></div></div>
-          <div class="subpane hidden" data-sub="logo">
+          <div class="subpane" data-sub="poster" data-setting="art-poster"><div id="poster-picker-strip" class="asset-strip"></div></div>
+          <div class="subpane hidden" data-sub="backdrop" data-setting="art-backdrop"><div id="backdrop-picker-strip" class="asset-strip"></div></div>
+          <div class="subpane hidden" data-sub="logo" data-setting="logo">
             <div class="ios-list">
               <label class="ios-row" data-setting="logo"><span>Use the official logo for the title</span><input type="checkbox" id="toggle-use-logo" checked /></label>
             </div>

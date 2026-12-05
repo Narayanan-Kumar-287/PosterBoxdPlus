@@ -46,29 +46,30 @@ export const ARCHETYPE_KEYS = Object.keys(ARCHETYPE_NAMES);
 // and listed where it visibly changed the poster, so the editor only offers controls that do something.
 // Keys: brightness, vignette, logo, palette, artsize, textsize, imagex, imagey (move the photo inside
 // its frame), reviewlength, and show-<element> for the Details › Show on poster switches (rating,
-// director, cast, genre, runtime, format; Big Score and Receipt keep their rating: it is the design). Film grain, footer, aspect ratio and Move apply to every style.
+// director, cast, genre, runtime, format; Big Score and Receipt keep their rating: it is the design),
+// and art-poster / art-backdrop for the Artwork tabs (measured: swapping that image changes the poster). Film grain, footer, aspect ratio and Move apply to every style.
 export const STYLE_SETTINGS = Object.freeze({
-  floatingticket: ['brightness', 'artsize', 'textsize', 'logo', 'reviewlength', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format'],
-  classic: ['brightness', 'artsize', 'textsize', 'vignette', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-runtime', 'show-format'],
-  editorial: ['brightness', 'textsize', 'vignette', 'logo', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
-  polaroid: ['artsize', 'textsize', 'imagey', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
-  criterion: ['artsize', 'textsize', 'imagex', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-runtime', 'show-format'],
-  ticket: ['artsize', 'textsize', 'imagex', 'vignette', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format'],
-  iosglass: ['brightness', 'artsize', 'textsize', 'vignette', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
-  scoreboard: ['textsize', 'vignette', 'palette', 'reviewlength', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
-  retro: ['artsize', 'textsize', 'imagey', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
-  vippass: ['artsize', 'textsize', 'imagex', 'vignette', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
-  brutalist: ['punchfont', 'brightness', 'textsize', 'imagex', 'palette', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format'],
-  contactsheet: ['brightness', 'textsize', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
-  glassplayer: ['brightness', 'artsize', 'textsize', 'vignette', 'logo', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format'],
-  receipt: ['artsize', 'textsize', 'reviewlength', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
-  swissgrid: ['brightness', 'artsize', 'textsize', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
-  billboard: ['brightness', 'textsize', 'imagex', 'logo', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format'],
-  archivestub: ['brightness', 'artsize', 'textsize', 'imagex', 'show-rating', 'show-director', 'show-runtime', 'show-format'],
-  spatial: ['brightness', 'artsize', 'textsize', 'imagey', 'logo', 'palette', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
-  glassstack: ['brightness', 'artsize', 'textsize', 'imagex', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
-  splitspread: ['brightness', 'artsize', 'textsize', 'imagex', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
-  archivepass: ['brightness', 'artsize', 'textsize', 'imagex', 'show-rating', 'show-director', 'show-runtime', 'show-format']
+  floatingticket: ['brightness', 'artsize', 'textsize', 'logo', 'reviewlength', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'art-backdrop'],
+  classic: ['brightness', 'artsize', 'textsize', 'vignette', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-runtime', 'show-format', 'art-poster', 'art-backdrop'],
+  editorial: ['brightness', 'textsize', 'vignette', 'logo', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-poster'],
+  polaroid: ['artsize', 'textsize', 'imagey', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-poster'],
+  criterion: ['artsize', 'textsize', 'imagex', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-runtime', 'show-format', 'art-backdrop'],
+  ticket: ['artsize', 'textsize', 'imagex', 'vignette', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format', 'art-backdrop'],
+  iosglass: ['brightness', 'artsize', 'textsize', 'vignette', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'art-backdrop'],
+  scoreboard: ['textsize', 'vignette', 'palette', 'reviewlength', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'art-backdrop'],
+  retro: ['artsize', 'textsize', 'imagey', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-poster'],
+  vippass: ['artsize', 'textsize', 'imagex', 'vignette', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-backdrop'],
+  brutalist: ['punchfont', 'brightness', 'textsize', 'imagex', 'palette', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format', 'art-poster'],
+  contactsheet: ['brightness', 'textsize', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-backdrop'],
+  glassplayer: ['brightness', 'artsize', 'textsize', 'vignette', 'logo', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format', 'art-poster'],
+  receipt: ['artsize', 'textsize', 'reviewlength', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-backdrop'],
+  swissgrid: ['brightness', 'artsize', 'textsize', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-backdrop'],
+  billboard: ['brightness', 'textsize', 'imagex', 'logo', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format', 'art-poster'],
+  archivestub: ['brightness', 'artsize', 'textsize', 'imagex', 'show-rating', 'show-director', 'show-runtime', 'show-format', 'art-backdrop'],
+  spatial: ['brightness', 'artsize', 'textsize', 'imagey', 'logo', 'palette', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'art-backdrop'],
+  glassstack: ['brightness', 'artsize', 'textsize', 'imagex', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-poster'],
+  splitspread: ['brightness', 'artsize', 'textsize', 'imagex', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'art-backdrop'],
+  archivepass: ['brightness', 'artsize', 'textsize', 'imagex', 'show-rating', 'show-director', 'show-runtime', 'show-format', 'art-backdrop']
 });
 
 export function styleUsesSetting(archetype, setting) {
