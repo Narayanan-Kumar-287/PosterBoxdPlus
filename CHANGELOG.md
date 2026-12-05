@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+- **Try the New Beta**: a link on Home (under the search box) and in the footer to preview.posterboxd.com.
+
 ---
 
 ## [v1.6.0] - 2026-12-04
