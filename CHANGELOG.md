@@ -61,6 +61,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 : the service worker served the app's own scripts and styles cache-first (stale-while-revalidate) while loading the page HTML fresh, so the first visit after a deploy mixed new markup with the old stylesheet (seen as an unstyled Recents section and the old search box). The app's own files are now network-first with the cache as the offline fallback; only CDN fonts, libraries and images stay stale-while-revalidate. Checked with a real service worker: the first load after a deploy gets the new CSS, and the app still opens offline.
 
 ### Changed
+- **Home Search Placeholder** reads "What did you watch?" (screen readers still hear that it takes a title or a Letterboxd link).
 - **Artwork Shows Only the Images the Style Uses**: the Poster, Backdrop and Title logo tabs appear only for styles that draw that image (measured per style by swapping each image and checking the poster changes). For example Receipt and Criterion show only Backdrop, Editorial shows Poster and Title logo, Classic shows Poster and Backdrop.
 - **TMDB Requests**: repeated requests within 10 minutes (reopening a film, the same search) come from memory, identical requests in flight share one fetch, and a request gives up after 15s.
 - **Size Menu (and every segmented control) Broken**: a stray `}` in styles.css, added with the tray-thumbnail change, made the browser drop the segmented-control rules, so 9:16 / 4:5 / 1:1 / 2:3 stacked vertically and pushed the safe-zone switch out of view.
