@@ -1214,3 +1214,61 @@ html:has(body[data-view="home"]), body[data-view="home"] { overflow: hidden; ove
   position: absolute; inset: 0; z-index: 210; pointer-events: none; opacity: 0.05;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+
+/* ---------- Home field: black tint and the reference's look (round 6) ---------- */
+.poster-field.is-on {
+  background: radial-gradient(circle at 50% 50%, rgba(28, 35, 54, 0.34) 0%, rgba(9, 11, 17, 0.88) 56%, #030406 100%), #050609;
+}
+.poster-field::after { display: none; }
+.pf-dust { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.pf-layer { z-index: 1; }
+/* Dark focus vignette between the posters and the P / search box */
+.pf-vignette {
+  position: absolute; inset: 0; z-index: 205; pointer-events: none;
+  background: radial-gradient(ellipse 62% 44% at 50% 50%, rgba(5, 6, 9, 0.56) 0%, rgba(5, 6, 9, 0.22) 60%, rgba(3, 4, 7, 0.74) 100%);
+}
+.pf-grain { opacity: 0.032; }
+/* Posters: rounded, a faint edge, a deep shadow, and a black tint that darkens toward the bottom */
+.pf-card img {
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 20px 50px rgba(0, 0, 0, 0.86);
+}
+.pf-tint {
+  position: absolute; inset: 0; border-radius: 10px; pointer-events: none; transition: opacity 0.3s ease;
+  background: linear-gradient(180deg, rgba(5, 6, 9, 0.12) 0%, rgba(5, 6, 9, 0.28) 68%, rgba(5, 6, 9, 0.68) 100%);
+  animation: pf-drift var(--dur, 12s) ease-in-out var(--delay, 0s) infinite alternate; /* moves with the image */
+}
+.pf-caption {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 0.6rem 0.55rem 0.5rem; border-radius: 0 0 10px 10px;
+  display: flex; flex-direction: column; gap: 0.1rem; text-align: left; pointer-events: none;
+  background: linear-gradient(to top, rgba(4, 5, 8, 0.95), transparent);
+  opacity: 0; transform: translateY(6px); transition: opacity 0.25s ease, transform 0.25s ease;
+  animation: pf-drift var(--dur, 12s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+.pf-caption b { font-size: 11px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-caption i { font-style: normal; font-size: 9px; color: #cbd5e1; white-space: nowrap; }
+.pf-card:not([style*="filter"]):hover, .pf-card.is-pressed { z-index: 60 !important; }
+.pf-card:not([style*="filter"]):hover img, .pf-card.is-pressed img {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.75), 0 28px 65px rgba(0, 0, 0, 0.95), 0 0 30px rgba(255, 255, 255, 0.25);
+  filter: brightness(1.12);
+}
+.pf-card:not([style*="filter"]):hover .pf-tint, .pf-card.is-pressed .pf-tint { opacity: 0.15; }
+.pf-card:not([style*="filter"]):hover .pf-caption, .pf-card.is-pressed .pf-caption { opacity: 1; transform: translateY(0); }
+
+/* Search: the reference's frosted glass bar */
+#view-home .home-search-pill {
+  border-radius: 1rem; padding: 0.3rem 1.1rem 0.3rem 0.45rem; min-height: 3.4rem;
+  background: rgba(24, 27, 34, 0.54);
+  -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%);
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.74), 0 0 28px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#view-home .home-search-pill:focus-within {
+  background: rgba(28, 32, 42, 0.72); border-color: rgba(255, 255, 255, 0.85); transform: scale(1.015);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.86), 0 0 38px rgba(255, 255, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+#view-home .home-search-go { color: #e2e8f0; }
+#view-home .home-search-pill input::placeholder { color: rgba(203, 213, 225, 0.75); }
+.home-field-hint { margin-top: 0.85rem; font-size: 12px; color: rgba(203, 213, 225, 0.75); text-align: center; }
+body:not(.has-poster-field) .home-field-hint { display: none; }

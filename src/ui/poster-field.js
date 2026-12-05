@@ -37,8 +37,11 @@ function blockedAreas(W, H) {
     return r && r.height > 0 ? r : null;
   };
   const mark = rectOf('#view-home .home-mark') || { left: W / 2 - 55, right: W / 2 + 55, top: H * 0.33, bottom: H * 0.48 };
-  const search = rectOf('#view-home .home-search-block') || { left: 16, right: W - 16, top: H * 0.52, bottom: H * 0.52 + 60 };
+  const search = { ...(rectOf('#view-home .home-search-block')?.toJSON?.() || {}) };
+  if (!search.height) Object.assign(search, { left: 16, right: W - 16, top: H * 0.52, bottom: H * 0.52 + 60 });
   const navTop = rectOf('#mobile-bottom-nav')?.top ?? H - 90;
+  const hint = rectOf('#view-home .home-field-hint');
+  if (hint) search.bottom = Math.max(search.bottom, hint.bottom); // keep the hint line clear too
   return [
     expand(mark, 16),
     expand({ left: 0, right: W, top: search.top, bottom: search.bottom }, 14),
@@ -114,6 +117,48 @@ function bokeh(W, H) {
     html += `<span class="pf-bokeh" style="left:${(rand() * 100).toFixed(1)}%;top:${(rand() * 100).toFixed(1)}%;width:${size}px;height:${size}px;--a:${alpha};--dur:${(14 + rand() * 12).toFixed(1)}s;--delay:${(-rand() * 20).toFixed(1)}s;--dx:${((rand() - 0.5) * 30).toFixed(0)}px;--dy:${(-10 - rand() * 30).toFixed(0)}px"></span>`;
   }
   return `<div class="pf-bokeh-layer">${html}</div>`;
+}
+
+// Floating dust: 64 specks drifting slowly upward on a canvas (as in the reference), drawn only
+// while Home is on screen.
+let dustStop = null;
+function startDust(canvas) {
+  if (dustStop) dustStop();
+  if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  let w = 0;
+  let h = 0;
+  const size = () => { w = window.innerWidth; h = window.innerHeight; canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size();
+  const specks = Array.from({ length: 64 }, () => ({
+    x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.4 + 0.5,
+    vx: (Math.random() - 0.5) * 0.18, vy: -Math.random() * 0.22 - 0.04, a: Math.random() * 0.45 + 0.08
+  }));
+  let raf = 0;
+  const draw = () => {
+    raf = 0;
+    if (document.body.dataset.view !== 'home' || document.hidden) return;
+    ctx.clearRect(0, 0, w, h);
+    specks.forEach((p) => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.y < -10) p.y = h + 10;
+      if (p.x < -10) p.x = w + 10;
+      if (p.x > w + 10) p.x = -10;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(220, 232, 255, ${p.a})`;
+      ctx.fill();
+    });
+    raf = requestAnimationFrame(draw);
+  };
+  const go = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  const observer = new MutationObserver(go);
+  observer.observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
+  document.addEventListener('visibilitychange', go);
+  window.addEventListener('resize', size);
+  go();
+  dustStop = () => { cancelAnimationFrame(raf); observer.disconnect(); document.removeEventListener('visibilitychange', go); window.removeEventListener('resize', size); };
 }
 
 const STARS = '<div class="pf-stars pf-stars--far"></div><div class="pf-stars pf-stars--mid"></div><div class="pf-stars pf-stars--near"></div>';
@@ -216,10 +261,14 @@ export function renderPosterField(host, entries) {
     if (entry.title) el.title = entry.title;
     img.addEventListener('load', () => el.classList.add('is-in'), { once: true });
     el.appendChild(img);
+    // Black tint so posters sink into the dark, and a caption that shows on hover or press.
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    el.insertAdjacentHTML('beforeend', `<span class="pf-tint"></span>${entry.title ? `<span class="pf-caption"><b>${esc(entry.title)}</b>${entry.year ? `<i>${esc(entry.year)}${entry.rating ? ` · ★ ${esc(entry.rating)}` : ''}</i>` : ''}</span>` : ''}`);
     layer.appendChild(el);
     images.push(img);
   });
-  host.innerHTML = STARS + bokeh() + '<div class="pf-grain"></div>';
+  host.innerHTML = '<canvas class="pf-dust"></canvas><div class="pf-vignette"></div><div class="pf-grain"></div>';
+  startDust(host.querySelector('.pf-dust'));
   host.appendChild(layer);
   host.classList.add('is-on');
   document.body.classList.add('has-poster-field');
@@ -276,6 +325,9 @@ function bindParallax(host, layer) {
     Object.assign(drag, { on: true, id: event.pointerId, sx: event.clientX, sy: event.clientY, bx: cam.tx, by: cam.ty, lx: event.clientX, ly: event.clientY, lt: performance.now(), moved: false, t0: performance.now() });
     cam.vx = 0;
     cam.vy = 0;
+    // Pressing a sharp poster lifts it and shows its title (like hovering with a mouse).
+    drag.card = document.elementsFromPoint(event.clientX, event.clientY).find((el) => el.classList?.contains('pf-card') && !el.style.filter) || null;
+    drag.card?.classList.add('is-pressed');
     run();
   });
   window.addEventListener('pointermove', (event) => {
@@ -283,7 +335,7 @@ function bindParallax(host, layer) {
     if (drag.on && event.pointerId === drag.id) {
       const now = performance.now();
       const dt = Math.max(8, now - drag.lt);
-      if (Math.hypot(event.clientX - drag.sx, event.clientY - drag.sy) > 10) drag.moved = true;
+      if (!drag.moved && Math.hypot(event.clientX - drag.sx, event.clientY - drag.sy) > 10) { drag.moved = true; drag.card?.classList.remove('is-pressed'); }
       cam.tx = clamp(drag.bx + (event.clientX - drag.sx) / (window.innerWidth * 0.36));
       cam.ty = clamp(drag.by + (event.clientY - drag.sy) / (window.innerHeight * 0.36));
       cam.vx = ((event.clientX - drag.lx) / dt) * 0.03;
@@ -300,6 +352,7 @@ function bindParallax(host, layer) {
   const release = (event) => {
     if (!drag.on || event.pointerId !== drag.id) return;
     drag.on = false;
+    drag.card?.classList.remove('is-pressed');
     const tapped = !drag.moved && performance.now() - drag.t0 < 500;
     if (event.type === 'pointerup' && tapped) {
       const card = document.elementsFromPoint(event.clientX, event.clientY).find((el) => el.classList?.contains('pf-card'));
