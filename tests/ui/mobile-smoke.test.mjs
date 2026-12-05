@@ -165,7 +165,8 @@ test('Letterboxd import: rating is read and locked, a short review stays whole',
 test('For you › Recents from @username: a typo keeps the form, a real profile shows cards, a card opens its poster', async () => {
   const { page, errors, close } = await openApp({ width: 390, height: 844 });
   try {
-    assert.equal(await page.locator('#view-home .pf-card').count(), 0, 'no profile: Home has no floating posters');
+    await page.waitForSelector('#view-home .pf-card', { state: 'attached' });
+    assert.ok(await page.locator('#view-home .pf-card').count() > 0, 'no profile: Home shows trending films instead of an empty field');
     await page.click('[data-nav-target=foryou]');
     await page.fill('#recents-username-input', 'nobody');
     await page.click('#recents-connect-form button[type=submit]');

@@ -142,7 +142,7 @@ export function initRecents() {
 
   // A sharp poster tapped in Home's background opens that diary entry, like a card here.
   document.addEventListener('pb:open-entry', (event) => {
-    if (event.detail) openLoadedPosterStudio(() => applyLetterboxdReviewData(entryToReviewData(event.detail)));
+    if (event.detail && !event.detail.fromTmdb) openLoadedPosterStudio(() => applyLetterboxdReviewData(entryToReviewData(event.detail)));
   });
 
   const user = readProfile();

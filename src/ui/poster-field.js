@@ -1,8 +1,7 @@
-// Home background, shown once a Letterboxd profile is set (For you › Recents): the posters from the
-// user's diary float in depth over a slowly moving star field, like a camera focused on the search
-// box. Far posters are small and soft; mid-size and a few large ones are sharp. None overlap.
-// Each drifts slowly; the field shifts with the pointer (desktop) by depth. With no profile, Home
-// stays plain black.
+// Home background for everyone: this week's trending and in-theaters films (see main.js) float in
+// depth around the search box, like a camera focused on it. Far posters are small and soft; mid-size
+// and a few large ones are sharp; big blurred ones sit at the corners. None overlap at rest. The
+// scene orbits with drag (with inertia), mouse, tilt and an idle sway; tapping a sharp poster opens it.
 
 // Composition (after the reference): a camera focused on the search box. A few big posters sit at
 // the corners, close to the lens, half off screen and heavily blurred; sharp mid-size posters gather
@@ -289,6 +288,9 @@ function bindParallax(host, layer) {
   cameraBound = true;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cam = { x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0 };
+  // Gyro: tilt relative to how the phone is being held (the neutral pose re-centres slowly), added
+  // on top of the drag position, so both work together.
+  const gyro = { x: 0, y: 0, ref: null, at: 0 };
   const drag = { on: false, id: null, sx: 0, sy: 0, bx: 0, by: 0, lx: 0, ly: 0, lt: 0, moved: false, t0: 0 };
   let lastInput = performance.now();
   let raf = 0;
@@ -303,12 +305,13 @@ function bindParallax(host, layer) {
       cam.vx *= 0.92;
       cam.vy *= 0.92;
     }
-    if (!drag.on && !reduced && now - lastInput > 3000) {
+    if (!drag.on && !reduced && now - lastInput > 3000 && now - gyro.at > 1500) {
       cam.tx += (Math.sin(now * 0.00045) * 0.22 - cam.tx) * 0.012;
       cam.ty += (Math.cos(now * 0.00038) * 0.16 - cam.ty) * 0.012;
     }
-    cam.x += (cam.tx - cam.x) * 0.09;
-    cam.y += (cam.ty - cam.y) * 0.09;
+    const gyroOn = now - gyro.at < 1500;
+    cam.x += (clamp(cam.tx + (gyroOn ? gyro.x : 0)) - cam.x) * 0.09;
+    cam.y += (clamp(cam.ty + (gyroOn ? gyro.y : 0)) - cam.y) * 0.09;
     if (cameraLayer) {
       cameraLayer.style.transform = `translate3d(${(-cam.x * 30).toFixed(2)}px, ${(-cam.y * 22).toFixed(2)}px, 0) rotateX(${(-cam.y * 8).toFixed(2)}deg) rotateY(${(cam.x * 10).toFixed(2)}deg)`;
     }
@@ -363,10 +366,32 @@ function bindParallax(host, layer) {
   window.addEventListener('pointerup', release, { passive: true });
   window.addEventListener('pointercancel', release, { passive: true });
   window.addEventListener('deviceorientation', (event) => {
-    if (drag.on || event.gamma == null || event.beta == null || !onHome()) return;
-    cam.tx = clamp(event.gamma / 30);
-    cam.ty = clamp((event.beta - 45) / 30);
-    lastInput = performance.now();
+    if (event.gamma == null || event.beta == null || !onHome() || reduced) return;
+    // Screen-relative axes, so it also feels right in landscape.
+    const angle = (screen.orientation?.angle ?? window.orientation ?? 0) % 360;
+    let lr = event.gamma;
+    let fb = event.beta;
+    if (angle === 90) { lr = event.beta; fb = -event.gamma; } else if (angle === 270 || angle === -90) { lr = -event.beta; fb = event.gamma; } else if (angle === 180) { lr = -event.gamma; fb = -event.beta; }
+    if (!gyro.ref) gyro.ref = { lr, fb };
+    gyro.ref.lr += (lr - gyro.ref.lr) * 0.004; // the neutral pose follows slowly
+    gyro.ref.fb += (fb - gyro.ref.fb) * 0.004;
+    gyro.x = Math.max(-1, Math.min(1, (lr - gyro.ref.lr) / 22));
+    gyro.y = Math.max(-1, Math.min(1, (fb - gyro.ref.fb) / 22));
+    gyro.at = performance.now();
     run();
   }, { passive: true });
+  // iPhone and iPad ask before sharing motion: ask once, on the first touch on Home (Safari only
+  // allows the prompt from a tap). A "Don't allow" is remembered, so it never nags.
+  const askMotion = () => {
+    const request = window.DeviceOrientationEvent?.requestPermission;
+    if (typeof request !== 'function') return;
+    let asked = false;
+    try { asked = localStorage.getItem('posterboxd_motion_asked') === '1'; } catch { /* private mode */ }
+    if (asked) return;
+    try { localStorage.setItem('posterboxd_motion_asked', '1'); } catch { /* private mode */ }
+    request.call(window.DeviceOrientationEvent).catch(() => {});
+  };
+  // touchend and click count as a user gesture in Safari (pointerdown does not reliably).
+  host.addEventListener('touchend', askMotion, { once: true });
+  host.addEventListener('click', askMotion, { once: true });
 }

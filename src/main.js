@@ -4,7 +4,27 @@ import { installCanvasFilterFallback } from './rendering/canvas-filter-fallback.
 // iPhone Safari has no canvas `ctx.filter`: add it before anything is drawn.
 installCanvasFilterFallback();
 import { initRenderRuntime } from './rendering/runtime.js';
-import { loadDemoPreset, loadRegionalNowPlayingMovies } from './controllers/media.js';
+import { loadDemoPreset, loadRegionalNowPlayingMovies, loadTmdbMediaDetails } from './controllers/media.js';
+import { tmdbFetch, detectBrowserRegion } from './services/tmdb.js';
+
+/** Trending this week + now playing in the visitor's region, as poster-field entries. */
+async function loadPopularFieldEntries() {
+  const region = detectBrowserRegion();
+  const [trending, nowPlaying] = await Promise.all([
+    tmdbFetch('/trending/movie/week').catch(() => null),
+    tmdbFetch('/movie/now_playing', { region: region.code, page: 1 }).catch(() => null)
+  ]);
+  const seen = new Set();
+  return [...(trending?.results || []), ...(nowPlaying?.results || [])]
+    .filter((movie) => movie?.poster_path && !seen.has(movie.id) && seen.add(movie.id))
+    .map((movie) => ({
+      fromTmdb: true,
+      tmdbId: movie.id,
+      title: movie.title,
+      year: (movie.release_date || '').slice(0, 4),
+      posterUrl: `https://image.tmdb.org/t/p/w342${movie.poster_path}`
+    }));
+}
 import { renderHistoryListUI, initHistory } from './ui/history.js';
 import { configureNavigation, initNavigation, switchView } from './ui/navigation.js';
 import { initSearch } from './ui/search.js';
@@ -50,8 +70,11 @@ async function bootstrap() {
     // Home's floating posters come from the Letterboxd diary (For you › Recents); rebuilt whenever
     // the profile is set, changed or refreshed.
     let posterFieldReady = Promise.resolve();
-    document.addEventListener('pb:recents', (event) => {
-      posterFieldReady = renderPosterField(document.getElementById('home-poster-field'), event.detail);
+    // Home's field shows this week's trending and in-theaters films for everyone (with or without a
+    // Letterboxd profile); tapping one starts a poster for that film.
+    posterFieldReady = loadPopularFieldEntries().then((popular) => renderPosterField(document.getElementById('home-poster-field'), popular));
+    document.addEventListener('pb:open-entry', (event) => {
+      if (event.detail?.fromTmdb) loadTmdbMediaDetails(event.detail.tmdbId, 'movie');
     });
     initRecents();
     initHistory();
@@ -82,7 +105,7 @@ async function bootstrap() {
     // so Home appears complete instead of popping in.
     setSplashProgress(70, 'Loading your diary');
     await Promise.race([
-      recentsReady.then(() => posterFieldReady),
+      Promise.all([recentsReady, posterFieldReady]),
       new Promise((resolve) => setTimeout(resolve, 4500))
     ]);
   } catch (error) {
