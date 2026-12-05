@@ -1333,3 +1333,8 @@ body.is-searching .home-mark { position: absolute; top: max(1rem, env(safe-area-
   #mobile-bottom-nav.float-nav { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease; }
   body.is-typing #mobile-bottom-nav.float-nav { transform: translate(-50%, 140%); opacity: 0; pointer-events: none; }
 }
+
+/* The P is a picture, not a control: no tap highlight, no selection, touches pass through to the
+   floating posters behind it. No filter shadow (some Android GPUs draw it as a faint box). */
+.home-mark { pointer-events: none !important; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.home-mark-p { filter: none; }
