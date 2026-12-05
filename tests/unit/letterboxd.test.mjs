@@ -188,3 +188,21 @@ test('each style keeps its own look', async () => {
   looks.resetStyleLook('classic');
   assert.equal(state.backdropBrightness, looks.getStartingLook('classic').backdropBrightness);
 });
+
+test('tmdbFetch: identical requests share one fetch and repeats come from the session cache', async () => {
+  const realFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls += 1; await new Promise((r) => setTimeout(r, 5)); return new Response('{"ok":1}', { status: 200 }); };
+  try {
+    const { tmdbFetch } = await import('../../src/services/tmdb.js');
+    const [a, b] = await Promise.all([tmdbFetch('/movie/1', { x: 1 }), tmdbFetch('/movie/1', { x: 1 })]);
+    await tmdbFetch('/movie/1', { x: 1 });
+    assert.deepEqual(a, { ok: 1 });
+    assert.equal(a, b);
+    assert.equal(calls, 1);
+    await tmdbFetch('/movie/2');
+    assert.equal(calls, 2);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

@@ -16,6 +16,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Style Picker**: the ends of the tray fade to black under a blur where more styles continue, and Random is a pill under the tray.
 
 ### Fixed
+- **Page Freezing After Leaving Home**: the In Theaters reel kept running while Home was hidden; its cards then measured 0px, so it deleted and re-added cards every frame (about 2,400 a second in testing) and ran through every TMDB page. Tapping the logo or searching (anything that left Home) froze the page. The reel now stops while hidden or in a background tab and resumes when shown, and reads at most 5 pages (100 films).
+- **Reel Running Away While Dragged**: a card recycled during a drag was added back on the next finger move, so the reel jumped a card per frame. Drags now move by the finger's change only.
+- **Search Results**: an older, slower search can no longer replace a newer one's results; titles and overviews are escaped.
+
+### Changed
+- **TMDB Requests**: repeated requests within 10 minutes (reopening a film, the same search) come from memory, identical requests in flight share one fetch, and a request gives up after 15s.
+
 - **Size Menu (and every segmented control) Broken**: a stray `}` in styles.css, added with the tray-thumbnail change, made the browser drop the segmented-control rules, so 9:16 / 4:5 / 1:1 / 2:3 stacked vertically and pushed the safe-zone switch out of view.
 
 ### Added

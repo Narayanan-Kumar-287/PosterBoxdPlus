@@ -1,5 +1,7 @@
 import { state } from '../state.js';
 import { tmdbFetch } from '../services/tmdb.js';
+
+const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 import { fetchLetterboxdReview } from '../services/letterboxd.js';
 import { loadDemoPreset, loadTmdbMediaDetails } from '../controllers/media.js';
 import { applyLetterboxdReviewData } from '../controllers/letterboxd-import.js';
@@ -190,6 +192,7 @@ export function initSearch() {
     resultsEl.classList.remove('hidden');
     resultsEl.innerHTML = `<div class="text-xs font-mono text-gray-400 py-3 flex items-center justify-center gap-2" role="status"><span class="pb-loader" aria-hidden="true"><span></span><span></span><span></span></span>Searching TMDB...</div>`;
 
+    const searchId = (resultsEl.dataset.searchId = String(Number(resultsEl.dataset.searchId || 0) + 1));
     try {
       const [movies, tvShows] = await Promise.all([
         tmdbFetch('/search/movie', { query: q }),
@@ -199,9 +202,10 @@ export function initSearch() {
         ...(movies.results || []).map(m => ({ ...m, media_type: 'movie' })),
         ...(tvShows.results || []).map(t => ({ ...t, media_type: 'tv' }))
       ].sort((a, b) => (b.popularity || 0) - (a.popularity || 0)).slice(0, 6);
+      if (resultsEl.dataset.searchId !== searchId) return; // a newer search has started; don't overwrite it
 
       if (combined.length === 0) {
-        resultsEl.innerHTML = `<div class="text-xs text-gray-400 p-3">No results found for "${q}".</div>`;
+        resultsEl.innerHTML = `<div class="text-xs text-gray-400 p-3">No results found for "${escapeHtml(q)}".</div>`;
         return;
       }
 
@@ -214,8 +218,8 @@ export function initSearch() {
             class="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-elevated text-left transition">
             ${poster ? `<img src="${poster}" class="w-9 h-13 object-cover rounded shrink-0" />` : `<div class="w-9 h-13 bg-obsidian rounded shrink-0"></div>`}
             <div class="flex-1 min-w-0">
-              <div class="text-xs font-bold text-white truncate">${title} (${year})</div>
-              <div class="text-[11px] text-gray-400 truncate">${item.media_type === 'tv' ? 'TV Series' : 'Movie'} · ${item.overview || 'Tap to select'}</div>
+              <div class="text-xs font-bold text-white truncate">${escapeHtml(title)} (${year})</div>
+              <div class="text-[11px] text-gray-400 truncate">${item.media_type === 'tv' ? 'TV Series' : 'Movie'} · ${escapeHtml(item.overview || 'Tap to select')}</div>
             </div>
           </button>
         `;
@@ -228,7 +232,7 @@ export function initSearch() {
         });
       });
     } catch (err) {
-      resultsEl.innerHTML = `<div class="text-xs text-red-400 p-3">Search error: ${err.message}</div>`;
+      if (resultsEl.dataset.searchId === searchId) resultsEl.innerHTML = `<div class="text-xs text-red-400 p-3">Couldn't search right now. Check your connection and try again.</div>`;
     }
   };
 

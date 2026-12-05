@@ -26,17 +26,35 @@ export function getLetterboxdRssProxyUrl(username) {
   return `${base.replace(/\/api\/tmdb$/, '/api/letterboxd/rss')}?user=${encodeURIComponent(username)}`;
 }
 
+// Session cache: the same request within 10 minutes (reopening a film, the same search, History)
+// is answered from memory, and identical requests in flight share one fetch. The Worker also caches
+// every TMDB response at the edge for 24h, so a miss here is usually a fast edge hit.
+const CACHE_TTL_MS = 10 * 60 * 1000;
+const CACHE_MAX = 120;
+const responseCache = new Map(); // url -> { at, data }
+const inFlight = new Map();      // url -> Promise
+
 export async function tmdbFetch(endpoint, params = {}) {
   const url = new URL(`${getTmdbProxyBase()}${endpoint}`);
   Object.entries(params).forEach(([keyName, value]) => {
     if (value !== undefined && value !== null && value !== '') url.searchParams.set(keyName, value);
   });
-  const headers = { Accept: 'application/json' };
-  const response = await fetch(url.toString(), { headers });
-  if (!response.ok) {
-    throw new Error(`TMDB HTTP ${response.status}`);
-  }
-  return response.json();
+  const key = url.toString();
+  const cached = responseCache.get(key);
+  if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.data;
+  if (inFlight.has(key)) return inFlight.get(key);
+
+  const request = (async () => {
+    const response = await fetch(key, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout?.(15000) });
+    if (!response.ok) throw new Error(`TMDB HTTP ${response.status}`);
+    const data = await response.json();
+    responseCache.delete(key);
+    responseCache.set(key, { at: Date.now(), data });
+    if (responseCache.size > CACHE_MAX) responseCache.delete(responseCache.keys().next().value);
+    return data;
+  })().finally(() => inFlight.delete(key));
+  inFlight.set(key, request);
+  return request;
 }
 
 export function detectBrowserRegion() {

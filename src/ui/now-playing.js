@@ -5,6 +5,7 @@
 
 const SPEED = 24;          // px per second
 const MIN_QUEUE = 6;       // fetch the next page when fewer films than this are waiting
+const MAX_PAGES = 5;       // 100 films is plenty for a reel; then it starts over
 const POSTER = 'https://image.tmdb.org/t/p/w185';
 
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -35,7 +36,7 @@ export async function startNowPlayingReel(viewport, { fetchPage, onPick }) {
     if (page >= totalPages) return Promise.resolve();
     loading = fetchPage(page + 1).then((data) => {
       page += 1;
-      totalPages = Math.min(Number(data?.total_pages) || page, 20);
+      totalPages = Math.min(Number(data?.total_pages) || page, MAX_PAGES);
       (data?.results || []).forEach((movie) => {
         if (movie?.poster_path && !seen.has(movie.id)) { seen.add(movie.id); queue.push(movie); }
       });
@@ -101,16 +102,21 @@ export async function startNowPlayingReel(viewport, { fetchPage, onPick }) {
   }
 
   // ---- Endless motion ----
+  // The reel only runs while it is on screen. When Home is hidden (Review, Studio, History) the cards
+  // measure 0px wide; running then used to delete and re-add cards every frame (thousands a second),
+  // which froze the page and pulled every TMDB page. Now the loop stops and restarts when it is shown.
   let offset = 0;
   let last = 0;
   let hovering = false;
   let pressed = false;
-  let visible = true;
+  let onScreen = true;
+  let running = false;
   const gap = () => parseFloat(getComputedStyle(track).columnGap) || 0;
+  const canRun = () => onScreen && !document.hidden && viewport.isConnected && viewport.clientWidth > 0;
 
   const recycle = () => {
     let first = track.firstElementChild;
-    while (first && first.offsetWidth + gap() <= -offset) {
+    while (first && first.offsetWidth > 0 && first.offsetWidth + gap() <= -offset) {
       offset += first.offsetWidth + gap();
       first.remove();
       first = track.firstElementChild;
@@ -119,37 +125,45 @@ export async function startNowPlayingReel(viewport, { fetchPage, onPick }) {
   };
 
   const frame = (now) => {
+    if (!canRun()) { running = false; last = 0; return; }
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
-    if (!hovering && !pressed && visible && !document.hidden) offset -= SPEED * dt;
+    if (!hovering && !pressed) offset -= SPEED * dt;
     recycle();
     track.style.transform = `translate3d(${offset}px, 0, 0)`;
     requestAnimationFrame(frame);
   };
-  requestAnimationFrame(frame);
+  const start = () => {
+    if (running || !canRun()) return;
+    running = true;
+    last = 0;
+    requestAnimationFrame(frame);
+  };
+  start();
 
-  // Pause off screen (e.g. while the editor is open).
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(viewport);
+    new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; start(); }).observe(viewport);
   }
+  document.addEventListener('visibilitychange', start);
 
   viewport.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') hovering = true; });
   viewport.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') hovering = false; });
 
-  // Drag sideways to look ahead or back over the cards still on screen.
+  // Drag sideways to look ahead or back. Moves are applied as deltas, so cards recycled mid-drag do
+  // not make the reel run away (it used to jump by a card per frame while dragging).
   let startX = 0;
-  let startOffset = 0;
+  let lastX = 0;
   viewport.addEventListener('pointerdown', (event) => {
     pressed = true;
     dragged = false;
     startX = event.clientX;
-    startOffset = offset;
+    lastX = event.clientX;
   });
   viewport.addEventListener('pointermove', (event) => {
     if (!pressed) return;
-    const dx = event.clientX - startX;
-    if (!dragged && Math.abs(dx) > 6) { dragged = true; viewport.setPointerCapture?.(event.pointerId); }
-    if (dragged) offset = Math.min(0, startOffset + dx);
+    if (!dragged && Math.abs(event.clientX - startX) > 6) { dragged = true; viewport.setPointerCapture?.(event.pointerId); }
+    if (dragged) offset = Math.min(0, offset + (event.clientX - lastX));
+    lastX = event.clientX;
   });
   const release = () => { pressed = false; setTimeout(() => { dragged = false; }, 0); };
   viewport.addEventListener('pointerup', release);
