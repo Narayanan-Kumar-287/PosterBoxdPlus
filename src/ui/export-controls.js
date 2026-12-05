@@ -1,6 +1,7 @@
 import { state } from '../state.js';
 import { getSafeSlug } from '../utils.js';
 import { showToast } from './toast.js';
+import { renderPosterToCanvas } from '../rendering/canvas-renderer.js';
 
 export function initExportControls() {
   const canvas = document.getElementById('poster-canvas');
@@ -9,6 +10,23 @@ export function initExportControls() {
   const downloadButton = document.getElementById('download-poster-btn');
   const copyButton = document.getElementById('copy-poster-btn');
   const shareButton = document.getElementById('share-poster-btn');
+
+  // Every export is drawn clean: no Move selection boxes, no safe-zone guides, whatever is open.
+  // toBlob takes its snapshot when called, so the editing overlays can be put back right after.
+  const toCleanBlob = (callback) => {
+    const saved = { isInteractiveEdit: state.isInteractiveEdit, showSafeZoneGuide: state.showSafeZoneGuide };
+    const needsClean = saved.isInteractiveEdit || saved.showSafeZoneGuide;
+    if (needsClean) {
+      state.isInteractiveEdit = false;
+      state.showSafeZoneGuide = false;
+      renderPosterToCanvas();
+    }
+    canvas.toBlob(callback, 'image/png');
+    if (needsClean) {
+      Object.assign(state, saved);
+      renderPosterToCanvas();
+    }
+  };
 
   const getFileName = () =>
     `posterboxd-${getSafeSlug(state.title)}-${state.archetype}-${String(state.aspectRatio).replace(':', 'x')}.png`;
@@ -32,7 +50,7 @@ export function initExportControls() {
   };
 
   downloadButton?.addEventListener('click', () => {
-    canvas.toBlob(async (blob) => {
+    toCleanBlob(async (blob) => {
       if (!blob) {
         showToast('Could not render the PNG — try a different artwork', true);
         return;
@@ -49,11 +67,11 @@ export function initExportControls() {
         }
       }
       downloadBlob(blob);
-    }, 'image/png');
+    });
   });
 
   copyButton?.addEventListener('click', () => {
-    canvas.toBlob(async (blob) => {
+    toCleanBlob(async (blob) => {
       if (!blob) return;
       try {
         if (navigator.clipboard && window.ClipboardItem) {
@@ -70,11 +88,11 @@ export function initExportControls() {
       } catch (error) {
         showToast('Clipboard restricted — use Save PNG', true);
       }
-    }, 'image/png');
+    });
   });
 
   shareButton?.addEventListener('click', () => {
-    canvas.toBlob(async (blob) => {
+    toCleanBlob(async (blob) => {
       if (!blob) return;
       const file = new File([blob], getFileName(), { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -90,6 +108,6 @@ export function initExportControls() {
       } else {
         document.getElementById('download-poster-btn')?.click();
       }
-    }, 'image/png');
+    });
   });
 }

@@ -30,6 +30,8 @@ function updatePanelScrollCue() {
   panels.classList.toggle('can-scroll-down', more);
 }
 
+let lastToolBeforeMove = 'style';
+
 export function openEditorPanel(tool = 'style') {
   const panel = document.querySelector(`[data-editor-panel="${tool}"]`);
   if (!panel) return;
@@ -43,8 +45,16 @@ export function openEditorPanel(tool = 'style') {
     button.setAttribute('aria-selected', String(active));
     if (active) button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
-  // "Move" is a mode, not just a panel: blocks are only draggable while it is open.
+  // "Move" is a mode, not just a panel: blocks are only draggable while it is open. While it is,
+  // the header's Save button reads "Done" and leaves Move (saving there would capture the guides).
   setEditMode(tool === 'move');
+  if (tool !== 'move') lastToolBeforeMove = tool;
+  const saveButton = document.getElementById('download-poster-btn');
+  if (saveButton) {
+    saveButton.textContent = tool === 'move' ? 'Done' : 'Save';
+    saveButton.classList.toggle('is-done', tool === 'move');
+    saveButton.setAttribute('aria-label', tool === 'move' ? 'Done moving' : 'Save poster');
+  }
   if (tool === 'style') scrollActiveStyleIntoView(false);
   const panels = document.querySelector('.editor-panels');
   if (panels) panels.scrollTop = 0;
@@ -54,8 +64,17 @@ export function openEditorPanel(tool = 'style') {
 
 export function closeEditorModes() {
   setEditMode(false);
-  if (activeTool === 'move') openEditorPanel('style');
+  if (activeTool === 'move') openEditorPanel(lastToolBeforeMove || 'style');
 }
+
+// In Move, the header button is "Done": it leaves Move instead of saving (capture phase, so the
+// export handler never runs).
+document.getElementById('download-poster-btn')?.addEventListener('click', (event) => {
+  if (activeTool !== 'move') return;
+  event.stopImmediatePropagation();
+  event.preventDefault();
+  closeEditorModes();
+}, true);
 
 function initSubTabs() {
   document.querySelectorAll('.subtabs').forEach((tabList) => {

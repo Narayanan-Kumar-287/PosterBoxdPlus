@@ -1320,3 +1320,6 @@ body.is-searching #home-search-results { overscroll-behavior: contain; }
 .frame-picker [data-frame] { width: 2.4rem; height: 2.1rem; border-radius: 10px; background: var(--ios-surface-2); color: #D1D1D6; font-size: 14px; font-weight: 600; }
 .frame-picker [data-frame].is-on { background: #fff; color: #000; }
 .frame-picker #frames-auto-btn { margin-left: auto; }
+
+/* In Move the header button is "Done" (leaves Move), shown as a quieter pill than Save */
+#download-poster-btn.is-done { background: #fff; color: #000; }
