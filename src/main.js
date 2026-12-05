@@ -4,7 +4,7 @@ import { installCanvasFilterFallback } from './rendering/canvas-filter-fallback.
 // iPhone Safari has no canvas `ctx.filter`: add it before anything is drawn.
 installCanvasFilterFallback();
 import { initRenderRuntime } from './rendering/runtime.js';
-import { loadDemoPreset, loadRegionalNowPlayingMovies, loadTmdbMediaDetails } from './controllers/media.js';
+import { loadDemoPreset, loadRegionalNowPlayingMovies } from './controllers/media.js';
 import { tmdbFetch, detectBrowserRegion } from './services/tmdb.js';
 
 /** Trending this week + now playing in the visitor's region, as poster-field entries. */
@@ -71,11 +71,9 @@ async function bootstrap() {
     // the profile is set, changed or refreshed.
     let posterFieldReady = Promise.resolve();
     // Home's field shows this week's trending and in-theaters films for everyone (with or without a
-    // Letterboxd profile); tapping one starts a poster for that film.
+    // Letterboxd profile). They are decoration only.
     posterFieldReady = loadPopularFieldEntries().then((popular) => renderPosterField(document.getElementById('home-poster-field'), popular));
-    document.addEventListener('pb:open-entry', (event) => {
-      if (event.detail?.fromTmdb) loadTmdbMediaDetails(event.detail.tmdbId, 'movie');
-    });
+
     initRecents();
     initHistory();
     initReviewForm();

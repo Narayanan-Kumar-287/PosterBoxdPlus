@@ -181,9 +181,17 @@ test('For you › Recents from @username: a typo keeps the form, a real profile 
     // With a profile set, Home's background shows the diary's posters (laid out when Home is shown).
     await page.click('[data-nav-target=home]');
     await page.waitForSelector('#home-poster-field .pf-card', { state: 'attached' });
-    const boxes = await page.$$eval('#home-poster-field .pf-card', (cards) => cards.map((c) => c.getBoundingClientRect().toJSON()));
-    const search = await page.$eval('#view-home .home-search-block', (el) => el.getBoundingClientRect().toJSON());
-    assert.ok(boxes.every((b) => b.bottom <= search.top || b.top >= search.bottom), 'no poster covers the search box');
+    // The posters are decoration: they drift on their own, and tapping one opens nothing.
+    const where = () => page.$eval('#home-poster-field .pf-card', (c) => c.style.transform);
+    const before = await where();
+    await page.waitForTimeout(800);
+    assert.notEqual(await where(), before, 'floating posters drift');
+    const box = await page.$eval('#home-poster-field .pf-card:not([style*="filter"])', (c) => c.getBoundingClientRect().toJSON()).catch(() => null);
+    if (box) {
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await page.waitForTimeout(300);
+      assert.equal(await page.evaluate(() => document.body.dataset.view), 'home', 'tapping a floating poster does nothing');
+    }
     await page.click('[data-nav-target=foryou]');
     assert.equal((await page.innerText('#recents-handle')).trim(), 'from @testuser');
     assert.equal(await page.evaluate(() => localStorage.getItem('posterboxd_letterboxd_profile')), 'testuser');

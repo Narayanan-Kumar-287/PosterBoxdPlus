@@ -1297,3 +1297,8 @@ body:not(.has-poster-field) .home-field-hint { display: none; }
 .adjust-chips > [data-sub-target] .ui-icon { width: 1.25rem; height: 1.25rem; }
 .adjust-chips > [data-sub-target]:has(.ui-icon) { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; }
 .adjust-chips > .chip-reset--icon .ui-icon { width: 1.1rem; height: 1.1rem; }
+
+/* Floating posters are decoration only: no pointer, no lift, no caption */
+.pf-card, .pf-card:not([style*="filter"]) { cursor: inherit; }
+.pf-card:not([style*="filter"]):hover img { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 20px 50px rgba(0, 0, 0, 0.86); filter: none; }
+.pf-card:not([style*="filter"]):hover .pf-tint { opacity: 1; }

@@ -1,7 +1,7 @@
 // Home background for everyone: this week's trending and in-theaters films (see main.js) float in
 // depth around the search box, like a camera focused on it. Far posters are small and soft; mid-size
 // and a few large ones are sharp; big blurred ones sit at the corners. None overlap at rest. The
-// scene orbits with drag (with inertia), mouse, tilt and an idle sway; tapping a sharp poster opens it.
+// scene orbits with drag (with inertia), mouse, tilt and an idle sway, and every poster drifts freely.
 
 // Composition (after the reference): a camera focused on the search box. A few big posters sit at
 // the corners, close to the lens, half off screen and heavily blurred; sharp mid-size posters gather
@@ -175,6 +175,37 @@ function whenImagesLoad(images, count, timeoutMs) {
  * Builds (or clears) the field from Letterboxd diary entries. Returns a promise that settles when
  * the visible posters have loaded, for the startup splash.
  */
+let drifters = [];
+
+function placeDrifter(d) {
+  d.el.style.transform = `translate(-50%, -50%) translate3d(${d.mx.toFixed(1)}px, ${d.my.toFixed(1)}px, ${d.z.toFixed(0)}px) rotateY(${d.tilt.toFixed(1)}deg) rotateX(${d.tiltX.toFixed(1)}deg) rotate(${(d.rot + d.spin).toFixed(1)}deg)`;
+}
+
+/** Moves every poster along its path by dt seconds; called from the camera loop (Home only). */
+function stepDrifters(dt) {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  drifters.forEach((d) => {
+    // A gentle wander: the heading turns a little all the time, so paths curve instead of running straight.
+    const angle = d.turn * dt;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    [d.vx, d.vy] = [d.vx * cos - d.vy * sin, d.vx * sin + d.vy * cos];
+    d.mx += d.vx * dt * d.k;
+    d.my += d.vy * dt * d.k;
+    d.spin += d.spinRate * dt;
+    // Where it appears on screen (perspective from the centre), and wrap past the edges.
+    const margin = d.w / d.k + 40;
+    const sx = W / 2 + (d.baseX + d.mx - W / 2) / d.k;
+    const sy = H / 2 + (d.baseY + d.my - H / 2) / d.k;
+    if (sx < -margin) d.mx += (W + margin * 2) * d.k;
+    else if (sx > W + margin) d.mx -= (W + margin * 2) * d.k;
+    if (sy < -margin) d.my += (H + margin * 2) * d.k;
+    else if (sy > H + margin) d.my -= (H + margin * 2) * d.k;
+    placeDrifter(d);
+  });
+}
+
 let lastEntries = null;
 let watching = false;
 function watchForHome(host) {
@@ -218,6 +249,7 @@ export function renderPosterField(host, entries) {
     return Promise.resolve();
   }
   const cards = layout(window.innerWidth, window.innerHeight);
+  drifters = [];
   const layer = document.createElement('div');
   layer.className = 'pf-layer';
   const images = [];
@@ -256,15 +288,22 @@ export function renderPosterField(host, entries) {
     img.draggable = false;
     const entry = posters[index % posters.length];
     img.src = entry.posterUrl;
-    el.dataset.entry = String(entries.indexOf(entry));
-    if (entry.title) el.title = entry.title;
     img.addEventListener('load', () => el.classList.add('is-in'), { once: true });
     el.appendChild(img);
-    // Black tint so posters sink into the dark, and a caption that shows on hover or press.
-    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    el.insertAdjacentHTML('beforeend', `<span class="pf-tint"></span>${entry.title ? `<span class="pf-caption"><b>${esc(entry.title)}</b>${entry.year ? `<i>${esc(entry.year)}${entry.rating ? ` · ★ ${esc(entry.rating)}` : ''}</i>` : ''}</span>` : ''}`);
+    // Black tint so posters sink into the dark. Purely decorative: no title, no tap.
+    el.insertAdjacentHTML('beforeend', '<span class="pf-tint"></span>');
     layer.appendChild(el);
     images.push(img);
+    // Free drift: each poster wanders on its own slow path (near ones faster, like parallax), turns
+    // slowly, and wraps round to the other side when it floats off screen.
+    const speed = (6 + Math.random() * 10) * (0.5 + (card.depth || 0.5));
+    const heading = Math.random() * Math.PI * 2;
+    drifters.push({
+      el, z, k, tilt, tiltX, rot: card.rot, baseX: (left / 100) * window.innerWidth, baseY: (top / 100) * window.innerHeight,
+      w: width, mx: 0, my: 0, vx: Math.cos(heading) * speed, vy: Math.sin(heading) * speed,
+      turn: (Math.random() - 0.5) * 0.25, spin: 0, spinRate: (Math.random() - 0.5) * 3
+    });
+    placeDrifter(drifters[drifters.length - 1]);
   });
   host.innerHTML = '<canvas class="pf-dust"></canvas><div class="pf-vignette"></div><div class="pf-grain"></div>';
   startDust(host.querySelector('.pf-dust'));
@@ -278,8 +317,8 @@ export function renderPosterField(host, entries) {
 
 // Camera (learned from a 3D poster explorer): drag the field to orbit it, and it keeps gliding
 // after you let go (inertia), easing on a spring; the mouse steers it on hover; tilting an Android
-// phone steers it too; after a few idle seconds it sways gently by itself. Tapping a sharp poster
-// opens that diary entry's poster. The loop runs only while Home is on screen.
+// phone steers it too; after a few idle seconds it sways gently by itself. The posters are purely
+// decorative (no tap, no captions). The loop runs only while Home is on screen.
 let cameraBound = false;
 let cameraLayer = null;
 function bindParallax(host, layer) {
@@ -297,8 +336,11 @@ function bindParallax(host, layer) {
   const clamp = (v) => Math.max(-1.4, Math.min(1.4, v));
   const onHome = () => document.body.dataset.view === 'home' && host.classList.contains('is-on') && !document.hidden;
 
+  let lastFrame = 0;
   const frame = (now) => {
-    if (!onHome()) { raf = 0; return; }
+    if (!onHome()) { raf = 0; lastFrame = 0; return; }
+    stepDrifters(lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 0);
+    lastFrame = now;
     if (!drag.on && (Math.abs(cam.vx) > 0.0004 || Math.abs(cam.vy) > 0.0004)) {
       cam.tx = clamp(cam.tx + cam.vx);
       cam.ty = clamp(cam.ty + cam.vy);
@@ -328,9 +370,6 @@ function bindParallax(host, layer) {
     Object.assign(drag, { on: true, id: event.pointerId, sx: event.clientX, sy: event.clientY, bx: cam.tx, by: cam.ty, lx: event.clientX, ly: event.clientY, lt: performance.now(), moved: false, t0: performance.now() });
     cam.vx = 0;
     cam.vy = 0;
-    // Pressing a sharp poster lifts it and shows its title (like hovering with a mouse).
-    drag.card = document.elementsFromPoint(event.clientX, event.clientY).find((el) => el.classList?.contains('pf-card') && !el.style.filter) || null;
-    drag.card?.classList.add('is-pressed');
     run();
   });
   window.addEventListener('pointermove', (event) => {
@@ -338,7 +377,6 @@ function bindParallax(host, layer) {
     if (drag.on && event.pointerId === drag.id) {
       const now = performance.now();
       const dt = Math.max(8, now - drag.lt);
-      if (!drag.moved && Math.hypot(event.clientX - drag.sx, event.clientY - drag.sy) > 10) { drag.moved = true; drag.card?.classList.remove('is-pressed'); }
       cam.tx = clamp(drag.bx + (event.clientX - drag.sx) / (window.innerWidth * 0.36));
       cam.ty = clamp(drag.by + (event.clientY - drag.sy) / (window.innerHeight * 0.36));
       cam.vx = ((event.clientX - drag.lx) / dt) * 0.03;
@@ -355,13 +393,6 @@ function bindParallax(host, layer) {
   const release = (event) => {
     if (!drag.on || event.pointerId !== drag.id) return;
     drag.on = false;
-    drag.card?.classList.remove('is-pressed');
-    const tapped = !drag.moved && performance.now() - drag.t0 < 500;
-    if (event.type === 'pointerup' && tapped) {
-      const card = document.elementsFromPoint(event.clientX, event.clientY).find((el) => el.classList?.contains('pf-card'));
-      const entry = card && lastEntries?.[Number(card.dataset.entry)];
-      if (entry && !card.style.filter) document.dispatchEvent(new CustomEvent('pb:open-entry', { detail: entry }));
-    }
   };
   window.addEventListener('pointerup', release, { passive: true });
   window.addEventListener('pointercancel', release, { passive: true });
