@@ -4,6 +4,12 @@ import { recordCurrentFetchToHistory } from '../services/storage.js';
 import { scheduleCanvasRender } from '../rendering/canvas-renderer.js';
 import { showToast } from './toast.js';
 import { renderAccentPicker } from './poster-elements.js';
+import { getFilmStillUrls } from '../rendering/posters/studio-shared.js';
+import { styleUsesSetting } from '../constants.js';
+
+// Contact Sheet: which frame the backdrop strip is choosing for (0 = the main backdrop).
+let editingFrame = 0;
+const choosingFrame = () => (styleUsesSetting(state.archetype, 'frames') ? editingFrame : 0);
 
 /** Colour panel: the accent picker (Auto + colours sampled from the artwork + custom). */
 export function renderPaletteSwatchesUI() {
@@ -19,6 +25,10 @@ async function selectAndLoadAsset(type, index) {
       state.palette = extractDominantPalette(image, state.palette);
       renderPaletteSwatchesUI();
     }
+  } else if (type === 'backdrop' && choosingFrame() > 0) {
+    const frames = [...(state.frameStills || [])];
+    frames[choosingFrame()] = state.backdrops[index];
+    state.frameStills = frames;
   } else if (type === 'backdrop') {
     state.selectedBackdropIndex = index;
     const image = await loadCorsImage(state.backdrops[index]);
@@ -52,9 +62,18 @@ export function renderAssetPickerStrips() {
   }
 
   if (backdropStrip) {
+    // With a Contact Sheet frame chosen, the strip marks that frame's image instead of the main one.
+    const frame = choosingFrame();
+    const frameUrl = frame > 0 ? getFilmStillUrls(3)[frame] : null;
+    const isSelected = (url, index) => (frame > 0 ? url === frameUrl : index === state.selectedBackdropIndex);
+    document.querySelectorAll('[data-frame]').forEach((button) => {
+      const on = Number(button.dataset.frame) === frame;
+      button.classList.toggle('is-on', on);
+      button.setAttribute('aria-pressed', String(on));
+    });
     backdropStrip.innerHTML = state.backdrops.map((url, index) => `
       <button type="button" data-asset-type="backdrop" data-idx="${index}"
-        class="w-24 h-16 rounded-lg overflow-hidden shrink-0 border-2 transition ${index === state.selectedBackdropIndex ? 'border-lbblue ring-2 ring-lbblue/30 scale-105' : 'border-white/10 opacity-75 hover:opacity-100'}">
+        class="w-24 h-16 rounded-lg overflow-hidden shrink-0 border-2 transition ${isSelected(url, index) ? 'border-lbblue ring-2 ring-lbblue/30 scale-105' : 'border-white/10 opacity-75 hover:opacity-100'}">
         <img src="${url}" alt="Background Option ${index + 1}" class="w-full h-full object-cover" />
       </button>
     `).join('');
@@ -89,4 +108,21 @@ export function initAssetControls() {
   });
 
   renderAssetPickerStrips();
+}
+
+/** Contact Sheet frame picker (Artwork › Backdrop): choose a frame, then tap an image for it. */
+export function initFramePicker() {
+  document.querySelectorAll('[data-frame]').forEach((button) => {
+    button.addEventListener('click', () => {
+      editingFrame = Number(button.dataset.frame);
+      renderAssetPickerStrips();
+    });
+  });
+  document.getElementById('frames-auto-btn')?.addEventListener('click', () => {
+    state.frameStills = [];
+    renderAssetPickerStrips();
+    recordCurrentFetchToHistory();
+    scheduleCanvasRender();
+    showToast('Frames 2 and 3 picked automatically again');
+  });
 }

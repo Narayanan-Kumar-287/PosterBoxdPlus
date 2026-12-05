@@ -264,15 +264,35 @@ function getPersonPhoto(name) {
  * Up to `count` different film stills for multi-frame layouts: the selected backdrop first,
  * then the next backdrops in the artwork list (posters skipped). Missing ones are null.
  */
+/**
+ * URLs for the frames after the first: a frame picked by hand in Artwork (state.frameStills[i])
+ * wins; the others take the next wide backdrops not already used by another frame.
+ */
+export function getFilmStillUrls(count) {
+  const pool = (state.backdrops || []).filter((url) => !/\/w(185|342|500|780)\//.test(url)); // TMDB backdrops are w1280
+  const main = state.backdrops?.[state.selectedBackdropIndex];
+  const start = Math.max(0, pool.indexOf(main));
+  const picked = state.frameStills || [];
+  const used = new Set([main, ...picked.filter(Boolean)]);
+  const urls = [main];
+  let cursor = 1;
+  for (let frame = 1; frame < count; frame += 1) {
+    if (picked[frame]) { urls.push(picked[frame]); continue; }
+    let url = null;
+    while (cursor < pool.length && !url) {
+      const candidate = pool[(start + cursor) % pool.length];
+      cursor += 1;
+      if (!used.has(candidate)) url = candidate;
+    }
+    if (url) used.add(url);
+    urls.push(url);
+  }
+  return urls;
+}
+
 export function getFilmStills(count) {
   const first = state.backdropImg || state.posterImg || null;
-  const pool = (state.backdrops || []).filter((url) => !/\/w(185|342|500|780)\//.test(url)); // TMDB backdrops are w1280
-  const start = Math.max(0, pool.indexOf(state.backdrops?.[state.selectedBackdropIndex]));
-  const others = [];
-  for (let i = 1; i < pool.length && others.length < count - 1; i += 1) {
-    others.push(getLazyImage(pool[(start + i) % pool.length]));
-  }
-  return [first, ...others];
+  return [first, ...getFilmStillUrls(count).slice(1).map((url) => (url ? getLazyImage(url) : null))];
 }
 
 /** A person's round avatar: their TMDB headshot when there is one, otherwise their initials. */

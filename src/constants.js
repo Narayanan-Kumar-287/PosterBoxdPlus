@@ -60,7 +60,7 @@ export const STYLE_SETTINGS = Object.freeze({
   retro: ['artsize', 'textsize', 'imagey', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'imagex'],
   vippass: ['artsize', 'textsize', 'imagex', 'vignette', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-backdrop', 'imagey'],
   brutalist: ['punchfont', 'brightness', 'textsize', 'imagex', 'palette', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'imagey'],
-  contactsheet: ['brightness', 'textsize', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-backdrop', 'imagex', 'imagey'],
+  contactsheet: ['frames', 'brightness', 'textsize', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-backdrop', 'imagex', 'imagey'],
   glassplayer: ['brightness', 'artsize', 'textsize', 'vignette', 'logo', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'imagex', 'imagey'],
   receipt: ['artsize', 'textsize', 'reviewlength', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-backdrop', 'imagex', 'imagey'],
   swissgrid: ['brightness', 'artsize', 'textsize', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-backdrop', 'imagex', 'imagey'],

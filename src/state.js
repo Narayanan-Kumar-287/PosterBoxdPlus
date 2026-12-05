@@ -89,6 +89,7 @@ export const state = {
   // Colour › Accent: null = colours sampled from the artwork, or a '#RRGGBB' chosen by the user.
   accentColor: null,
   punchlineFont: 'anton', // Verdict Tape
+  frameStills: [], // Contact Sheet: [, frame 2 URL, frame 3 URL] chosen in Artwork; empty = automatic
   // Cast and crew headshots by name (TMDB profile images), for styles that list people.
   peoplePhotoUrls: {},
   isRatingLocked: false,
@@ -143,6 +144,7 @@ export function resetMediaState() {
   state.posterOffsetY = 0;
   state.peoplePhotoUrls = {};
   state.accentColor = null; // a new film starts with colours from its own artwork
+  state.frameStills = []; // Contact Sheet frames 2 and 3 picked by hand (URLs), per film
 }
 
 export { getStoredValue };

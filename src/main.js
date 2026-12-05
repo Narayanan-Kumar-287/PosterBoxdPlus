@@ -32,7 +32,7 @@ import { initRecents, recentsReady } from './ui/recents.js';
 import { renderPosterField } from './ui/poster-field.js';
 import { initPosterElements, initAccentPicker, initPunchlineFont } from './ui/poster-elements.js';
 import { initReviewForm } from './ui/review-form.js';
-import { initAssetControls } from './ui/assets.js';
+import { initAssetControls, initFramePicker } from './ui/assets.js';
 import { initDesignControls } from './ui/design-controls.js';
 import { initCanvasInteractions } from './ui/canvas-interactions.js';
 import { initExportControls } from './ui/export-controls.js';
@@ -82,6 +82,7 @@ async function bootstrap() {
     initPosterElements();
     initAccentPicker();
     initPunchlineFont();
+    initFramePicker();
     initCanvasInteractions();
     initEditor({ onBack: () => switchView('review') });
     initExportControls();

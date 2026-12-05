@@ -94,6 +94,7 @@ export function renderHistoryListUI() {
         posterElements: item.posterElements || state.posterElements || {},
         accentColor: item.accentColor || null,
         punchlineFont: item.punchlineFont || state.punchlineFont || 'anton',
+        frameStills: item.frameStills || [],
         letterboxdUrl: item.letterboxdUrl || '',
         showQrCode: Boolean(item.showQrCode),
         posterOffsetX: item.posterOffsetX || 0,
