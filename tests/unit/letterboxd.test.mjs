@@ -149,7 +149,7 @@ test('wrapQuote: no doubled quote marks, nested quotes become single', async () 
 test('every poster style has a measured settings list, using known keys only', async () => {
   const { STYLE_SETTINGS, ARCHETYPE_KEYS } = await import('../../src/constants.js');
   const known = new Set(['brightness', 'vignette', 'logo', 'palette', 'artsize', 'textsize', 'imagex', 'imagey', 'reviewlength',
-    'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format']);
+    'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'punchfont']);
   for (const style of ARCHETYPE_KEYS) {
     assert.ok(Array.isArray(STYLE_SETTINGS[style]), `${style} has no settings list`);
     for (const key of STYLE_SETTINGS[style]) assert.ok(known.has(key), `${style}: unknown setting ${key}`);

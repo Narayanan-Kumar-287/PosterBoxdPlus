@@ -137,7 +137,7 @@ export function renderReceiptPoster(ctx, w, h) {
     ctx.font = `700 ${bigPx}px ${MONO}`;
     const scoreLine = score ? `${score} / 5.0 ★` : (state.isLiked ? 'LIKED' : 'UNRATED');
     ctx.fillText(scoreLine, w - pad - 28 - heartSpace, verdictY + verdictH / 2 + bigPx * 0.34);
-    if (state.isLiked) drawVectorHeart(ctx, w - pad - 28 - bigPx / 2, verdictY + verdictH / 2 + 2, bigPx * 0.95, '#FF8000');
+    if (state.isLiked) drawVectorHeart(ctx, w - pad - 28 - bigPx / 2, verdictY + verdictH / 2 + 2, bigPx * 0.95, INK);
   });
 
   drawSeededBarcode(ctx, pad, barcodeY, innerW, barcodeH, INK);
@@ -201,4 +201,12 @@ export function renderReceiptPoster(ctx, w, h) {
   drawDashedRule(ctx, pad, w - pad, verdictY - 12, RULE, 2);
 
   drawFooterBrand(ctx, cx, frame.footerY, true);
+
+  // A receipt is printed in one ink: take the colour out of everything drawn above (the Letterboxd
+  // logo's dots, emoji in the review, the like heart, the QR code).
+  ctx.save();
+  ctx.globalCompositeOperation = 'saturation';
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
 }

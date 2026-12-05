@@ -83,12 +83,20 @@ export function renderPolaroidPoster(ctx, w, h) {
   ctx.fillRect(pad, curY, artW, 2);
   curY += 22;
 
+  // Footer spacing: the credits strip sits clear of the footer row, and the review is placed a third
+  // of the way down the space between the divider and the strip, instead of leaving it all at the bottom.
+  const archiveY = isStory ? 1650 : (h - 135);
+  const qrSize = state.showQrCode ? 118 : 0;
+  const qrY = archiveY - 36 - qrSize - 16;
+  const reviewLimit = qrSize ? qrY - 20 : archiveY - 60;
+
   if (state.review || (state.showDetailedReview && state.detailedReview)) {
     const { px: revPx, lines: lines } = fitQuoteLines(ctx, state.review ? wrapQuote(state.review) : '', artW, { basePx: Math.round(35 * fs), maxLines: state.showQrCode ? 3 : 4, extraLines: 2, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
     const detPx = Math.round(22 * fs);
     ctx.font = `400 ${detPx}px "Plus Jakarta Sans", sans-serif`;
     const dLines = getDetailedReviewLines(ctx, state.detailedReview, artW);
     const rH = lines.length * (revPx + 8) + dLines.length * (detPx + 6) + 18;
+    curY += Math.round(Math.max(0, reviewLimit - curY - rH) * 0.33);
 
     drawMovableGroup(ctx, 'review', 'Polaroid Quote & Review', { x: pad, y: curY, w: artW, h: rH }, () => {
       let ry = curY;
@@ -112,11 +120,8 @@ export function renderPolaroidPoster(ctx, w, h) {
     curY += rH + 16;
   }
 
-  const archiveY = isStory ? 1680 : (h - 135);
-  // Left-aligned, slightly larger QR code positioned cleanly above the footer metadata thin line
-  if (state.showQrCode) {
-    const qrSize = 118;
-    const qrY = archiveY - 36 - qrSize - 16;
+  // Left-aligned QR code above the credits strip's thin line
+  if (qrSize) {
     drawMovableGroup(ctx, 'qrcode', 'Review QR Code', { x: pad, y: qrY, w: qrSize, h: qrSize }, () => {
       drawPosterQrCode(ctx, pad, qrY, qrSize, true);
     });

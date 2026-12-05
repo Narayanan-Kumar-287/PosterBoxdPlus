@@ -5,7 +5,7 @@ import { getSavedHistory, saveHistoryArray } from '../services/storage.js';
 import { renderPaletteSwatchesUI, renderAssetPickerStrips } from './assets.js';
 import { captureTvBaseState, restoreTvSelectionFromHistory, syncReviewFormState } from './review-form.js';
 import { syncDesignControlsUI } from './design-controls.js';
-import { syncPosterElementChips } from './poster-elements.js';
+import { syncPosterElementChips, syncPunchlineFontChips } from './poster-elements.js';
 import { showToast } from './toast.js';
 import { switchView, updateHeaderHistoryVisibility, updateNavigationButtonsDisabledState } from './navigation.js';
 
@@ -93,6 +93,7 @@ export function renderHistoryListUI() {
         peoplePhotoUrls: item.peoplePhotoUrls || {},
         posterElements: item.posterElements || state.posterElements || {},
         accentColor: item.accentColor || null,
+        punchlineFont: item.punchlineFont || state.punchlineFont || 'anton',
         letterboxdUrl: item.letterboxdUrl || '',
         showQrCode: Boolean(item.showQrCode),
         posterOffsetX: item.posterOffsetX || 0,
@@ -136,6 +137,7 @@ export function renderHistoryListUI() {
       syncReviewFormState();
       syncDesignControlsUI();
       syncPosterElementChips();
+      syncPunchlineFontChips();
       try { localStorage.setItem('posterboxd_poster_elements', JSON.stringify(state.posterElements || {})); } catch { /* private mode */ }
       renderAssetPickerStrips();
       await restoreTvSelectionFromHistory();

@@ -293,13 +293,13 @@ export function renderFloatingTicketPoster(ctx, w, h) {
   if (state.showQrCode) {
     const qrSize = 116;
     const qrX = Math.round(cx - qrSize / 2);
-    const qrY = Math.min(botY + 6, isStory ? 1600 : h - 245);
+    const qrY = Math.min(botY + 6, isStory ? 1560 : h - 250);
     drawMovableGroup(ctx, 'qrcode', 'Review QR Code', { x: qrX, y: qrY, w: qrSize, h: qrSize }, () => {
       drawPosterQrCode(ctx, qrX, qrY, qrSize, false);
     });
   }
 
-  const stripY = isStory ? 1715 : (h - 102);
+  const stripY = isStory ? 1688 : (h - 108); // clear of the footer row below
   ctx.save();
   ctx.font = `600 ${Math.round(19 * fs)}px "JetBrains Mono", monospace`;
   ctx.fillStyle = '#9CA3AF';

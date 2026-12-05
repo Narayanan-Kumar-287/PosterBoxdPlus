@@ -4,6 +4,7 @@
 // Colour › Accent: "Auto" (colours sampled from the artwork) or one chosen colour.
 import { state } from '../state.js';
 import { POSTER_ELEMENTS } from '../rendering/render-rules.js';
+import { PUNCHLINE_FONTS } from '../constants.js';
 import { scheduleCanvasRender } from '../rendering/canvas-renderer.js';
 import { recordCurrentFetchToHistory } from '../services/storage.js';
 
@@ -97,4 +98,43 @@ export function initAccentPicker() {
     if (event.target.matches('.accent-custom-input')) apply(event.target.value.toUpperCase());
   });
   renderAccentPicker();
+}
+
+// ---------- Verdict Tape › Punchline font ----------
+const PUNCHLINE_STORAGE_KEY = 'posterboxd_punchline_font';
+const PUNCHLINE_PREVIEW = {
+  anton: '"Anton"', bebas: '"Bebas Neue"', archivo: '"Archivo Black"', marker: '"Permanent Marker"', syne: '"Syne"', serif: '"Instrument Serif"'
+};
+
+export function syncPunchlineFontChips() {
+  document.querySelectorAll('[data-punchline-font]').forEach((chip) => {
+    const on = chip.dataset.punchlineFont === (state.punchlineFont || 'anton');
+    chip.classList.toggle('is-on', on);
+    chip.setAttribute('aria-pressed', String(on));
+  });
+}
+
+export function initPunchlineFont() {
+  try {
+    const saved = localStorage.getItem(PUNCHLINE_STORAGE_KEY);
+    if (saved && PUNCHLINE_FONTS[saved]) state.punchlineFont = saved;
+  } catch { /* private mode */ }
+  const container = document.getElementById('punchline-font-chips');
+  if (!container) return;
+  container.innerHTML = Object.entries(PUNCHLINE_FONTS).map(([key, font]) => `
+    <button type="button" class="font-chip" data-punchline-font="${key}" aria-pressed="false" style="font-family:${PUNCHLINE_PREVIEW[key]}${key === 'serif' ? ';font-style:italic' : ''}">${font.label}</button>`).join('');
+  container.addEventListener('click', (event) => {
+    const chip = event.target.closest('[data-punchline-font]');
+    if (!chip) return;
+    const key = chip.dataset.punchlineFont;
+    state.punchlineFont = key;
+    try { localStorage.setItem(PUNCHLINE_STORAGE_KEY, key); } catch { /* private mode */ }
+    syncPunchlineFontChips();
+    // Canvas fonts load on first use: draw now, and again once the font has arrived.
+    scheduleCanvasRender();
+    document.fonts?.load(PUNCHLINE_FONTS[key].css(48)).then(() => scheduleCanvasRender()).catch(() => {});
+    recordCurrentFetchToHistory();
+  });
+  syncPunchlineFontChips();
+  if (state.punchlineFont !== 'anton') document.fonts?.load(PUNCHLINE_FONTS[state.punchlineFont].css(48)).then(() => scheduleCanvasRender()).catch(() => {});
 }

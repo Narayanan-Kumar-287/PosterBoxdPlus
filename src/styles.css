@@ -63,6 +63,9 @@ a:focus-visible, summary:focus-visible {
 button:active:not(:disabled) { opacity: 0.72; }
 
 .app-view { padding-bottom: var(--mobile-content-safe-space) !important; }
+/* Home, Review and History are followed by the footer, which already keeps clear of the floating nav;
+   reserving that space twice made Home scroll into an empty band. */
+#view-home, #view-review, #view-history { padding-bottom: 1.5rem !important; }
 
 /* ---------- Navigation bar (header) ---------- */
 #app-header {
@@ -980,3 +983,58 @@ body[data-view="home"] #breadcrumb-nav { display: none !important; }
 @media (min-width: 1024px) {
   body[data-view="home"] .ios-tabbar.float-nav { display: flex !important; }
 }
+
+/* ---------- Round 2 (Dec 2026) ---------- */
+/* Review and History have no top bar either; the floating nav gets you around. */
+body[data-view="review"] #app-header, body[data-view="history"] #app-header,
+body[data-view="review"] #breadcrumb-nav, body[data-view="history"] #breadcrumb-nav { display: none !important; }
+body[data-view="review"] #view-review, body[data-view="history"] #view-history { padding-top: max(1.25rem, calc(env(safe-area-inset-top) + 0.75rem)) !important; }
+@media (min-width: 1024px) {
+  body[data-view="review"] .ios-tabbar.float-nav, body[data-view="history"] .ios-tabbar.float-nav { display: flex !important; }
+}
+
+/* History count on the nav icon */
+.ios-tabbar.float-nav .bottom-nav-btn { position: relative; }
+.nav-count {
+  position: absolute; top: 0.3rem; right: 0.2rem; min-width: 1.05rem; height: 1.05rem; padding: 0 0.25rem; border-radius: 999px;
+  background: #fff; color: #000; font-size: 9.5px; font-weight: 700; line-height: 1.05rem; text-align: center; pointer-events: none;
+  box-shadow: 0 0 0 2px rgba(28, 28, 30, 0.9);
+}
+.nav-count.hidden { display: none; }
+.ios-tabbar.float-nav .bottom-nav-btn.active .nav-count { background: #000; color: var(--ios-tint); box-shadow: none; }
+
+/* Like: just a heart beside the rating */
+.heart-toggle {
+  flex: none; width: 2.75rem; height: 2.75rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--ios-surface-2); color: #636366; font-size: 1.2rem; transition: color 0.15s ease, transform 0.15s ease;
+}
+.heart-toggle[aria-pressed="true"] { color: #FF8000; }
+.heart-toggle:active { transform: scale(0.9); }
+
+/* iOS Safari gives date inputs an intrinsic width and centred text, so the box ran past its column. */
+input[type="date"] { display: block; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; min-height: 2.6rem; }
+input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+
+/* Compact footer on phones: Home now ends just below its content. */
+@media (max-width: 1023px) {
+  body > footer { padding-top: 0.6rem !important; border-top-color: transparent; }
+  body > footer > div { gap: 0.25rem; }
+}
+
+/* Home logo (sketch): the film-hole P on top, POSTER solid, BOXD in outline with a square O. */
+.wordmark.wordmark--stack { display: flex; flex-direction: column; align-items: flex-start; width: 8.6rem !important; gap: 0.3rem; line-height: 0.82; }
+.wordmark--stack .wm-p { width: 74%; height: auto; margin: 0 0 0.2rem; }
+.wm-word { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+.wm-poster { font-size: 2.55rem; color: #F4EFE6; }
+.wordmark--stack .wm-boxd { font-family: "Inter", system-ui, -apple-system, sans-serif; font-weight: 800; font-size: 2.15rem; line-height: 1; margin: 0.1rem 0 0; padding: 0; color: transparent; -webkit-text-stroke: 1.4px #F4EFE6; }
+.wm-box { display: inline-block; width: 0.74em; height: 0.72em; border: 1.4px solid #F4EFE6; border-radius: 1px; }
+@media (min-width: 640px) {
+  .wordmark.wordmark--stack { width: 10.5rem !important; }
+  .wm-poster { font-size: 3.1rem; }
+  .wordmark--stack .wm-boxd { font-size: 2.6rem; }
+}
+.wm-boxd-svg { display: block; width: 100%; height: auto; color: #F4EFE6; margin-top: 0.15rem; overflow: visible; }
+
+/* Details › Punchline font (Verdict Tape) */
+.font-chip { min-height: 2.3rem; padding: 0 0.85rem; border-radius: 10px; background: var(--ios-surface-2); color: #D1D1D6; font-size: 17px; line-height: 1; border: 1px solid transparent; }
+.font-chip.is-on { color: #000; background: var(--ios-tint); }

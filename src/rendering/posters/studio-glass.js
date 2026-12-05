@@ -217,7 +217,10 @@ export function renderSpatialWindowPoster(ctx, w, h) {
   const cast = getCastNames(3).map((name) => ({ name, role: '' }));
   const crew = getCrewList(isSquare ? 2 : 3);
   const headH = tiny + 14;
-  const available = colsH - wp * 2;
+  // The QR code lives at the foot of the people sidebar (its empty space), not squeezed beside the score.
+  const sideQr = state.showQrCode ? Math.min(Math.round(132 * fs), leftW - wp * 2) : 0;
+  const sideQrBlock = sideQr ? sideQr + headH + 22 : 0;
+  const available = colsH - wp * 2 - sideQrBlock;
   let castCount = cast.length;
   let crewCount = crew.length;
   const needed = () => (castCount ? headH + castCount * rowH : 0) + (crewCount ? headH + crewCount * rowH : 0) + (castCount && crewCount ? 22 : 0);
@@ -260,6 +263,16 @@ export function renderSpatialWindowPoster(ctx, w, h) {
     py += 22;
   }
   if (crewCount) drawPeople('KEY CREW', crew.slice(0, crewCount), true);
+  if (sideQr) {
+    const qrY = colsTop + colsH - wp - sideQr;
+    ctx.font = `600 ${tiny}px ${MONO}`;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.textAlign = 'left';
+    ctx.fillText('FULL REVIEW', ix + wp, qrY - 14);
+    drawMovableGroup(ctx, 'qrcode', 'Review QR Code', { x: ix + wp, y: qrY, w: sideQr, h: sideQr }, () => {
+      drawPosterQrCode(ctx, ix + wp, qrY, sideQr, false);
+    });
+  }
 
   // Review card
   const rx = rightX + wp;
@@ -273,7 +286,7 @@ export function renderSpatialWindowPoster(ctx, w, h) {
   const specH = specPx * 2 + 12;
   const bottomY = colsTop + colsH - wp;
   const specY = bottomY - specH;
-  const qrSize = state.showQrCode ? Math.min(Math.round(specH + pillH + 24), 108) : 0;
+  const qrSize = 0; // drawn in the sidebar above
   ctx.font = `500 ${specPx}px ${MONO}`;
   ctx.textAlign = 'left';
   ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
@@ -291,11 +304,6 @@ export function renderSpatialWindowPoster(ctx, w, h) {
     ctx.textBaseline = 'alphabetic';
     drawMovableGroup(ctx, 'rating', 'Score Pill', { x: rx + rw - 150 - (qrSize ? qrSize + 12 : 0), y: scoreRowY, w: 150, h: pillH }, () => {
       drawScorePill(ctx, rx + rw - (qrSize ? qrSize + 12 : 0), scoreRowY, fs, accent, 'right');
-    });
-  }
-  if (qrSize) {
-    drawMovableGroup(ctx, 'qrcode', 'Review QR Code', { x: rx + rw - qrSize, y: bottomY - qrSize, w: qrSize, h: qrSize }, () => {
-      drawPosterQrCode(ctx, rx + rw - qrSize, bottomY - qrSize, qrSize, false);
     });
   }
 

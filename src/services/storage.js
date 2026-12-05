@@ -58,6 +58,7 @@ export function recordCurrentFetchToHistory() {
     peoplePhotoUrls: state.peoplePhotoUrls || {},
     posterElements: state.posterElements || {},
     accentColor: state.accentColor || null,
+    punchlineFont: state.punchlineFont || 'anton',
     letterboxdUrl: state.letterboxdUrl,
     showQrCode: state.showQrCode,
     posterOffsetX: state.posterOffsetX || 0,

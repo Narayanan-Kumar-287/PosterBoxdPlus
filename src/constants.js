@@ -58,7 +58,7 @@ export const STYLE_SETTINGS = Object.freeze({
   scoreboard: ['textsize', 'vignette', 'palette', 'reviewlength', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
   retro: ['artsize', 'textsize', 'imagey', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
   vippass: ['artsize', 'textsize', 'imagex', 'vignette', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
-  brutalist: ['brightness', 'textsize', 'imagex', 'palette', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format'],
+  brutalist: ['punchfont', 'brightness', 'textsize', 'imagex', 'palette', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format'],
   contactsheet: ['brightness', 'textsize', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
   glassplayer: ['brightness', 'artsize', 'textsize', 'vignette', 'logo', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format'],
   receipt: ['artsize', 'textsize', 'reviewlength', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format'],
@@ -143,3 +143,16 @@ export const STORY_SAFE_ZONE = Object.freeze({
   safeTop: 155,
   safeBottom: 1765
 });
+
+// Verdict Tape punchline fonts (Details › Punchline font). `css(px)` is the canvas font string.
+export const PUNCHLINE_FONTS = Object.freeze({
+  anton: { label: 'Anton', css: (px) => `400 ${px}px "Anton", "Archivo Black", "Arial Black", sans-serif` },
+  bebas: { label: 'Bebas', css: (px) => `400 ${Math.round(px * 1.08)}px "Bebas Neue", "Anton", sans-serif` },
+  archivo: { label: 'Archivo', css: (px) => `400 ${Math.round(px * 0.82)}px "Archivo Black", "Arial Black", sans-serif` },
+  marker: { label: 'Marker', css: (px) => `400 ${Math.round(px * 0.8)}px "Permanent Marker", "Anton", sans-serif` },
+  syne: { label: 'Syne', css: (px) => `800 ${Math.round(px * 0.86)}px "Syne", sans-serif` },
+  serif: { label: 'Serif', css: (px) => `italic 400 ${Math.round(px * 1.05)}px "Instrument Serif", Georgia, serif` }
+});
+export function punchlineFontCss(key, px) {
+  return (PUNCHLINE_FONTS[key] || PUNCHLINE_FONTS.anton).css(px);
+}

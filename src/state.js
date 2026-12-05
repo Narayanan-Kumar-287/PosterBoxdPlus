@@ -88,6 +88,7 @@ export const state = {
   posterElements: {},
   // Colour › Accent: null = colours sampled from the artwork, or a '#RRGGBB' chosen by the user.
   accentColor: null,
+  punchlineFont: 'anton', // Verdict Tape
   // Cast and crew headshots by name (TMDB profile images), for styles that list people.
   peoplePhotoUrls: {},
   isRatingLocked: false,

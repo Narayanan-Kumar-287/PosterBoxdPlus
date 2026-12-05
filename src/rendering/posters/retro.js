@@ -29,7 +29,7 @@ export function renderRetroPoster(ctx, w, h) {
   });
 
   const frameY = isStory ? 225 : 138;
-  const frameH = isStory ? 1490 : (h - frameY - 125);
+  const frameH = isStory ? 1455 : (h - frameY - 125); // story: frame ends at 1680, clear of the footer row
   ctx.save();
   drawRoundedRectPath(ctx, pad, frameY, innerW, frameH, 20);
   ctx.fillStyle = '#EFE6D5';

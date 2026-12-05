@@ -18,6 +18,12 @@ export function updateHeaderHistoryVisibility() {
 
   const history = getSavedHistory();
   if (countBadge) countBadge.textContent = String(history.length);
+  const navCount = document.getElementById('nav-history-count');
+  if (navCount) {
+    navCount.textContent = history.length > 99 ? '99+' : String(history.length);
+    navCount.classList.toggle('hidden', history.length === 0);
+    navCount.closest('button')?.setAttribute('aria-label', history.length ? `History, ${history.length} saved` : 'History');
+  }
   if (history.length > 0) {
     historyButton.classList.remove('hidden');
     historyButton.classList.add('flex');

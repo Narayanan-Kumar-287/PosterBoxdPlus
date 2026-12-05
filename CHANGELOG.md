@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Redesign
+- **Home Logo** (sketch, round 2): the film-hole P on top, POSTER in solid Anton beneath it, BOXD drawn in outline with a square O.
+- **No Top Bar on Review and History** either; a small history count now sits on the History icon in the floating nav.
+- **Like Is Just a Heart** beside the rating (orange when liked).
+- **posterboxd.com Watermark**: faint, in the margin of every design (below the safe zone on 9:16; at the bottom edge on other sizes), in black or white depending on what is under it.
+- **Verdict Tape Punchline Font** (Details): Anton, Bebas, Archivo, Marker, Syne or Serif; remembered and saved with History.
+- **Receipt Is All Black and White**: the Letterboxd dots, emoji, like heart and QR code lose their colour.
+- **Archive Stub QR Code** prints at the end of the barcode row, and the review uses the full width. **Spatial Window's QR code** sits at the foot of the cast sidebar under "Full review", instead of being squeezed beside the score.
 - **Splash**: the P punches its five film holes one by one over a thin progress bar, about a second on every launch. It no longer waits for the In Theaters reel, which fills in by itself.
 - **Home**: no top bar. A POSTER/BOXD wordmark (Anton, the P drawn with film holes), a single search pill with a round search button, then Recents and In Theaters rows.
 - **Floating Icon Nav**: Search, Review, Studio, History in a floating pill; an Install button joins it only when the app is not installed and can be (Android/Chrome prompt, or iOS Safari). The header's install button is gone. On desktop the pill shows on Home, which has no top bar.
@@ -16,6 +23,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Style Picker**: the ends of the tray fade to black under a blur where more styles continue, and Random is a pill under the tray.
 
 ### Fixed
+- **Footer Spacing** in 70s Retro (frame ended 8px above the footer row), Vintage Ticket (the details line touched the footer) and Polaroid (credits strip close to the footer, empty band above it; the review now sits a third of the way down the free space).
+- **Watched Date Box Overflowing on iOS**: Safari gives date inputs an intrinsic width; it now fits its column.
+- **Home Scrolled Into an Empty Band**: Home, Review and History reserved space for the floating nav twice (the view and the footer).
 - **Page Freezing After Leaving Home**: the In Theaters reel kept running while Home was hidden; its cards then measured 0px, so it deleted and re-added cards every frame (about 2,400 a second in testing) and ran through every TMDB page. Tapping the logo or searching (anything that left Home) froze the page. The reel now stops while hidden or in a background tab and resumes when shown, and reads at most 5 pages (100 films).
 - **Reel Could Not Be Swiped Back**: cards that had left on the left were gone, so a swipe to the right stopped at once. They are now kept and come back when you swipe right, back to the first film.
 - **Reel Running Away While Dragged**: a card recycled during a drag was added back on the next finger move, so the reel jumped a card per frame. Drags now move by the finger's change only.

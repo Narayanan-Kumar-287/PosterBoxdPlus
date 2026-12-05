@@ -1,4 +1,5 @@
 import { state } from '../../state.js';
+import { punchlineFontCss } from '../../constants.js';
 import {
   computeAdaptiveTitleLayout,
   drawFooterBrand,
@@ -127,7 +128,7 @@ export function renderBrutalistPoster(ctx, w, h) {
   const maxQuoteLines = frame.isSquare ? 3 : 5;
   const fit = quote
     // Anton: a heavy condensed poster face, so the verdict reads loud and long reviews still fit.
-    ? fitTextBlock(ctx, quote, tapeInnerW, maxQuoteLines, Math.round((quote.length > 110 ? 60 : 76) * fs), Math.round(38 * fs), (px) => `400 ${px}px "Anton", "Archivo Black", "Arial Black", sans-serif`)
+    ? fitTextBlock(ctx, quote, tapeInnerW, maxQuoteLines, Math.round((quote.length > 110 ? 60 : 76) * fs), Math.round(38 * fs), (px) => punchlineFontCss(state.punchlineFont, px))
     : { px: 0, lines: [], lineHeight: 0 };
   const tapeH = fit.lines.length * fit.lineHeight + verdictPx + (fit.lines.length ? 78 : 56);
   const tapeY = Math.round(Math.max(tapeTopLimit, Math.min(tapeBottomLimit - tapeH, (tapeTopLimit + tapeBottomLimit - tapeH) / 2 + (frame.isSquare ? 0 : h * 0.04))));
@@ -150,7 +151,7 @@ export function renderBrutalistPoster(ctx, w, h) {
     let ty = tapeY + 30;
     ctx.fillStyle = onAccent;
     ctx.textAlign = 'left';
-    ctx.font = `400 ${fit.px}px "Anton", "Archivo Black", "Arial Black", sans-serif`;
+    ctx.font = punchlineFontCss(state.punchlineFont, fit.px);
     fit.lines.forEach((line) => {
       ty += fit.lineHeight;
       ctx.fillText(line, pad + 10, ty - Math.round(fit.px * 0.2));

@@ -9,7 +9,7 @@ import { renderHistoryListUI, initHistory } from './ui/history.js';
 import { configureNavigation, initNavigation, switchView } from './ui/navigation.js';
 import { initSearch } from './ui/search.js';
 import { initRecents } from './ui/recents.js';
-import { initPosterElements, initAccentPicker } from './ui/poster-elements.js';
+import { initPosterElements, initAccentPicker, initPunchlineFont } from './ui/poster-elements.js';
 import { initReviewForm } from './ui/review-form.js';
 import { initAssetControls } from './ui/assets.js';
 import { initDesignControls } from './ui/design-controls.js';
@@ -53,6 +53,7 @@ async function bootstrap() {
     initDesignControls();
     initPosterElements();
     initAccentPicker();
+    initPunchlineFont();
     initCanvasInteractions();
     initEditor({ onBack: () => switchView('review') });
     initExportControls();
