@@ -383,16 +383,25 @@ export function renderArchiveStubPoster(ctx, w, h) {
   });
   y += titleH + 18;
 
+  // The QR code sits at the end of the barcode row, the way a ticket stub prints it, instead of
+  // floating beside the review.
   const barcodeH = Math.round((isSquare ? 44 : 72) * fs);
-  const barcodeY = contentBottom - barcodeH;
-  hRule(ctx, pad, w - pad, barcodeY - 20, 'rgba(255, 255, 255, 0.2)');
-  drawSeededBarcode(ctx, pad, barcodeY, innerW, barcodeH, INK);
+  const qrSize = state.showQrCode ? Math.round((isSquare ? 84 : 104) * Math.min(1.1, fs)) : 0;
+  const stubRowH = Math.max(barcodeH, qrSize);
+  const stubRowY = contentBottom - stubRowH;
+  const barcodeW = innerW - (qrSize ? qrSize + 24 : 0);
+  hRule(ctx, pad, w - pad, stubRowY - 20, 'rgba(255, 255, 255, 0.2)');
+  drawSeededBarcode(ctx, pad, stubRowY + (stubRowH - barcodeH) / 2, barcodeW, barcodeH, INK);
+  if (qrSize) {
+    drawMovableGroup(ctx, 'qrcode', 'Review QR Code', { x: w - pad - qrSize, y: stubRowY, w: qrSize, h: qrSize }, () => {
+      drawPosterQrCode(ctx, w - pad - qrSize, stubRowY, qrSize, false);
+    });
+  }
 
   const starR = Math.round(16 * fs);
   const rowH = starR * 2;
-  const qRoom = barcodeY - 40 - y - rowH - 22;
-  const qrSize = state.showQrCode && qRoom > 150 ? 104 : 0;
-  const qW = innerW - (qrSize ? qrSize + 30 : 0);
+  const qRoom = stubRowY - 40 - y - rowH - 22;
+  const qW = innerW;
   const quote = layoutQuote(ctx, getQuoteText(), qW, qRoom, { basePx: Math.round(50 * fs), minPx: Math.round(24 * fs), font: SERIF });
   const blockH = quote.height + rowH + 22;
   const blockY = Math.round(y + Math.max(0, (qRoom + rowH + 22 - blockH) / 2));
@@ -408,12 +417,6 @@ export function renderArchiveStubPoster(ctx, w, h) {
     ctx.textBaseline = 'alphabetic';
     drawStars(ctx, pad + qW, rowY, starR, accent, 'right');
   });
-  if (qrSize) {
-    const qrY = Math.round(y + (qRoom + rowH + 22 - qrSize) / 2);
-    drawMovableGroup(ctx, 'qrcode', 'Review QR Code', { x: w - pad - qrSize, y: qrY, w: qrSize, h: qrSize }, () => {
-      drawPosterQrCode(ctx, w - pad - qrSize, qrY, qrSize, false);
-    });
-  }
 
   drawFooterBrand(ctx, w / 2, frame.footerY, false);
 }

@@ -213,6 +213,13 @@ export async function loadTmdbMediaDetails(id, mediaType, preserveCustomReview =
     state.dop = credits.crew?.find(c => ['Director of Photography', 'Cinematography'].includes(c.job))?.name || '';
     state.music = credits.crew?.find(c => ['Original Music Composer', 'Music'].includes(c.job))?.name || '';
     state.cast = credits.cast?.slice(0, 4).map(c => c.name).join(', ') || '';
+    // Headshots for the people lists (Spatial Window, Glass Stack, Split Spread).
+    state.peoplePhotoUrls = {};
+    [...(credits.cast || []).slice(0, 8), ...(credits.crew || [])].forEach((person) => {
+      if (person?.name && person.profile_path && !state.peoplePhotoUrls[person.name]) {
+        state.peoplePhotoUrls[person.name] = `https://image.tmdb.org/t/p/w185${person.profile_path}`;
+      }
+    });
     state.genre = details.genres?.slice(0, 3).map(g => g.name).join(' | ') || '';
 
     if (!preserveCustomReview) {
@@ -228,7 +235,7 @@ export async function loadTmdbMediaDetails(id, mediaType, preserveCustomReview =
 
     // In TV Series, skip movie-only poster styles if user is currently on a cinema ticket style
     if (mediaType === 'tv') {
-      if (['ticket', 'marquee'].includes(state.archetype)) {
+      if (state.archetype === 'ticket') {
         state.archetype = 'classic';
       }
     }

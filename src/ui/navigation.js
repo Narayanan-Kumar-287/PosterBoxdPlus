@@ -18,6 +18,12 @@ export function updateHeaderHistoryVisibility() {
 
   const history = getSavedHistory();
   if (countBadge) countBadge.textContent = String(history.length);
+  const navCount = document.getElementById('nav-history-count');
+  if (navCount) {
+    navCount.textContent = history.length > 99 ? '99+' : String(history.length);
+    navCount.classList.toggle('hidden', history.length === 0);
+    navCount.closest('button')?.setAttribute('aria-label', history.length ? `History, ${history.length} saved` : 'History');
+  }
   if (history.length > 0) {
     historyButton.classList.remove('hidden');
     historyButton.classList.add('flex');
@@ -61,12 +67,14 @@ export function switchView(viewName, openSettingsDrawer = false) {
 
   if (state.currentView === 'preview' && viewName !== 'preview') closeEditorModes();
   state.currentView = viewName;
+  document.body.dataset.view = viewName; // Home has no top bar (styles.css)
   // The editor is a full-screen sheet: page chrome is hidden and the page cannot scroll behind it.
   document.body.classList.toggle('editor-open', viewName === 'preview');
   const homeView = document.getElementById('view-home');
   const reviewView = document.getElementById('view-review');
   const previewView = document.getElementById('view-preview');
   const historyView = document.getElementById('view-history');
+  document.getElementById('view-foryou')?.classList.toggle('hidden', viewName !== 'foryou');
   const headerSearch = document.getElementById('header-search-container');
   const bottomNavigation = document.getElementById('mobile-bottom-nav');
 
@@ -89,7 +97,7 @@ export function switchView(viewName, openSettingsDrawer = false) {
   headerSearch?.classList.toggle('hidden', viewName === 'home');
   bottomNavigation?.classList.remove('bottom-nav-hidden');
 
-  const activeTab = { home: 'home', review: 'review', history: 'history', preview: 'design' }[viewName] || 'home';
+  const activeTab = { home: 'home', foryou: 'foryou', review: 'review', history: 'history', preview: 'design' }[viewName] || 'home';
   document.querySelectorAll('.bottom-nav-btn').forEach((button) => {
     const isActive = button.dataset.navTarget === activeTab;
     button.classList.toggle('active', isActive);
@@ -136,6 +144,7 @@ export function initNavigation() {
       else if (target === 'design') switchView('preview', false);
       else if (target === 'settings') switchView('preview', true);
       else if (target === 'history') switchView('history', false);
+      else if (target === 'foryou') switchView('foryou', false);
     });
   });
 

@@ -12,10 +12,11 @@ import {
 import { fitQuoteLines } from '../primitives.js';
 import { drawPosterQrCode } from '../qr-code.js';
 import { drawMovableGroup } from '../transforms.js';
+import { wrapQuote } from '../primitives.js';
 
 export function renderEditorialPoster(ctx, w, h) {
   const bgImg = state.posterImg || state.backdropImg;
-  drawProcessedBackdrop(ctx, w, h, bgImg, Math.max(0, state.backdropBlur - 10), Math.min(100, state.backdropBrightness + 15));
+  drawProcessedBackdrop(ctx, w, h, bgImg, Math.max(0, state.backdropBlur - 10), Math.min(100, state.backdropBrightness + 15), { followPhotoPosition: true });
 
   const leftX = 80;
   const maxW = w - leftX * 2;
@@ -64,7 +65,7 @@ export function renderEditorialPoster(ctx, w, h) {
   }
 
   if (state.review) {
-    const { px: revPx, lines: lines } = fitQuoteLines(ctx, `“${state.review}”`, textMaxW, { basePx: Math.round(38 * fs), maxLines: 3, extraLines: 2, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
+    const { px: revPx, lines: lines } = fitQuoteLines(ctx, wrapQuote(state.review), textMaxW, { basePx: Math.round(38 * fs), maxLines: 3, extraLines: 2, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
     const rH = lines.length * (revPx + 8);
     cursorBottom -= rH;
     const topRevY = cursorBottom;

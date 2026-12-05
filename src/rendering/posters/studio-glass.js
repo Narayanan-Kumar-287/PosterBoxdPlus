@@ -217,7 +217,10 @@ export function renderSpatialWindowPoster(ctx, w, h) {
   const cast = getCastNames(3).map((name) => ({ name, role: '' }));
   const crew = getCrewList(isSquare ? 2 : 3);
   const headH = tiny + 14;
-  const available = colsH - wp * 2;
+  // The QR code lives at the foot of the people sidebar (its empty space), not squeezed beside the score.
+  const sideQr = state.showQrCode ? Math.min(Math.round(132 * fs), leftW - wp * 2) : 0;
+  const sideQrBlock = sideQr ? sideQr + headH + 22 : 0;
+  const available = colsH - wp * 2 - sideQrBlock;
   let castCount = cast.length;
   let crewCount = crew.length;
   const needed = () => (castCount ? headH + castCount * rowH : 0) + (crewCount ? headH + crewCount * rowH : 0) + (castCount && crewCount ? 22 : 0);
@@ -260,6 +263,16 @@ export function renderSpatialWindowPoster(ctx, w, h) {
     py += 22;
   }
   if (crewCount) drawPeople('KEY CREW', crew.slice(0, crewCount), true);
+  if (sideQr) {
+    const qrY = colsTop + colsH - wp - sideQr;
+    ctx.font = `600 ${tiny}px ${MONO}`;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.textAlign = 'left';
+    ctx.fillText('FULL REVIEW', ix + wp, qrY - 14);
+    drawMovableGroup(ctx, 'qrcode', 'Review QR Code', { x: ix + wp, y: qrY, w: sideQr, h: sideQr }, () => {
+      drawPosterQrCode(ctx, ix + wp, qrY, sideQr, false);
+    });
+  }
 
   // Review card
   const rx = rightX + wp;
@@ -273,7 +286,7 @@ export function renderSpatialWindowPoster(ctx, w, h) {
   const specH = specPx * 2 + 12;
   const bottomY = colsTop + colsH - wp;
   const specY = bottomY - specH;
-  const qrSize = state.showQrCode ? Math.min(Math.round(specH + pillH + 24), 108) : 0;
+  const qrSize = 0; // drawn in the sidebar above
   ctx.font = `500 ${specPx}px ${MONO}`;
   ctx.textAlign = 'left';
   ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
@@ -291,11 +304,6 @@ export function renderSpatialWindowPoster(ctx, w, h) {
     ctx.textBaseline = 'alphabetic';
     drawMovableGroup(ctx, 'rating', 'Score Pill', { x: rx + rw - 150 - (qrSize ? qrSize + 12 : 0), y: scoreRowY, w: 150, h: pillH }, () => {
       drawScorePill(ctx, rx + rw - (qrSize ? qrSize + 12 : 0), scoreRowY, fs, accent, 'right');
-    });
-  }
-  if (qrSize) {
-    drawMovableGroup(ctx, 'qrcode', 'Review QR Code', { x: rx + rw - qrSize, y: bottomY - qrSize, w: qrSize, h: qrSize }, () => {
-      drawPosterQrCode(ctx, rx + rw - qrSize, bottomY - qrSize, qrSize, false);
     });
   }
 
@@ -377,7 +385,9 @@ export function renderGlassStackPoster(ctx, w, h) {
   ctx.font = `600 ${small}px ${MONO}`;
   ctx.fillStyle = SOFT;
   ctx.textAlign = 'left';
-  ctx.fillText('STARRING CAST', bx, botY + bp + small);
+  // With no cast (or it hidden), this widget shows when and where it was watched instead.
+  const loggedLine = [getLoggedDate(), state.watchedAt ? state.watchedAt.toUpperCase() : ''].filter(Boolean).join(' · ');
+  ctx.fillText(cast.length ? 'STARRING CAST' : 'LOGGED', bx, botY + bp + small);
   if (getScoreText()) {
     ctx.textAlign = 'right';
     ctx.fillStyle = accent;
@@ -390,11 +400,12 @@ export function renderGlassStackPoster(ctx, w, h) {
   ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(fitSingleLine(ctx, cast.join(', ') || '—', bx + bw - namesX), namesX, rowCy + 1);
+  ctx.fillText(fitSingleLine(ctx, cast.length ? cast.join(', ') : (getLoggedDate() || state.year || '—'), bx + bw - namesX), namesX, rowCy + 1);
   ctx.textBaseline = 'alphabetic';
   ctx.font = `500 ${small}px ${MONO}`;
   ctx.fillStyle = SOFT;
-  ctx.fillText(fitSingleLine(ctx, [getLoggedDate(), state.watchedAt ? state.watchedAt.toUpperCase() : ''].filter(Boolean).join(' · '), bw), bx, botY + botH - bp);
+  const widgetFoot = cast.length ? loggedLine : (state.watchedAt ? state.watchedAt.toUpperCase() : '');
+  if (widgetFoot) ctx.fillText(fitSingleLine(ctx, widgetFoot, bw), bx, botY + botH - bp);
 
   // Direction widget
   bx = pad + halfW + gap + bp;

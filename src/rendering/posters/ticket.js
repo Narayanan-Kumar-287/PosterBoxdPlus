@@ -14,6 +14,7 @@ import {
 import { fitQuoteLines } from '../primitives.js';
 import { drawPosterQrCode } from '../qr-code.js';
 import { drawMovableGroup } from '../transforms.js';
+import { wrapQuote } from '../primitives.js';
 
 export function renderTicketPoster(ctx, w, h) {
   const bgImg = state.backdropImg || state.posterImg;
@@ -131,7 +132,7 @@ export function renderTicketPoster(ctx, w, h) {
   curY += 132;
 
   if ((state.review || (state.showDetailedReview && state.detailedReview)) && curY < stubSplitY - 28) {
-    const { px: revPx, lines: lines } = fitQuoteLines(ctx, state.review ? `“${state.review}”` : '', innerW, { basePx: Math.round(33 * fs), maxLines: 2, extraLines: 2, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
+    const { px: revPx, lines: lines } = fitQuoteLines(ctx, state.review ? wrapQuote(state.review) : '', innerW, { basePx: Math.round(33 * fs), maxLines: 2, extraLines: 2, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
     ctx.fillStyle = '#18181B';
     ctx.textAlign = 'left';
     lines.forEach((l) => {
@@ -176,7 +177,7 @@ export function renderTicketPoster(ctx, w, h) {
   ctx.font = '600 18px "JetBrains Mono", monospace';
   ctx.fillStyle = '#57534E';
   ctx.textAlign = 'center';
-  const serialLine = [state.year, state.genre ? state.genre.toUpperCase() : '', `${(state.rating || 0).toFixed(1)} ★`].filter(Boolean).join('   ·   ');
+  const serialLine = [state.year, state.genre ? state.genre.toUpperCase() : '', state.rating > 0 ? `${state.rating.toFixed(1)} ★` : ''].filter(Boolean).join('   ·   ');
   ctx.fillText(getWrappedLines(ctx, serialLine, innerW, 1)[0] || '', innerPad + innerW / 2, barTop + barH + 30);
 
   drawFooterBrand(ctx, w / 2, isStory ? 1755 : h - 22, false);

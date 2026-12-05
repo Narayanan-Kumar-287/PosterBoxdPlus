@@ -1,4 +1,5 @@
 import { state } from '../state.js';
+import { syncStyleSettings } from './style-settings.js';
 import { ARCHETYPE_NAMES } from '../constants.js';
 import { addAfterRenderListener, renderArchetypeInto } from '../rendering/canvas-renderer.js';
 
@@ -29,6 +30,8 @@ function updatePanelScrollCue() {
   panels.classList.toggle('can-scroll-down', more);
 }
 
+let lastToolBeforeMove = 'style';
+
 export function openEditorPanel(tool = 'style') {
   const panel = document.querySelector(`[data-editor-panel="${tool}"]`);
   if (!panel) return;
@@ -42,18 +45,36 @@ export function openEditorPanel(tool = 'style') {
     button.setAttribute('aria-selected', String(active));
     if (active) button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
-  // "Move" is a mode, not just a panel: blocks are only draggable while it is open.
+  // "Move" is a mode, not just a panel: blocks are only draggable while it is open. While it is,
+  // the header's Save button reads "Done" and leaves Move (saving there would capture the guides).
   setEditMode(tool === 'move');
+  if (tool !== 'move') lastToolBeforeMove = tool;
+  const saveButton = document.getElementById('download-poster-btn');
+  if (saveButton) {
+    saveButton.textContent = tool === 'move' ? 'Done' : 'Save';
+    saveButton.classList.toggle('is-done', tool === 'move');
+    saveButton.setAttribute('aria-label', tool === 'move' ? 'Done moving' : 'Save poster');
+  }
   if (tool === 'style') scrollActiveStyleIntoView(false);
   const panels = document.querySelector('.editor-panels');
   if (panels) panels.scrollTop = 0;
   updatePanelScrollCue();
+  if (tool === 'style') sizeStyleThumbnails();
 }
 
 export function closeEditorModes() {
   setEditMode(false);
-  if (activeTool === 'move') openEditorPanel('style');
+  if (activeTool === 'move') openEditorPanel(lastToolBeforeMove || 'style');
 }
+
+// In Move, the header button is "Done": it leaves Move instead of saving (capture phase, so the
+// export handler never runs).
+document.getElementById('download-poster-btn')?.addEventListener('click', (event) => {
+  if (activeTool !== 'move') return;
+  event.stopImmediatePropagation();
+  event.preventDefault();
+  closeEditorModes();
+}, true);
 
 function initSubTabs() {
   document.querySelectorAll('.subtabs').forEach((tabList) => {
@@ -112,6 +133,7 @@ function refreshStyleThumbnails() {
   const activeIndex = Math.max(0, buttons.findIndex((button) => button.classList.contains('active')));
   buttons.sort((a, b) => Math.abs(buttons.indexOf(a) - activeIndex) - Math.abs(buttons.indexOf(b) - activeIndex));
   const ordered = [...buttons];
+  sizeStyleThumbnails();
 
   const step = () => {
     if (token !== thumbQueueToken || !isEditorVisible()) {
@@ -121,10 +143,28 @@ function refreshStyleThumbnails() {
     const button = ordered.shift();
     if (!button) return;
     const canvas = button.querySelector('canvas.style-thumb');
-    if (canvas) renderArchetypeInto(canvas, button.dataset.archetype, 176);
+    // Draw at the thumbnail's real size on screen (it grows with the tray on phones), capped for speed.
+    const cssHeight = canvas ? canvas.getBoundingClientRect().height : 0;
+    const pixelHeight = Math.min(420, Math.max(176, Math.round(cssHeight * Math.min(2, window.devicePixelRatio || 1))));
+    if (canvas) renderArchetypeInto(canvas, button.dataset.archetype, pixelHeight);
     setTimeout(step, 30);
   };
   step();
+}
+
+/**
+ * Phones: make the style thumbnails as tall as the tray allows (it is sized for the tallest tool),
+ * in the poster's own shape, so there is no empty band under them.
+ */
+export function sizeStyleThumbnails() {
+  const strip = document.querySelector('.style-strip');
+  if (!strip || window.matchMedia('(min-width: 1024px)').matches || !strip.offsetParent) return;
+  const name = strip.querySelector('.style-name');
+  const nameH = name ? name.getBoundingClientRect().height : 14;
+  const thumbH = Math.max(56, Math.floor(strip.clientHeight - nameH - 10));
+  const [rw, rh] = ({ '9:16': [9, 16], '4:5': [4, 5], '1:1': [1, 1], '2:3': [2, 3] })[state.aspectRatio] || [9, 16];
+  strip.style.setProperty('--thumb-h', `${thumbH}px`);
+  strip.style.setProperty('--thumb-w', `${Math.round((thumbH * rw) / rh)}px`);
 }
 
 function scheduleThumbnailRefresh() {
@@ -156,6 +196,19 @@ function initStageSwipe() {
 }
 
 export function initEditor({ onBack } = {}) {
+  // Style tray: fade only the ends that have more cards beyond them.
+  const strip = document.querySelector('.style-strip');
+  const wrap = strip?.closest('.style-strip-wrap');
+  if (strip && wrap) {
+    const syncEdges = () => {
+      wrap.classList.toggle('at-start', strip.scrollLeft < 4);
+      wrap.classList.toggle('at-end', strip.scrollLeft + strip.clientWidth > strip.scrollWidth - 4);
+    };
+    strip.addEventListener('scroll', syncEdges, { passive: true });
+    window.addEventListener('resize', syncEdges);
+    new ResizeObserver(syncEdges).observe(strip);
+    syncEdges();
+  }
   document.querySelectorAll('[data-editor-tool]').forEach((button) => {
     button.addEventListener('click', () => openEditorPanel(button.dataset.editorTool));
   });
@@ -166,7 +219,7 @@ export function initEditor({ onBack } = {}) {
   initSubTabs();
   initStageSwipe();
   document.querySelector('.editor-panels')?.addEventListener('scroll', updatePanelScrollCue, { passive: true });
-  window.addEventListener('resize', updatePanelScrollCue);
+  window.addEventListener('resize', () => { updatePanelScrollCue(); sizeStyleThumbnails(); });
 
   document.addEventListener('input', (event) => {
     if (event.target instanceof HTMLInputElement && event.target.type === 'range') syncRangeFills();
@@ -176,6 +229,7 @@ export function initEditor({ onBack } = {}) {
     syncRangeFills();
     if (state.archetype !== lastArchetype) {
       lastArchetype = state.archetype;
+      syncStyleSettings(state.archetype);
       scrollActiveStyleIntoView(true);
       const title = document.getElementById('editor-style-name');
       // Use the same name as the style tray, so a style has one name everywhere.

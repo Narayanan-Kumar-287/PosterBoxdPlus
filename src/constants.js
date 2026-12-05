@@ -5,42 +5,87 @@ export const CUSTOM_LOGO_SVG_DATA = `data:image/svg+xml;utf8,` + encodeURICompon
   </svg>
 `);
 
-export const APP_VERSION = 'v1.6.0';
-export const RELEASE_DATE = '2026-12-04';
+export const APP_VERSION = 'v1.7.0';
+export const RELEASE_DATE = '2026-12-05';
 export const CURRENT_RELEASE_NOTES = Object.freeze([
-  'Recents: add your Letterboxd username on Home to see your latest diary entries, and tap one to make its poster.',
-  'Fixed: imported Letterboxd ratings often showed 5★. Your real rating, including half stars, is now used.',
-  'Long reviews fit: a review of up to 280 characters goes on the poster whole, at a readable size.',
-  '“Your rating” now starts empty instead of showing TMDB’s audience score.',
-  'Smoother on phones: tidier Review screen, one clean search box outline, nothing hidden behind the tab bar, and all Studio tools fit on small screens.'
+  'Show on poster: switch the rating, director, cast, genre, runtime and format badge on or off, and pick an accent colour.',
+  'Styles in a best-first order, a Random button, and each style keeps its own look. Marquee is retired.',
+  'Choose each Contact Sheet frame, a punchline font for Verdict Tape, and cast photos in Spatial, Glass Stack and Split Spread.',
+  'Better search: exact titles and films in your language first (try “Dude 2025”), and results you can close.',
+  'Fixed on iPhone: blurred and tinted styles now look as they do on Android, and saving from Move no longer includes the guides.'
 ]);
 
+// Ordered best-looking first (the style tray, swipe and arrows follow this order).
 export const ARCHETYPE_NAMES = Object.freeze({
-  floatingticket: '1 / 22 · Floating Vintage Ticket',
-  classic: '2 / 22 · Classic Centered',
-  editorial: '3 / 22 · Full-Bleed Editorial',
-  polaroid: '4 / 22 · Polaroid Gallery Frame',
-  criterion: '5 / 22 · Criterion Arthouse Split',
-  ticket: '6 / 22 · Full Cinema Ticket Stub',
-  iosglass: '7 / 22 · Apple iOS Glass Card',
-  scoreboard: '8 / 22 · Big Score & One-Liner',
-  retro: '9 / 22 · 70s Retro Grindhouse',
-  marquee: '10 / 22 · Movie Theater Marquee',
-  vippass: '11 / 22 · VIP Screening Pass',
-  brutalist: '12 / 22 · Brutalist Verdict Tape',
-  contactsheet: '13 / 22 · 35mm Contact Sheet',
-  glassplayer: '14 / 22 · Glass Media Player',
-  receipt: '15 / 22 · Thermal Cinema Receipt',
-  swissgrid: '16 / 22 · Swiss Archival Grid',
-  billboard: '17 / 22 · Press Billboard',
-  archivestub: '18 / 22 · 35mm Archive Stub',
-  spatial: '19 / 22 · Spatial Glass Window',
-  glassstack: '20 / 22 · Glass Widget Stack',
-  splitspread: '21 / 22 · Split-Tone Spread',
-  archivepass: '22 / 22 · Instant-Photo Archive Pass'
+  floatingticket: '1 / 21 · Floating Vintage Ticket',
+  editorial: '2 / 21 · Full-Bleed Editorial',
+  receipt: '3 / 21 · Thermal Cinema Receipt',
+  billboard: '4 / 21 · Press Billboard',
+  brutalist: '5 / 21 · Brutalist Verdict Tape',
+  glassplayer: '6 / 21 · Glass Media Player',
+  spatial: '7 / 21 · Spatial Glass Window',
+  criterion: '8 / 21 · Criterion Arthouse Split',
+  archivepass: '9 / 21 · Instant-Photo Archive Pass',
+  splitspread: '10 / 21 · Split-Tone Spread',
+  classic: '11 / 21 · Classic Centered',
+  contactsheet: '12 / 21 · 35mm Contact Sheet',
+  polaroid: '13 / 21 · Polaroid Gallery Frame',
+  swissgrid: '14 / 21 · Swiss Archival Grid',
+  iosglass: '15 / 21 · Apple iOS Glass Card',
+  glassstack: '16 / 21 · Glass Widget Stack',
+  archivestub: '17 / 21 · 35mm Archive Stub',
+  ticket: '18 / 21 · Full Cinema Ticket Stub',
+  vippass: '19 / 21 · VIP Screening Pass',
+  scoreboard: '20 / 21 · Big Score & One-Liner',
+  retro: '21 / 21 · 70s Retro Grindhouse'
 });
 
 export const ARCHETYPE_KEYS = Object.keys(ARCHETYPE_NAMES);
+
+// Which editor settings change each style. Measured: each setting was changed alone on every style
+// and listed where it visibly changed the poster, so the editor only offers controls that do something.
+// Keys: brightness, vignette, logo, palette, artsize, textsize, imagex, imagey (move the photo inside
+// its frame), reviewlength, and show-<element> for the Details › Show on poster switches (rating,
+// director, cast, genre, runtime, format; Big Score and Receipt keep their rating: it is the design),
+// and art-poster / art-backdrop for the Artwork tabs (measured: swapping that image changes the poster). Film grain, footer, aspect ratio and Move apply to every style.
+export const STYLE_SETTINGS = Object.freeze({
+  floatingticket: ['brightness', 'artsize', 'textsize', 'logo', 'reviewlength', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'art-backdrop', 'imagex', 'imagey'],
+  classic: ['brightness', 'artsize', 'textsize', 'vignette', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-runtime', 'show-format', 'art-poster', 'art-backdrop', 'imagex', 'imagey'],
+  editorial: ['brightness', 'textsize', 'vignette', 'logo', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'imagex', 'imagey'],
+  polaroid: ['artsize', 'textsize', 'imagey', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'imagex'],
+  criterion: ['artsize', 'textsize', 'imagex', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-runtime', 'show-format', 'art-backdrop', 'imagey'],
+  ticket: ['artsize', 'textsize', 'imagex', 'vignette', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format', 'art-backdrop', 'imagey'],
+  iosglass: ['brightness', 'artsize', 'textsize', 'vignette', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'art-backdrop', 'imagex', 'imagey'],
+  scoreboard: ['textsize', 'vignette', 'palette', 'reviewlength', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'art-backdrop', 'imagex', 'imagey'],
+  retro: ['artsize', 'textsize', 'imagey', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'imagex'],
+  vippass: ['artsize', 'textsize', 'imagex', 'vignette', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-backdrop', 'imagey'],
+  brutalist: ['punchfont', 'brightness', 'textsize', 'imagex', 'palette', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'imagey'],
+  contactsheet: ['frames', 'brightness', 'textsize', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-backdrop', 'imagex', 'imagey'],
+  glassplayer: ['brightness', 'artsize', 'textsize', 'vignette', 'logo', 'palette', 'reviewlength', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'imagex', 'imagey'],
+  receipt: ['artsize', 'textsize', 'reviewlength', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-backdrop', 'imagex', 'imagey'],
+  swissgrid: ['brightness', 'artsize', 'textsize', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-backdrop', 'imagex', 'imagey'],
+  billboard: ['brightness', 'textsize', 'imagex', 'logo', 'show-rating', 'show-director', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'imagey'],
+  archivestub: ['brightness', 'artsize', 'textsize', 'imagex', 'show-rating', 'show-director', 'show-runtime', 'show-format', 'art-backdrop', 'imagey'],
+  spatial: ['brightness', 'artsize', 'textsize', 'imagey', 'logo', 'palette', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'art-backdrop', 'imagex'],
+  glassstack: ['brightness', 'artsize', 'textsize', 'imagex', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'imagey'],
+  splitspread: ['brightness', 'artsize', 'textsize', 'imagex', 'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'art-poster', 'art-backdrop', 'imagey'],
+  archivepass: ['brightness', 'artsize', 'textsize', 'imagex', 'show-rating', 'show-director', 'show-runtime', 'show-format', 'art-backdrop', 'imagey']
+});
+
+export function styleUsesSetting(archetype, setting) {
+  if (setting === 'qr') return QR_CODE_ARCHETYPES.has(archetype);
+  return (STYLE_SETTINGS[archetype] || []).includes(setting);
+}
+
+// Styles where the review QR code is part of the design (a ticket, pass, receipt, grid or card).
+// Everywhere else it floated loose or collided with the layout, so it is not drawn.
+export const QR_CODE_ARCHETYPES = new Set([
+  'ticket', 'vippass', 'receipt', 'contactsheet', 'swissgrid', 'archivestub', 'spatial', 'glassstack', 'splitspread'
+]);
+
+export function styleShowsQrCode(archetype) {
+  return QR_CODE_ARCHETYPES.has(archetype);
+}
 
 export const EXTENDED_REVIEW_ARCHETYPES = new Set(['polaroid', 'iosglass', 'vippass']);
 export const DEFAULT_REVIEW_CHARACTER_LIMIT = 220;
@@ -61,7 +106,6 @@ export const DEFAULT_DETAILED_REVIEW_CHARACTER_LIMITS = Object.freeze({
   iosglass: 500,
   scoreboard: 500,
   retro: 500,
-  marquee: 280,
   vippass: 750,
   brutalist: 350,
   contactsheet: 350,
@@ -100,3 +144,16 @@ export const STORY_SAFE_ZONE = Object.freeze({
   safeTop: 155,
   safeBottom: 1765
 });
+
+// Verdict Tape punchline fonts (Details › Punchline font). `css(px)` is the canvas font string.
+export const PUNCHLINE_FONTS = Object.freeze({
+  anton: { label: 'Anton', css: (px) => `400 ${px}px "Anton", "Archivo Black", "Arial Black", sans-serif` },
+  bebas: { label: 'Bebas', css: (px) => `400 ${Math.round(px * 1.08)}px "Bebas Neue", "Anton", sans-serif` },
+  archivo: { label: 'Archivo', css: (px) => `400 ${Math.round(px * 0.82)}px "Archivo Black", "Arial Black", sans-serif` },
+  marker: { label: 'Marker', css: (px) => `400 ${Math.round(px * 0.8)}px "Permanent Marker", "Anton", sans-serif` },
+  syne: { label: 'Syne', css: (px) => `800 ${Math.round(px * 0.86)}px "Syne", sans-serif` },
+  serif: { label: 'Serif', css: (px) => `italic 400 ${Math.round(px * 1.05)}px "Instrument Serif", Georgia, serif` }
+});
+export function punchlineFontCss(key, px) {
+  return (PUNCHLINE_FONTS[key] || PUNCHLINE_FONTS.anton).css(px);
+}

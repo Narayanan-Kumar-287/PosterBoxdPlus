@@ -13,6 +13,7 @@ import {
 } from '../primitives.js';
 import { fitQuoteLines } from '../primitives.js';
 import { drawMovableGroup } from '../transforms.js';
+import { wrapQuote } from '../primitives.js';
 
 export function renderIosGlassPoster(ctx, w, h) {
   const bgImg = state.backdropImg || state.posterImg;
@@ -99,7 +100,7 @@ export function renderIosGlassPoster(ctx, w, h) {
   }
 
   if (state.review || (state.showDetailedReview && state.detailedReview)) {
-    const { px: revPx, lines: lines } = fitQuoteLines(ctx, state.review ? `“${state.review}”` : '', cardW - 100, { basePx: Math.round(33 * fs), maxLines: 5, extraLines: 2, fontFor: (px) => `600 ${px}px "Plus Jakarta Sans", sans-serif` });
+    const { px: revPx, lines: lines } = fitQuoteLines(ctx, state.review ? wrapQuote(state.review) : '', cardW - 100, { basePx: Math.round(33 * fs), maxLines: 5, extraLines: 2, fontFor: (px) => `600 ${px}px "Plus Jakarta Sans", sans-serif` });
     const detPx = Math.round(22 * fs);
     ctx.font = `400 ${detPx}px "Plus Jakarta Sans", sans-serif`;
     const dLines = getDetailedReviewLines(ctx, state.detailedReview, cardW - 110);

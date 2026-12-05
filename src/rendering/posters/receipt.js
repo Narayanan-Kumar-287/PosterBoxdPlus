@@ -20,6 +20,7 @@ import {
   getScoreText,
   getStudioFrame
 } from './studio-shared.js';
+import { wrapQuote } from '../primitives.js';
 
 const PAPER = '#F2EFE9';
 const INK = '#111115';
@@ -136,7 +137,7 @@ export function renderReceiptPoster(ctx, w, h) {
     ctx.font = `700 ${bigPx}px ${MONO}`;
     const scoreLine = score ? `${score} / 5.0 ★` : (state.isLiked ? 'LIKED' : 'UNRATED');
     ctx.fillText(scoreLine, w - pad - 28 - heartSpace, verdictY + verdictH / 2 + bigPx * 0.34);
-    if (state.isLiked) drawVectorHeart(ctx, w - pad - 28 - bigPx / 2, verdictY + verdictH / 2 + 2, bigPx * 0.95, '#FF8000');
+    if (state.isLiked) drawVectorHeart(ctx, w - pad - 28 - bigPx / 2, verdictY + verdictH / 2 + 2, bigPx * 0.95, INK);
   });
 
   drawSeededBarcode(ctx, pad, barcodeY, innerW, barcodeH, INK);
@@ -148,7 +149,7 @@ export function renderReceiptPoster(ctx, w, h) {
   const qrSize = state.showQrCode && areaH > 230 ? 104 : 0;
   const textW = innerW - (qrSize ? qrSize + 30 : 0);
   if (areaH > labelPx + 50) {
-    const quote = state.review ? `“${state.review}”` : '';
+    const quote = state.review ? wrapQuote(state.review) : '';
     const basePx = Math.round((quote.length > 120 ? 34 : 42) * fs);
     const roomForQuote = areaH - labelPx - 34;
     const maxLines = Math.max(1, Math.min(7, Math.floor(roomForQuote / (basePx * 1.28))));
@@ -200,4 +201,12 @@ export function renderReceiptPoster(ctx, w, h) {
   drawDashedRule(ctx, pad, w - pad, verdictY - 12, RULE, 2);
 
   drawFooterBrand(ctx, cx, frame.footerY, true);
+
+  // A receipt is printed in one ink: take the colour out of everything drawn above (the Letterboxd
+  // logo's dots, emoji in the review, the like heart, the QR code).
+  ctx.save();
+  ctx.globalCompositeOperation = 'saturation';
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
 }

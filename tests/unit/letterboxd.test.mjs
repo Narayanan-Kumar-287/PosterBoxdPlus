@@ -124,3 +124,104 @@ test('worker fetch: follows boxd.it to a review, refuses anything else', async (
   const notAllowed = await worker.fetchLetterboxdReviewPage('https://example.com/', async () => { throw new Error('must not fetch'); });
   assert.equal(notAllowed.status, 400);
 });
+
+test('QR code only in styles where it is part of the design', async () => {
+  const { styleShowsQrCode } = await import('../../src/constants.js');
+  for (const style of ['ticket', 'vippass', 'receipt', 'contactsheet', 'swissgrid', 'archivestub', 'spatial', 'glassstack', 'splitspread']) {
+    assert.equal(styleShowsQrCode(style), true, style);
+  }
+  for (const style of ['floatingticket', 'editorial', 'polaroid', 'criterion', 'scoreboard', 'brutalist', 'glassplayer', 'billboard', 'archivepass']) {
+    assert.equal(styleShowsQrCode(style), false, style);
+  }
+});
+
+test('wrapQuote: no doubled quote marks, nested quotes become single', async () => {
+  globalThis.window ??= globalThis;
+  const { wrapQuote } = await import('../../src/rendering/primitives.js');
+  assert.equal(wrapQuote('"Masterpiece."'), '“Masterpiece.”');
+  assert.equal(wrapQuote('“Already curly.”'), '“Already curly.”');
+  assert.equal(wrapQuote('"Don\'t worry. It\'s your fault."Damn! Masterpiece work.'), '“‘Don\'t worry. It\'s your fault.’Damn! Masterpiece work.”');
+  assert.equal(wrapQuote('He said "wow" twice.'), '“He said ‘wow’ twice.”');
+  assert.equal(wrapQuote('Plain, it\'s fine.'), '“Plain, it\'s fine.”');
+  assert.equal(wrapQuote(''), '');
+});
+
+test('every poster style has a measured settings list, using known keys only', async () => {
+  const { STYLE_SETTINGS, ARCHETYPE_KEYS } = await import('../../src/constants.js');
+  const known = new Set(['brightness', 'vignette', 'logo', 'palette', 'artsize', 'textsize', 'imagex', 'imagey', 'reviewlength',
+    'show-rating', 'show-director', 'show-cast', 'show-genre', 'show-runtime', 'show-format', 'punchfont', 'art-poster', 'art-backdrop', 'frames']);
+  for (const style of ARCHETYPE_KEYS) {
+    assert.ok(Array.isArray(STYLE_SETTINGS[style]), `${style} has no settings list`);
+    for (const key of STYLE_SETTINGS[style]) assert.ok(known.has(key), `${style}: unknown setting ${key}`);
+    assert.ok(STYLE_SETTINGS[style].includes('textsize'), `${style}: text size works everywhere`);
+  }
+});
+
+test('Show on poster: hidden elements are left out of the render, then put back', async () => {
+  const { state } = await import('../../src/state.js');
+  const { withRenderRules, paletteFromAccent } = await import('../../src/rendering/render-rules.js');
+  Object.assign(state, { rating: 4.5, director: 'Jane Doe', cast: 'A, B', genres: 'Drama', posterElements: { rating: false, cast: false }, accentColor: '#FF0000' });
+  const before = { rating: state.rating, director: state.director, cast: state.cast, palette: state.palette };
+  let seen;
+  withRenderRules('classic', () => { seen = { rating: state.rating, director: state.director, cast: state.cast, palette: state.palette }; });
+  assert.equal(seen.rating, 0);
+  assert.equal(seen.cast, '');
+  assert.equal(seen.director, 'Jane Doe');
+  assert.deepEqual(seen.palette, paletteFromAccent('#FF0000'));
+  assert.equal(state.rating, before.rating);
+  assert.equal(state.cast, before.cast);
+  assert.deepEqual(state.palette, before.palette);
+  Object.assign(state, { posterElements: {}, accentColor: null });
+});
+
+test('each style keeps its own look', async () => {
+  const { state } = await import('../../src/state.js');
+  const looks = await import('../../src/ui/style-looks.js');
+  state.archetype = 'classic';
+  looks.applyStyleLook('classic');
+  state.backdropBrightness = 20;
+  looks.rememberStyleLook('classic');
+  looks.applyStyleLook('criterion');
+  assert.equal(state.backdropBrightness, looks.getStartingLook('criterion').backdropBrightness);
+  looks.applyStyleLook('classic');
+  assert.equal(state.backdropBrightness, 20);
+  looks.resetStyleLook('classic');
+  assert.equal(state.backdropBrightness, looks.getStartingLook('classic').backdropBrightness);
+});
+
+test('tmdbFetch: identical requests share one fetch and repeats come from the session cache', async () => {
+  const realFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls += 1; await new Promise((r) => setTimeout(r, 5)); return new Response('{"ok":1}', { status: 200 }); };
+  try {
+    const { tmdbFetch } = await import('../../src/services/tmdb.js');
+    const [a, b] = await Promise.all([tmdbFetch('/movie/1', { x: 1 }), tmdbFetch('/movie/1', { x: 1 })]);
+    await tmdbFetch('/movie/1', { x: 1 });
+    assert.deepEqual(a, { ok: 1 });
+    assert.equal(a, b);
+    assert.equal(calls, 1);
+    await tmdbFetch('/movie/2');
+    assert.equal(calls, 2);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('search ranking: an exact title in the visitor\'s languages beats bigger films with similar names', async () => {
+  const { rankSearchResults, splitQueryYear } = await import('../../src/services/search-rank.js');
+  const movies = [
+    { id: 1, title: "Dude, Where's My Car?", popularity: 40, original_language: 'en', poster_path: '/a' },
+    { id: 2, title: 'Dude Bro Party Massacre III', popularity: 12, original_language: 'en', poster_path: '/b' },
+    { id: 3, title: 'Dude', popularity: 9, original_language: 'ta', release_date: '2025-10-17', poster_path: '/c' },
+    { id: 4, title: 'Dude', popularity: 3, original_language: 'en', release_date: '2018-04-20', poster_path: '/d' }
+  ];
+  const shows = [{ id: 9, name: 'Dude Perfect Show', popularity: 80, original_language: 'en', poster_path: '/e' }];
+  assert.equal(rankSearchResults(movies, shows, 'Dude', { languages: ['ta', 'hi'] })[0].id, 3);
+  assert.equal(rankSearchResults(movies, [], 'Dude', { year: '2018' })[0].id, 4);
+  assert.deepEqual(splitQueryYear('Dude 2025'), { text: 'Dude', year: '2025' });
+  assert.deepEqual(splitQueryYear('Dude (2025)'), { text: 'Dude', year: '2025' });
+  assert.equal(splitQueryYear('Blade Runner 2049').year, '');
+  assert.equal(splitQueryYear('Wonder Woman 1984').year, '1984'); // searched both ways, see search.js
+  const ww = [{ id: 10, title: 'Wonder Woman', popularity: 50, release_date: '2017-05-30' }, { id: 11, title: 'Wonder Woman 1984', popularity: 30, release_date: '2020-12-16' }];
+  assert.equal(rankSearchResults(ww, [], 'Wonder Woman', { year: '1984', typed: 'Wonder Woman 1984' })[0].id, 11);
+});

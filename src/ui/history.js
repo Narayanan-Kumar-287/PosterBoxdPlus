@@ -1,9 +1,11 @@
 import { state } from '../state.js';
+import { ARCHETYPE_NAMES } from '../constants.js';
 import { loadCorsImage, extractDominantPalette } from '../services/media-assets.js';
 import { getSavedHistory, saveHistoryArray } from '../services/storage.js';
 import { renderPaletteSwatchesUI, renderAssetPickerStrips } from './assets.js';
 import { captureTvBaseState, restoreTvSelectionFromHistory, syncReviewFormState } from './review-form.js';
 import { syncDesignControlsUI } from './design-controls.js';
+import { syncPosterElementChips, syncPunchlineFontChips } from './poster-elements.js';
 import { showToast } from './toast.js';
 import { switchView, updateHeaderHistoryVisibility, updateNavigationButtonsDisabledState } from './navigation.js';
 
@@ -88,11 +90,16 @@ export function renderHistoryListUI() {
         isFromLetterboxd: Boolean(item.isFromLetterboxd),
         // Entries saved before v1.5.1 may hold a wrong rating, so they stay editable.
         isRatingLocked: Boolean(item.isRatingLocked),
+        peoplePhotoUrls: item.peoplePhotoUrls || {},
+        posterElements: item.posterElements || state.posterElements || {},
+        accentColor: item.accentColor || null,
+        punchlineFont: item.punchlineFont || state.punchlineFont || 'anton',
+        frameStills: item.frameStills || [],
         letterboxdUrl: item.letterboxdUrl || '',
         showQrCode: Boolean(item.showQrCode),
         posterOffsetX: item.posterOffsetX || 0,
         posterOffsetY: item.posterOffsetY || 0,
-        archetype: item.archetype || state.archetype,
+        archetype: ARCHETYPE_NAMES[item.archetype] ? item.archetype : state.archetype, // a removed style (Marquee) falls back
         aspectRatio: item.aspectRatio || state.aspectRatio,
         backdropBrightness: item.backdropBrightness ?? state.backdropBrightness,
         backdropBlur: item.backdropBlur ?? state.backdropBlur,
@@ -100,7 +107,6 @@ export function renderHistoryListUI() {
         fontScale: item.fontScale ?? state.fontScale,
         gradientOverlay: item.gradientOverlay !== undefined ? item.gradientOverlay : state.gradientOverlay,
         filmGrain: item.filmGrain !== undefined ? item.filmGrain : state.filmGrain,
-        marqueeBulbMode: item.marqueeBulbMode !== undefined ? item.marqueeBulbMode : state.marqueeBulbMode,
         useLogoImage: item.useLogoImage !== undefined ? item.useLogoImage : state.useLogoImage,
         posters: item.posters || [],
         backdrops: item.backdrops || [],
@@ -131,6 +137,9 @@ export function renderHistoryListUI() {
       if (item.baseSpine && state._baseTvDetails) state._baseTvDetails.spine = item.baseSpine;
       syncReviewFormState();
       syncDesignControlsUI();
+      syncPosterElementChips();
+      syncPunchlineFontChips();
+      try { localStorage.setItem('posterboxd_poster_elements', JSON.stringify(state.posterElements || {})); } catch { /* private mode */ }
       renderAssetPickerStrips();
       await restoreTvSelectionFromHistory();
       switchView('preview');

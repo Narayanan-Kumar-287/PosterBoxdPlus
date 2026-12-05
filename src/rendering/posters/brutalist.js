@@ -1,4 +1,5 @@
 import { state } from '../../state.js';
+import { punchlineFontCss } from '../../constants.js';
 import {
   computeAdaptiveTitleLayout,
   drawFooterBrand,
@@ -18,6 +19,7 @@ import {
   getScoreText,
   getStudioFrame
 } from './studio-shared.js';
+import { wrapQuote } from '../primitives.js';
 
 // Black-and-white key art with a slashed accent "censor tape" carrying the verdict.
 export function renderBrutalistPoster(ctx, w, h) {
@@ -121,11 +123,12 @@ export function renderBrutalistPoster(ctx, w, h) {
   const tapeTopLimit = titleY + titleBlockH + 40;
   const tapeBottomLimit = metaY - metaPx - 60;
   const tapeInnerW = w - pad * 2 - 20;
-  const quote = state.review ? `“${state.review}”` : '';
+  const quote = state.review ? wrapQuote(state.review) : '';
   const verdictPx = Math.round(22 * fs);
   const maxQuoteLines = frame.isSquare ? 3 : 5;
   const fit = quote
-    ? fitTextBlock(ctx, quote, tapeInnerW, maxQuoteLines, Math.round((quote.length > 110 ? 46 : 58) * fs), Math.round(30 * fs), (px) => `800 ${px}px "Plus Jakarta Sans", sans-serif`)
+    // Anton: a heavy condensed poster face, so the verdict reads loud and long reviews still fit.
+    ? fitTextBlock(ctx, quote, tapeInnerW, maxQuoteLines, Math.round((quote.length > 110 ? 60 : 76) * fs), Math.round(38 * fs), (px) => punchlineFontCss(state.punchlineFont, px))
     : { px: 0, lines: [], lineHeight: 0 };
   const tapeH = fit.lines.length * fit.lineHeight + verdictPx + (fit.lines.length ? 78 : 56);
   const tapeY = Math.round(Math.max(tapeTopLimit, Math.min(tapeBottomLimit - tapeH, (tapeTopLimit + tapeBottomLimit - tapeH) / 2 + (frame.isSquare ? 0 : h * 0.04))));
@@ -148,7 +151,7 @@ export function renderBrutalistPoster(ctx, w, h) {
     let ty = tapeY + 30;
     ctx.fillStyle = onAccent;
     ctx.textAlign = 'left';
-    ctx.font = `800 ${fit.px}px "Plus Jakarta Sans", sans-serif`;
+    ctx.font = punchlineFontCss(state.punchlineFont, fit.px);
     fit.lines.forEach((line) => {
       ty += fit.lineHeight;
       ctx.fillText(line, pad + 10, ty - Math.round(fit.px * 0.2));

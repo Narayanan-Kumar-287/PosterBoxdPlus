@@ -7,7 +7,6 @@ import { renderTicketPoster } from './posters/ticket.js';
 import { renderIosGlassPoster } from './posters/ios-glass.js';
 import { renderScoreboardPoster } from './posters/scoreboard.js';
 import { renderRetroPoster } from './posters/retro.js';
-import { renderMarqueePoster } from './posters/marquee.js';
 import { renderVipPassPoster } from './posters/vip-pass.js';
 import { renderBrutalistPoster } from './posters/brutalist.js';
 import { renderContactSheetPoster } from './posters/contact-sheet.js';
@@ -35,7 +34,6 @@ export const POSTER_RENDERERS = Object.freeze({
   iosglass: renderIosGlassPoster,
   scoreboard: renderScoreboardPoster,
   retro: renderRetroPoster,
-  marquee: renderMarqueePoster,
   vippass: renderVipPassPoster,
   brutalist: renderBrutalistPoster,
   contactsheet: renderContactSheetPoster,

@@ -14,6 +14,7 @@ import {
 import { fitQuoteLines } from '../primitives.js';
 import { drawPosterQrCode } from '../qr-code.js';
 import { drawMovableGroup } from '../transforms.js';
+import { wrapQuote } from '../primitives.js';
 
 export function renderFloatingTicketPoster(ctx, w, h) {
   const bgImg = state.posterImg || state.backdropImg;
@@ -261,7 +262,7 @@ export function renderFloatingTicketPoster(ctx, w, h) {
   const activeQuote = state.review || '';
   const quoteMaxW = w - 150;
   if (activeQuote || (state.showDetailedReview && state.detailedReview)) {
-    const { px: revPx, lines: qLines } = fitQuoteLines(ctx, activeQuote ? `“${activeQuote}”` : '', quoteMaxW, { basePx: Math.round(35 * fs), maxLines: 2, extraLines: 2, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
+    const { px: revPx, lines: qLines } = fitQuoteLines(ctx, activeQuote ? wrapQuote(activeQuote) : '', quoteMaxW, { basePx: Math.round(35 * fs), maxLines: 2, extraLines: 2, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
     const detPx = Math.round(21 * fs);
     ctx.font = `400 ${detPx}px "Plus Jakarta Sans", sans-serif`;
     const dLines = getDetailedReviewLines(ctx, state.detailedReview, quoteMaxW);
@@ -292,13 +293,13 @@ export function renderFloatingTicketPoster(ctx, w, h) {
   if (state.showQrCode) {
     const qrSize = 116;
     const qrX = Math.round(cx - qrSize / 2);
-    const qrY = Math.min(botY + 6, isStory ? 1600 : h - 245);
+    const qrY = Math.min(botY + 6, isStory ? 1560 : h - 250);
     drawMovableGroup(ctx, 'qrcode', 'Review QR Code', { x: qrX, y: qrY, w: qrSize, h: qrSize }, () => {
       drawPosterQrCode(ctx, qrX, qrY, qrSize, false);
     });
   }
 
-  const stripY = isStory ? 1715 : (h - 102);
+  const stripY = isStory ? 1688 : (h - 108); // clear of the footer row below
   ctx.save();
   ctx.font = `600 ${Math.round(19 * fs)}px "JetBrains Mono", monospace`;
   ctx.fillStyle = '#9CA3AF';

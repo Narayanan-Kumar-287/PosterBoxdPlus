@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>PosterBoxd — Cinema & TV Review Poster Generator</title>
   <link rel="icon" type="image/x-icon" href="./favicon.ico">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png">
@@ -19,7 +19,7 @@
   <meta name="theme-color" content="#000000">
 
   <!-- SEO Meta -->
-  <meta name="description" content="Create stunning cinema review posters for any movie or TV series. Search TMDB, import Letterboxd reviews, pick from 22 designer poster styles, and export high-res PNGs — all free, no sign-up.">
+  <meta name="description" content="Create stunning cinema review posters for any movie or TV series. Search TMDB, import Letterboxd reviews, pick from 21 designer poster styles, and export high-res PNGs — all free, no sign-up.">
   <meta name="keywords" content="PosterBoxd, movie poster generator, Letterboxd poster, cinema review poster, film poster maker, TMDB, TV series poster, movie review art">
   <meta name="author" content="Emmanuel Mavely">
 
@@ -27,7 +27,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://emmanuelmavely.github.io/PosterBoxdPlus/">
   <meta property="og:title" content="PosterBoxd — Cinema & TV Review Poster Generator">
-  <meta property="og:description" content="Search any movie or TV series, import Letterboxd reviews, and craft beautiful cinema posters in 22 unique styles. Free and open-source.">
+  <meta property="og:description" content="Search any movie or TV series, import Letterboxd reviews, and craft beautiful cinema posters in 21 unique styles. Free and open-source.">
   <meta property="og:site_name" content="PosterBoxd">
   <meta property="og:image" content="https://emmanuelmavely.github.io/PosterBoxdPlus/assets/PosterBoxd-Banner.jpg">
   <meta property="og:image:secure_url" content="https://emmanuelmavely.github.io/PosterBoxdPlus/assets/PosterBoxd-Banner.jpg">
@@ -39,7 +39,7 @@
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="PosterBoxd — Cinema & TV Review Poster Generator">
-  <meta name="twitter:description" content="Create stunning cinema review posters for any movie or TV series. 22 premium styles, Letterboxd import, TMDB search — all free.">
+  <meta name="twitter:description" content="Create stunning cinema review posters for any movie or TV series. 21 premium styles, Letterboxd import, TMDB search — all free.">
   <meta name="twitter:image" content="https://emmanuelmavely.github.io/PosterBoxdPlus/assets/PosterBoxd-Banner.jpg">
 
   <!-- WebSite & WebApplication JSON-LD Schema -->
@@ -52,7 +52,7 @@
         "@id": "https://emmanuelmavely.github.io/PosterBoxdPlus/#website",
         "url": "https://emmanuelmavely.github.io/PosterBoxdPlus/",
         "name": "PosterBoxd",
-        "description": "Create stunning cinema review posters for any movie or TV series. Search TMDB, import Letterboxd reviews, pick from 22 designer styles, and export high-res PNGs.",
+        "description": "Create stunning cinema review posters for any movie or TV series. Search TMDB, import Letterboxd reviews, pick from 21 designer styles, and export high-res PNGs.",
         "inLanguage": "en-US",
         "author": {
           "@type": "Person",
@@ -80,7 +80,7 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Permanent+Marker&family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
   <!-- Font Awesome -->
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
   <!-- QRCode Generator for Scannable Letterboxd Review QR Codes -->
@@ -180,7 +180,7 @@
       </svg>
       <div class="flex items-center gap-1.5 hidden sm:flex">
         <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-white">PosterBoxd</span>
-        <button type="button" data-app-version class="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-lbgreen/15 text-lbgreen border border-lbgreen/30 font-bold hover:bg-lbgreen/25 transition">v1.6.0</button>
+        <button type="button" data-app-version class="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-lbgreen/15 text-lbgreen border border-lbgreen/30 font-bold hover:bg-lbgreen/25 transition">v1.7.0</button>
       </div>
     </div>
 
@@ -357,10 +357,9 @@
             <div id="interactive-stars" class="flex items-center gap-2 select-none cursor-pointer py-1" role="slider" aria-label="Star Rating"></div>
             <span id="rating-numeric-badge" class="field-value">Unrated</span>
           </div>
-          <button type="button" id="heart-toggle-btn" aria-pressed="false"
-            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/10 bg-obsidian text-gray-400 font-semibold text-xs transition hover:text-white shrink-0">
-            <i class="fa-solid fa-heart text-sm"></i>
-            <span id="heart-toggle-label" class="like-label">Like</span>
+          <button type="button" id="heart-toggle-btn" aria-pressed="false" aria-label="Like" title="Like" class="heart-toggle">
+            <i class="fa-solid fa-heart" aria-hidden="true"></i>
+            <span id="heart-toggle-label" class="sr-only">Like</span>
           </button>
         </div>
         <input id="rating-range" type="range" min="0" max="5" step="0.5" value="0" />
@@ -468,8 +467,7 @@
       </div>
       <div class="editor-actions">
         <button type="button" id="copy-poster-btn" class="editor-iconbtn" aria-label="Copy poster" title="Copy"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>
-        <button type="button" id="share-poster-btn" class="editor-iconbtn" aria-label="Share poster" title="Share"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i></button>
-        <button type="button" id="download-poster-btn" class="editor-save">Save</button>
+                <button type="button" id="download-poster-btn" class="editor-save">Save</button>
       </div>
     </header>
 
@@ -485,30 +483,32 @@
 
         <!-- STYLE -->
         <div class="editor-panel" data-editor-panel="style">
+          <div class="style-strip-wrap">
           <div id="archetype-pill-strip" class="style-strip no-scrollbar">
             <button type="button" data-archetype="floatingticket" class="arch-select-btn active" title="1. Vintage Ticket"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Vintage Ticket</span></button>
-            <button type="button" data-archetype="classic" class="arch-select-btn" title="2. Classic"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Classic</span></button>
-            <button type="button" data-archetype="editorial" class="arch-select-btn" title="3. Editorial"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Editorial</span></button>
-            <button type="button" data-archetype="polaroid" class="arch-select-btn" title="4. Polaroid"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Polaroid</span></button>
-            <button type="button" data-archetype="criterion" class="arch-select-btn" title="5. Criterion"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Criterion</span></button>
-            <button type="button" data-archetype="ticket" data-movie-only="true" class="arch-select-btn" title="6. Full Ticket"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Full Ticket</span></button>
-            <button type="button" data-archetype="iosglass" class="arch-select-btn" title="7. iOS Glass"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">iOS Glass</span></button>
-            <button type="button" data-archetype="scoreboard" class="arch-select-btn" title="8. Big Score"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Big Score</span></button>
-            <button type="button" data-archetype="retro" class="arch-select-btn" title="9. 70s Retro"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">70s Retro</span></button>
-            <button type="button" data-archetype="marquee" data-movie-only="true" class="arch-select-btn" title="10. Marquee"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Marquee</span></button>
-            <button type="button" data-archetype="vippass" class="arch-select-btn" title="11. VIP Pass"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">VIP Pass</span></button>
-            <button type="button" data-archetype="brutalist" class="arch-select-btn" title="12. Verdict Tape"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Verdict Tape</span></button>
-            <button type="button" data-archetype="contactsheet" class="arch-select-btn" title="13. Contact Sheet"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Contact Sheet</span></button>
-            <button type="button" data-archetype="glassplayer" class="arch-select-btn" title="14. Glass Player"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Glass Player</span></button>
-            <button type="button" data-archetype="receipt" class="arch-select-btn" title="15. Receipt"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Receipt</span></button>
-            <button type="button" data-archetype="swissgrid" class="arch-select-btn" title="16. Swiss Grid"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Swiss Grid</span></button>
-            <button type="button" data-archetype="billboard" class="arch-select-btn" title="17. Billboard"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Billboard</span></button>
-            <button type="button" data-archetype="archivestub" class="arch-select-btn" title="18. Archive Stub"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Archive Stub</span></button>
-            <button type="button" data-archetype="spatial" class="arch-select-btn" title="19. Spatial Window"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Spatial Window</span></button>
-            <button type="button" data-archetype="glassstack" class="arch-select-btn" title="20. Glass Stack"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Glass Stack</span></button>
-            <button type="button" data-archetype="splitspread" class="arch-select-btn" title="21. Split Spread"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Split Spread</span></button>
-            <button type="button" data-archetype="archivepass" class="arch-select-btn" title="22. Archive Pass"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Archive Pass</span></button>
+            <button type="button" data-archetype="editorial" class="arch-select-btn" title="2. Editorial"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Editorial</span></button>
+            <button type="button" data-archetype="receipt" class="arch-select-btn" title="3. Receipt"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Receipt</span></button>
+            <button type="button" data-archetype="billboard" class="arch-select-btn" title="4. Billboard"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Billboard</span></button>
+            <button type="button" data-archetype="brutalist" class="arch-select-btn" title="5. Verdict Tape"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Verdict Tape</span></button>
+            <button type="button" data-archetype="glassplayer" class="arch-select-btn" title="6. Glass Player"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Glass Player</span></button>
+            <button type="button" data-archetype="spatial" class="arch-select-btn" title="7. Spatial Window"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Spatial Window</span></button>
+            <button type="button" data-archetype="criterion" class="arch-select-btn" title="8. Criterion"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Criterion</span></button>
+            <button type="button" data-archetype="archivepass" class="arch-select-btn" title="9. Archive Pass"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Archive Pass</span></button>
+            <button type="button" data-archetype="splitspread" class="arch-select-btn" title="10. Split Spread"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Split Spread</span></button>
+            <button type="button" data-archetype="classic" class="arch-select-btn" title="11. Classic"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Classic</span></button>
+            <button type="button" data-archetype="contactsheet" class="arch-select-btn" title="12. Contact Sheet"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Contact Sheet</span></button>
+            <button type="button" data-archetype="polaroid" class="arch-select-btn" title="13. Polaroid"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Polaroid</span></button>
+            <button type="button" data-archetype="swissgrid" class="arch-select-btn" title="14. Swiss Grid"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Swiss Grid</span></button>
+            <button type="button" data-archetype="iosglass" class="arch-select-btn" title="15. iOS Glass"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">iOS Glass</span></button>
+            <button type="button" data-archetype="glassstack" class="arch-select-btn" title="16. Glass Stack"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Glass Stack</span></button>
+            <button type="button" data-archetype="archivestub" class="arch-select-btn" title="17. Archive Stub"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Archive Stub</span></button>
+            <button type="button" data-archetype="ticket" data-movie-only="true" class="arch-select-btn" title="18. Full Ticket"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Full Ticket</span></button>
+            <button type="button" data-archetype="vippass" class="arch-select-btn" title="19. VIP Pass"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">VIP Pass</span></button>
+            <button type="button" data-archetype="scoreboard" class="arch-select-btn" title="20. Big Score"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">Big Score</span></button>
+            <button type="button" data-archetype="retro" class="arch-select-btn" title="21. 70s Retro"><canvas class="style-thumb" width="4" height="4" aria-hidden="true"></canvas><span class="style-name">70s Retro</span></button>
           </div>
+          </div>
+          <button type="button" id="random-style-btn" class="random-pill" title="Pick a random style"><i class="fa-solid fa-shuffle" aria-hidden="true"></i> Random</button>
         </div>
 
         <!-- SIZE -->
@@ -530,15 +530,15 @@
         <!-- ARTWORK -->
         <div class="editor-panel hidden" data-editor-panel="artwork">
           <div class="ios-segment subtabs" role="tablist">
-            <button type="button" data-sub-target="poster" class="active">Poster <span id="poster-count-badge" class="seg-count"></span></button>
-            <button type="button" data-sub-target="backdrop">Backdrop <span id="backdrop-count-badge" class="seg-count"></span></button>
-            <button type="button" data-sub-target="logo">Title logo</button>
+            <button type="button" data-sub-target="poster" data-setting="art-poster" class="active">Poster <span id="poster-count-badge" class="seg-count"></span></button>
+            <button type="button" data-sub-target="backdrop" data-setting="art-backdrop">Backdrop <span id="backdrop-count-badge" class="seg-count"></span></button>
+            <button type="button" data-sub-target="logo" data-setting="logo">Title logo</button>
           </div>
-          <div class="subpane" data-sub="poster"><div id="poster-picker-strip" class="asset-strip"></div></div>
-          <div class="subpane hidden" data-sub="backdrop"><div id="backdrop-picker-strip" class="asset-strip"></div></div>
-          <div class="subpane hidden" data-sub="logo">
+          <div class="subpane" data-sub="poster" data-setting="art-poster"><div id="poster-picker-strip" class="asset-strip"></div></div>
+          <div class="subpane hidden" data-sub="backdrop" data-setting="art-backdrop"><div class="frame-picker" data-setting="frames" role="group" aria-label="Which frame to change"><span class="frame-picker-label">Frame</span><button type="button" data-frame="0" class="is-on">1</button><button type="button" data-frame="1">2</button><button type="button" data-frame="2">3</button><button type="button" id="frames-auto-btn" class="link-btn">Auto</button></div><div id="backdrop-picker-strip" class="asset-strip"></div></div>
+          <div class="subpane hidden" data-sub="logo" data-setting="logo">
             <div class="ios-list">
-              <label class="ios-row"><span>Use the official logo for the title</span><input type="checkbox" id="toggle-use-logo" checked /></label>
+              <label class="ios-row" data-setting="logo"><span>Use the official logo for the title</span><input type="checkbox" id="toggle-use-logo" checked /></label>
             </div>
             <div id="logo-picker-strip" class="asset-strip"></div>
           </div>
@@ -546,10 +546,12 @@
 
         <!-- COLOUR -->
         <div class="editor-panel hidden" data-editor-panel="colour">
-          <div class="panel-head"><span>Palette sampled from the artwork — tap a swatch to change it</span><button type="button" id="reextract-palette-btn" class="link-btn">Re-sample</button></div>
-          <div id="palette-swatch-bar" class="grid grid-cols-5 gap-2"></div>
+          <div class="flex flex-col gap-2" data-setting="palette">
+            <div class="panel-head"><span>Accent colour: stars, badges and highlights. Auto uses colours from the artwork.</span><button type="button" id="reextract-palette-btn" class="link-btn">Re-sample</button></div>
+            <div id="palette-swatch-bar" class="accent-picker" role="group" aria-label="Accent colour"></div>
+          </div>
           <div class="ios-list">
-            <label class="ios-row"><span>Vignette fade</span><input type="checkbox" id="chk-gradient" checked /></label>
+            <label class="ios-row" data-setting="vignette"><span>Vignette fade</span><input type="checkbox" id="chk-gradient" checked /></label>
             <label class="ios-row"><span>Film grain</span><input type="checkbox" id="chk-grain" checked /></label>
           </div>
         </div>
@@ -557,37 +559,32 @@
         <!-- ADJUST -->
         <div class="editor-panel hidden" data-editor-panel="adjust">
           <div class="adjust-chips subtabs no-scrollbar" role="tablist">
-            <button type="button" data-sub-target="brightness" class="active">Brightness</button>
-            <button type="button" data-sub-target="blur">Blur</button>
-            <button type="button" data-sub-target="artscale">Art size</button>
-            <button type="button" data-sub-target="fontscale">Text size</button>
-            <button type="button" data-sub-target="cropx">Crop X</button>
-            <button type="button" data-sub-target="cropy">Crop Y</button>
-            <button type="button" id="reset-sliders-btn" class="chip-reset">Reset all</button>
+            <button type="button" data-sub-target="brightness" data-setting="brightness" class="active" title="Brightness">Light</button>
+            <button type="button" data-sub-target="artscale" data-setting="artsize" title="Art size">Art</button>
+            <button type="button" data-sub-target="fontscale" data-setting="textsize" title="Text size">Text</button>
+            <button type="button" data-sub-target="cropx" data-setting="imagex" title="Move photo left / right" aria-label="Move photo left or right"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M7 8l-4 4 4 4"/><path d="M17 8l4 4-4 4"/></svg></button>
+            <button type="button" data-sub-target="cropy" data-setting="imagey" title="Move photo up / down" aria-label="Move photo up or down"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M8 7l4-4 4 4"/><path d="M8 17l4 4 4-4"/></svg></button>
+            <button type="button" id="reset-sliders-btn" class="chip-reset chip-reset--icon" title="Reset this style" aria-label="Reset this style to its starting look"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36"/><path d="M3 4v5h5"/></svg></button>
           </div>
-            <div class="subpane" data-sub="brightness">
+            <div class="subpane" data-sub="brightness" data-setting="brightness">
               <div class="adjust-readout"><span>Backdrop brightness</span><span class="adjust-value" id="val-brightness">55%</span></div>
               <input id="slider-brightness" type="range" min="15" max="100" value="55" />
             </div>
-            <div class="subpane hidden" data-sub="blur">
-              <div class="adjust-readout"><span>Backdrop blur</span><span class="adjust-value" id="val-blur">14px</span></div>
-              <input id="slider-blur" type="range" min="0" max="40" value="14" />
-            </div>
-            <div class="subpane hidden" data-sub="artscale">
+            <div class="subpane hidden" data-sub="artscale" data-setting="artsize">
               <div class="adjust-readout"><span>Artwork size</span><span class="adjust-value" id="val-poster-scale">1.00x</span></div>
               <input id="slider-poster-scale" type="range" min="0.65" max="1.35" step="0.05" value="1.00" />
             </div>
-            <div class="subpane hidden" data-sub="fontscale">
+            <div class="subpane hidden" data-sub="fontscale" data-setting="textsize">
               <div class="adjust-readout"><span>Text size</span><span class="adjust-value" id="val-font-scale">1.00x</span></div>
               <input id="slider-font-scale" type="range" min="0.75" max="1.35" step="0.05" value="1.00" />
             </div>
             <div id="photo-crop-container" class="contents">
-            <div class="subpane hidden" data-sub="cropx">
-              <div class="adjust-readout"><span>Photo crop — horizontal</span><span class="adjust-value" id="val-poster-offset-x">0%</span><button type="button" id="reset-photo-offsets-btn" class="link-btn">Centre</button></div>
+            <div class="subpane hidden" data-sub="cropx" data-setting="imagex">
+              <div class="adjust-readout"><span>Slide the photo left / right</span><span class="adjust-value" id="val-poster-offset-x">0%</span><button type="button" id="reset-photo-offsets-btn" class="link-btn">Centre</button></div>
               <input id="slider-poster-offset-x" type="range" min="-100" max="100" step="2" value="0" />
             </div>
-            <div class="subpane hidden" data-sub="cropy">
-              <div class="adjust-readout"><span>Photo crop — vertical</span><span class="adjust-value" id="val-poster-offset-y">0%</span></div>
+            <div class="subpane hidden" data-sub="cropy" data-setting="imagey">
+              <div class="adjust-readout"><span>Slide the photo up / down</span><span class="adjust-value" id="val-poster-offset-y">0%</span></div>
               <input id="slider-poster-offset-y" type="range" min="-100" max="100" step="2" value="0" />
             </div>
             </div>
@@ -595,14 +592,12 @@
 
         <!-- DETAILS -->
         <div class="editor-panel hidden" data-editor-panel="details">
-          <div id="marquee-mode-selector-row" class="hidden flex-col gap-1.5">
-            <span class="panel-label">Marquee title style</span>
-            <div class="ios-segment">
-              <button type="button" data-marquee-mode="normal" class="marquee-mode-btn text-gray-400">Plain text</button>
-              <button type="button" data-marquee-mode="bulb" class="marquee-mode-btn bg-amber-400/20 text-amber-300 font-bold">Bulbs</button>
-              <button type="button" data-marquee-mode="logo" class="marquee-mode-btn text-gray-400">Logo</button>
-            </div>
+          <div data-setting="punchfont">
+            <span class="panel-label">Punchline font</span>
+            <div id="punchline-font-chips" class="flex flex-wrap gap-1.5" role="group" aria-label="Punchline font"></div>
           </div>
+          <span class="panel-label">Show on poster</span>
+          <div id="poster-element-chips" class="flex flex-wrap gap-1.5"></div>
           <span class="panel-label">Footer shows</span>
           <div id="footer-choice-chips" class="flex flex-wrap gap-1.5">
             <button type="button" data-footer-element="username" class="footer-chip">@Username</button>
@@ -611,8 +606,8 @@
             <button type="button" data-footer-element="venue" class="footer-chip">Venue / Logged</button>
           </div>
           <div class="ios-list">
-            <label id="qrcode-toggle-row" class="hidden ios-row"><span>Review QR code <code id="qr-url-preview" class="text-[11px] text-lbblue">letterboxd.com/...</code></span><input type="checkbox" id="chk-qrcode" checked /></label>
-            <div class="ios-row ios-row-stack">
+            <label id="qrcode-toggle-row" class="hidden ios-row" data-setting="qr"><span>Review QR code <code id="qr-url-preview" class="text-[11px] text-lbblue">letterboxd.com/...</code></span><input type="checkbox" id="chk-qrcode" checked /></label>
+            <div class="ios-row ios-row-stack" data-setting="reviewlength">
               <div class="adjust-readout"><span>Detailed review length on poster</span>
                 <span class="flex items-center gap-1.5"><input id="input-detailed-review-limit" type="number" min="1" max="10000" step="1" value="500" aria-label="Review character limit" class="limit-input" /><span class="text-gray-400">chars</span></span>
               </div>
@@ -677,7 +672,7 @@
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="font-display font-semibold text-gray-300">PosterBoxd</span>
-        <button type="button" data-app-version class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-gray-400 hover:text-white hover:bg-white/15 transition">v1.6.0</button>
+        <button type="button" data-app-version class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-gray-400 hover:text-white hover:bg-white/15 transition">v1.7.0</button>
         <span class="text-gray-600">&bull;</span>
         <a href="https://github.com/emmanuelmavely/PosterBoxdPlus" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-white transition font-mono hover:underline inline-flex items-center gap-1">
           <i class="fa-brands fa-github text-xs"></i>
@@ -711,7 +706,7 @@
           </div>
           <div>
             <p class="text-[10px] font-mono uppercase tracking-widest text-lbgreen font-bold">Current release</p>
-            <h3 class="font-display font-bold text-lg text-white">What’s New in <span id="whats-new-version">v1.6.0</span></h3>
+            <h3 class="font-display font-bold text-lg text-white">What’s New in <span id="whats-new-version">v1.7.0</span></h3>
             <p class="text-[11px] font-mono text-gray-400">Released <span id="whats-new-date">2026-11-12</span></p>
           </div>
         </div>

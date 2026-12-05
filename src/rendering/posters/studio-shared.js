@@ -1,4 +1,6 @@
 import { state } from '../../state.js';
+import { loadCorsImage } from '../../services/media-assets.js';
+import { scheduleCanvasRender } from '../canvas-renderer.js';
 import { formatSafeDate } from '../../utils.js';
 import {
   drawImageCover,
@@ -7,6 +9,7 @@ import {
   getReadableTextColor,
   getWrappedLines
 } from '../primitives.js';
+import { wrapQuote } from '../primitives.js';
 
 // Layout frame shared by the studio-series posters: keeps content inside the
 // Instagram Story safe band at 9:16 and reserves the footer brand row.
@@ -236,7 +239,87 @@ export function drawScorePill(ctx, x, y, fs, accent, align = 'right', scale = 1)
   return { w: width, h: height };
 }
 
+// Extra images loaded on demand while drawing (headshots, more film stills).
+// `null` while loading or when it failed; the poster redraws when one arrives.
+const lazyImageCache = new Map();
+
+export function getLazyImage(url) {
+  if (!url) return null;
+  if (!lazyImageCache.has(url)) {
+    lazyImageCache.set(url, null);
+    loadCorsImage(url).then((image) => {
+      if (!image) return;
+      lazyImageCache.set(url, image);
+      scheduleCanvasRender();
+    });
+  }
+  return lazyImageCache.get(url);
+}
+
+function getPersonPhoto(name) {
+  return getLazyImage(state.peoplePhotoUrls?.[name]);
+}
+
+/**
+ * Up to `count` different film stills for multi-frame layouts: the selected backdrop first,
+ * then the next backdrops in the artwork list (posters skipped). Missing ones are null.
+ */
+/**
+ * URLs for the frames after the first: a frame picked by hand in Artwork (state.frameStills[i])
+ * wins; the others take the next wide backdrops not already used by another frame.
+ */
+export function getFilmStillUrls(count) {
+  const pool = (state.backdrops || []).filter((url) => !/\/w(185|342|500|780)\//.test(url)); // TMDB backdrops are w1280
+  const main = state.backdrops?.[state.selectedBackdropIndex];
+  const start = Math.max(0, pool.indexOf(main));
+  const picked = state.frameStills || [];
+  const used = new Set([main, ...picked.filter(Boolean)]);
+  const urls = [main];
+  let cursor = 1;
+  for (let frame = 1; frame < count; frame += 1) {
+    if (picked[frame]) { urls.push(picked[frame]); continue; }
+    let url = null;
+    while (cursor < pool.length && !url) {
+      const candidate = pool[(start + cursor) % pool.length];
+      cursor += 1;
+      if (!used.has(candidate)) url = candidate;
+    }
+    if (url) used.add(url);
+    urls.push(url);
+  }
+  return urls;
+}
+
+export function getFilmStills(count) {
+  const first = state.backdropImg || state.posterImg || null;
+  return [first, ...getFilmStillUrls(count).slice(1).map((url) => (url ? getLazyImage(url) : null))];
+}
+
+/** A person's round avatar: their TMDB headshot when there is one, otherwise their initials. */
 export function drawMonogram(ctx, cx, cy, radius, name) {
+  const photo = getPersonPhoto(name);
+  if (photo) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(40, 40, 54, 0.92)';
+    ctx.fill();
+    ctx.clip();
+    // Cover-fit, biased to the top of the frame where the face is.
+    const scale = Math.max((radius * 2) / photo.width, (radius * 2) / photo.height);
+    const dw = photo.width * scale;
+    const dh = photo.height * scale;
+    ctx.drawImage(photo, cx - dw / 2, cy - radius - (dh - radius * 2) * 0.15, dw, dh);
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
   const initials = String(name || '?').split(/\s+/).filter(Boolean).map((part) => part[0]).slice(0, 2).join('').toUpperCase();
   ctx.save();
   ctx.beginPath();
@@ -295,5 +378,5 @@ export function drawQuoteLines(ctx, quote, x, y, { font, color = '#FFFFFF', alig
 }
 
 export function getQuoteText() {
-  return state.review ? `“${state.review}”` : '';
+  return state.review ? wrapQuote(state.review) : '';
 }

@@ -2,6 +2,12 @@ import { state } from '../state.js';
 import { drawRoundedRectPath, getVividPaletteColor } from './primitives.js';
 import { POSTER_RENDERERS } from './posters.js';
 import { renderRuntime } from './runtime.js';
+import { withRenderRules } from './render-rules.js';
+
+/** Runs a style renderer under the render rules (QR per style, hidden elements, accent colour). */
+function renderWithQrRule(renderPoster, archetype, ctx, w, h) {
+  withRenderRules(archetype, () => renderPoster(ctx, w, h));
+}
 
 let renderPending = false;
 const afterRenderListeners = [];
@@ -29,7 +35,7 @@ export function renderArchetypeInto(targetCanvas, archetype, pixelHeight = 176) 
   state.archetype = archetype;
   state.hitBoxes = [];
   try {
-    renderPoster(ctx, w, h);
+    renderWithQrRule(renderPoster, archetype, ctx, w, h);
   } catch (error) {
     console.error(`Thumbnail render error for "${archetype}":`, error);
   } finally {
@@ -97,7 +103,7 @@ export function renderPosterToCanvas() {
   const renderPoster = POSTER_RENDERERS[state.archetype];
   if (renderPoster) {
     try {
-      renderPoster(ctx, targetW, targetH);
+      renderWithQrRule(renderPoster, state.archetype, ctx, targetW, targetH);
     } catch (err) {
       console.error(`Poster render error for archetype "${state.archetype}":`, err);
     }
@@ -112,6 +118,8 @@ export function renderPosterToCanvas() {
     }
     ctx.restore();
   }
+
+  drawSiteWatermark(ctx, targetW, targetH);
 
   if (state.isInteractiveEdit || state.showSafeZoneGuide) {
     drawStorySafeZoneGuides(ctx, targetW, targetH);
@@ -137,6 +145,30 @@ export function renderPosterToCanvas() {
       console.error('After-render listener failed:', error);
     }
   });
+}
+
+// posterboxd.com, faint, in the margin: below the safe zone on 9:16 stories (where nothing else is
+// drawn), at the very bottom edge on the other sizes. Ink is black or white, whichever the poster
+// is not, measured under the text.
+function drawSiteWatermark(ctx, w, h) {
+  const isStory = h === 1920;
+  const px = isStory ? 22 : 15;
+  const y = isStory ? Math.round((1765 + h) / 2) : h - Math.round(px * 1.15);
+  let light = false;
+  try {
+    const sample = ctx.getImageData(Math.round(w * 0.4), y - px, Math.round(w * 0.2), px * 2).data;
+    let sum = 0;
+    for (let i = 0; i < sample.length; i += 16) sum += sample[i] * 0.299 + sample[i + 1] * 0.587 + sample[i + 2] * 0.114;
+    light = sum / (sample.length / 16) > 150;
+  } catch { /* tainted canvas: assume dark */ }
+  ctx.save();
+  ctx.font = `600 ${px}px "JetBrains Mono", monospace`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(px * 0.18)}px`;
+  ctx.fillStyle = light ? 'rgba(0, 0, 0, 0.32)' : 'rgba(255, 255, 255, 0.3)';
+  ctx.fillText('posterboxd.com', w / 2, y);
+  ctx.restore();
 }
 
 function drawStorySafeZoneGuides(ctx, targetW, targetH) {

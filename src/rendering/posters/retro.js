@@ -11,6 +11,7 @@ import {
 } from '../primitives.js';
 import { fitQuoteLines } from '../primitives.js';
 import { drawMovableGroup } from '../transforms.js';
+import { wrapQuote } from '../primitives.js';
 
 export function renderRetroPoster(ctx, w, h) {
   ctx.fillStyle = '#18120E';
@@ -28,7 +29,7 @@ export function renderRetroPoster(ctx, w, h) {
   });
 
   const frameY = isStory ? 225 : 138;
-  const frameH = isStory ? 1490 : (h - frameY - 125);
+  const frameH = isStory ? 1455 : (h - frameY - 125); // story: frame ends at 1680, clear of the footer row
   ctx.save();
   drawRoundedRectPath(ctx, pad, frameY, innerW, frameH, 20);
   ctx.fillStyle = '#EFE6D5';
@@ -95,7 +96,7 @@ export function renderRetroPoster(ctx, w, h) {
   curY += Math.round(62 * fs);
 
   if (state.review || (state.showDetailedReview && state.detailedReview)) {
-    const { px: revPx, lines: lines } = fitQuoteLines(ctx, state.review ? `“${state.review}”` : '', artW, { basePx: Math.round(35 * fs), maxLines: 3, extraLines: 1, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
+    const { px: revPx, lines: lines } = fitQuoteLines(ctx, state.review ? wrapQuote(state.review) : '', artW, { basePx: Math.round(35 * fs), maxLines: 3, extraLines: 1, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
     ctx.fillStyle = '#1C1917';
     ctx.textAlign = 'center';
     lines.forEach((l) => {

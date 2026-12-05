@@ -307,13 +307,9 @@ function updateHeartButtonUI(isLiked) {
   if (!button || !label) return;
 
   button.setAttribute('aria-pressed', String(Boolean(isLiked)));
-  if (isLiked) {
-    button.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-lborange/50 bg-lborange/15 text-lborange font-semibold text-xs transition hover:scale-105';
-    label.textContent = 'Liked';
-  } else {
-    button.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/10 bg-obsidian text-gray-400 font-semibold text-xs transition hover:text-white';
-    label.textContent = 'Like';
-  }
+  button.setAttribute('aria-label', isLiked ? 'Liked' : 'Like');
+  button.title = isLiked ? 'Liked' : 'Like';
+  label.textContent = isLiked ? 'Liked' : 'Like';
 }
 
 /** Grows a review textarea to fit its text, so no line is cut off. */

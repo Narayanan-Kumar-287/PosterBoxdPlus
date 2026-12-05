@@ -24,7 +24,7 @@ function getStoredJson(key, fallback) {
 export const state = {
   currentView: 'home',
   hasSelectedMedia: false,
-  archetype: 'floatingticket',
+  archetype: 'floatingticket', // first style in ARCHETYPE_NAMES
   aspectRatio: '9:16',
   mediaType: 'movie',
   tmdbId: null,
@@ -77,8 +77,6 @@ export const state = {
   gradientOverlay: true,
   filmGrain: true,
   showQrCode: false,
-  marqueeBulbMode: true,
-  marqueeTitleMode: 'bulb',
   footerItems: {
     username: true,
     posterboxd: true,
@@ -86,6 +84,14 @@ export const state = {
     venue: true
   },
   isFromLetterboxd: false,
+  // Details › Show on poster: { rating, director, cast, genre, runtime, format } — false hides it.
+  posterElements: {},
+  // Colour › Accent: null = colours sampled from the artwork, or a '#RRGGBB' chosen by the user.
+  accentColor: null,
+  punchlineFont: 'anton', // Verdict Tape
+  frameStills: [], // Contact Sheet: [, frame 2 URL, frame 3 URL] chosen in Artwork; empty = automatic
+  // Cast and crew headshots by name (TMDB profile images), for styles that list people.
+  peoplePhotoUrls: {},
   isRatingLocked: false,
   letterboxdUrl: '',
   backdropBrightness: 55,
@@ -136,6 +142,9 @@ export function resetMediaState() {
   state.palette = ['#1C1B1A', '#2D2B28', '#8C857B', '#C9C2B5', '#F4EFE6'];
   state.posterOffsetX = 0;
   state.posterOffsetY = 0;
+  state.peoplePhotoUrls = {};
+  state.accentColor = null; // a new film starts with colours from its own artwork
+  state.frameStills = []; // Contact Sheet frames 2 and 3 picked by hand (URLs), per film
 }
 
 export { getStoredValue };

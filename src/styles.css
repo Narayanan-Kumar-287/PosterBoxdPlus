@@ -502,6 +502,29 @@ body.editor-open .ios-tabbar { display: none; }
   color: var(--ios-label-2) !important;
 }
 .style-strip .arch-select-btn.hidden { display: none; }
+/* The strip's ends fade to black under a blur, so cards slide in and out of view instead of being cut. */
+.style-strip-wrap { position: relative; display: flex; flex-direction: column; min-height: 0; }
+.style-strip-wrap::before, .style-strip-wrap::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 2.25rem; z-index: 2; pointer-events: none;
+  -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); transition: opacity 0.2s ease;
+}
+.style-strip-wrap.at-start::before, .style-strip-wrap.at-end::after { opacity: 0; }
+.style-strip-wrap::before {
+  left: -0.85rem; background: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent); mask-image: linear-gradient(90deg, #000 30%, transparent);
+}
+.style-strip-wrap::after {
+  right: -0.85rem; background: linear-gradient(270deg, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent);
+  -webkit-mask-image: linear-gradient(270deg, #000 30%, transparent); mask-image: linear-gradient(270deg, #000 30%, transparent);
+}
+.random-pill {
+  align-self: center; flex: none; display: inline-flex; align-items: center; gap: 0.45rem;
+  min-height: 2.2rem; padding: 0 1rem; border-radius: 999px;
+  background: var(--ios-surface-2); color: var(--ios-label); font-size: 13px; font-weight: 600;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14) inset;
+}
+.random-pill i { color: var(--ios-tint); }
+.random-pill:active { transform: scale(0.96); background: var(--ios-surface-3); }
 .style-thumb {
   display: block;
   height: 5.5rem;
@@ -514,6 +537,16 @@ body.editor-open .ios-tabbar { display: none; }
 .style-strip .arch-select-btn.active .style-thumb { box-shadow: 0 0 0 2.5px var(--ios-tint); }
 .style-strip .arch-select-btn.active { color: var(--ios-tint) !important; }
 .style-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; font-weight: 600; }
+/* Phones: the style thumbnails fill the tray's height (it is sized for the tallest tool),
+   instead of a fixed 5.5rem that left an empty band under them on tall screens.
+   --thumb-w / --thumb-h are set by sizeStyleThumbnails() in editor.js. */
+@media (max-width: 1023px) {
+  .editor-panel[data-editor-panel="style"] { padding-bottom: 0.5rem; }
+  .editor-panel[data-editor-panel="style"] .style-strip-wrap { flex: 1 1 auto; }
+  .editor-panel[data-editor-panel="style"] .style-strip { flex: 1 1 auto; min-height: 0; }
+  .style-strip .arch-select-btn { width: var(--thumb-w, 4.4rem); }
+  .style-strip .style-thumb { width: var(--thumb-w, auto); height: var(--thumb-h, 5.5rem); max-width: none; }
+}
 
 /* Segmented control */
 .ios-segment {
@@ -595,6 +628,21 @@ body.editor-open .ios-tabbar { display: none; }
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* Details › Show on poster */
+.element-chip { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.1rem; padding: 0 0.75rem; border-radius: 999px; font-size: 13px; color: #8E8E93; background: var(--ios-surface-2); border: 1px solid transparent; }
+.element-chip i { font-size: 10px; opacity: 0; width: 0; transition: width 0.15s ease, opacity 0.15s ease; }
+.element-chip.is-on { color: var(--ios-tint); background: rgba(0, 224, 84, 0.12); border-color: rgba(0, 224, 84, 0.35); font-weight: 600; }
+.element-chip.is-on i { opacity: 1; width: 0.7rem; }
+
+/* Colour › Accent */
+.accent-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.accent-option { position: relative; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.5rem; padding: 0.25rem 0.6rem 0.25rem 0.3rem; border-radius: 999px; background: var(--ios-surface-2); color: #AEAEB2; font-size: 13px; font-weight: 500; cursor: pointer; }
+.accent-option[data-accent]:not([data-accent="auto"]) { padding: 0.25rem; }
+.accent-option.is-on { box-shadow: 0 0 0 2px var(--ios-tint); color: #fff; }
+.accent-dot { width: 2rem; height: 2rem; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); display: inline-flex; align-items: center; justify-content: center; }
+.accent-dot--custom { background: var(--ios-surface); color: #AEAEB2; font-size: 12px; }
+.accent-custom-input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 
 /* Details */
 .footer-chip {
@@ -688,6 +736,15 @@ body.editor-open .ios-tabbar { display: none; }
 .field-switch input[type="checkbox"]:active::after { width: 24px; }
 .field-value-pill { margin-left: auto; }
 .field-foot { display: flex; justify-content: flex-end; font-size: 11px; color: #8E8E93; font-variant-numeric: tabular-nums; }
+
+/* Controls the current poster style doesn't use (see STYLE_SETTINGS) */
+.setting-off { display: none !important; }
+/* On phones Save opens the share sheet (Save Image, Instagram, Messages…); copying is for mouse users. */
+@media (pointer: coarse) {
+  #copy-poster-btn { display: none; }
+  /* Phones change style by swiping the poster or the style tray; the arrows covered poster content (e.g. 1:1). */
+  .stage-arrow { display: none; }
+}
 
 /* ---------- Home: Recents from the user's Letterboxd ---------- */
 .home-recents { width: 100%; margin: 0.25rem 0 1.75rem; text-align: left; display: flex; flex-direction: column; gap: 0.6rem; }
@@ -800,6 +857,8 @@ body.editor-open .ios-tabbar { display: none; }
   .editor-panels { flex: 1 1 0; height: auto; min-height: 0; }
   .editor-panel { justify-content: flex-start; gap: 0.9rem; padding: 1.1rem; }
   .style-strip { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; gap: 0.9rem 0.6rem; }
+  .style-strip-wrap::before, .style-strip-wrap::after { display: none; }
+  .random-pill { align-self: flex-start; order: -1; }
   .style-strip .arch-select-btn { width: 5.2rem; }
   .style-thumb { height: 7.5rem; }
   /* All sliders are visible at once in the inspector. */
@@ -862,3 +921,61 @@ body:not(:has(#view-home.hidden)) #app-header {
   position: relative; padding-top: 0.5rem; min-height: var(--app-header-height);
 }
 @media (max-width: 360px) { .beta-ribbon-text { display: none; } }
+
+/* ---------- v1.7.0: editor, review and search fixes (from preview) ---------- */
+/* The rating slider is full width; the browser's default 2px margin pushed it past the edge (sideways scroll). */
+#rating-range { display: block; width: 100%; margin: 0; }
+
+/* Like: just a heart beside the rating */
+.heart-toggle {
+  flex: none; width: 2.75rem; height: 2.75rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--ios-surface-2); color: #636366; font-size: 1.2rem; transition: color 0.15s ease, transform 0.15s ease;
+}
+.heart-toggle[aria-pressed="true"] { color: #FF8000; }
+.heart-toggle:active { transform: scale(0.9); }
+
+/* iOS Safari gives date inputs an intrinsic width and centred text, so the box ran past its column. */
+input[type="date"] { display: block; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; min-height: 2.6rem; }
+input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+
+/* Details › Punchline font (Verdict Tape) */
+.font-chip { min-height: 2.3rem; padding: 0 0.85rem; border-radius: 10px; background: var(--ios-surface-2); color: #D1D1D6; font-size: 17px; line-height: 1; border: 1px solid transparent; }
+.font-chip.is-on { color: #000; background: var(--ios-tint); }
+
+/* Details › Footer shows: the Letterboxd switch is locked for reviews not imported from Letterboxd */
+.footer-chip.is-frozen { opacity: 0.45; cursor: not-allowed; }
+
+/* Search: clear button in the box, and a header with a close button on the results */
+.home-search-clear { flex: none; width: 2rem; height: 2rem; margin-right: -0.4rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: #cbd5e1; background: rgba(255, 255, 255, 0.1); font-size: 0.85rem; }
+.home-search-clear.hidden { display: none; }
+.home-search-clear:active { transform: scale(0.92); }
+#home-search-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; } /* we draw our own × */
+.search-results-head { display: flex; align-items: center; justify-content: space-between; padding: 0.15rem 0.25rem 0.35rem 0.6rem; font-size: 11px; color: #8E8E93; }
+.search-results-close { width: 1.9rem; height: 1.9rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: #d1d5db; background: rgba(255, 255, 255, 0.08); }
+.search-results-close:active { transform: scale(0.92); }
+/* The box itself shows focus (brighter edge), so no ring on the text inside it */
+#home-search-input:focus, #home-search-input:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important; }
+
+/* Adjust tabs fit one row on a phone: short labels, icon tabs for photo position, icon reset */
+.adjust-chips > [data-sub-target] i { font-size: 0.95em; }
+.adjust-chips > .chip-reset--icon {
+  margin-left: auto; flex: none; width: 2.4rem; min-width: 2.4rem; padding: 0; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(0, 224, 84, 0.12); color: var(--ios-tint); font-size: 0.95rem;
+}
+
+/* Inline SVG icons (no icon font, no text symbols that phones can turn into emoji) */
+.ui-icon { width: 1.15em; height: 1.15em; display: block; flex: none; }
+.adjust-chips > [data-sub-target] .ui-icon { width: 1.25rem; height: 1.25rem; }
+.adjust-chips > [data-sub-target]:has(.ui-icon) { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; }
+.adjust-chips > .chip-reset--icon .ui-icon { width: 1.1rem; height: 1.1rem; }
+
+/* Artwork › Backdrop: Contact Sheet frame picker */
+.frame-picker { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.6rem; }
+.frame-picker-label { font-size: 12px; color: #8E8E93; margin-right: 0.15rem; }
+.frame-picker [data-frame] { width: 2.4rem; height: 2.1rem; border-radius: 10px; background: var(--ios-surface-2); color: #D1D1D6; font-size: 14px; font-weight: 600; }
+.frame-picker [data-frame].is-on { background: #fff; color: #000; }
+.frame-picker #frames-auto-btn { margin-left: auto; }
+
+/* In Move the header button is "Done" (leaves Move), shown as a quieter pill than Save */
+#download-poster-btn.is-done { background: #fff; color: #000; }

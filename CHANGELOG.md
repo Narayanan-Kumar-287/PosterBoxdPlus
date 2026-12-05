@@ -7,8 +7,46 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [v1.7.0] - 2026-12-05
+
+The editor, review and search fixes from the beta (`preview`). Home, the header and the bottom tab bar stay as they were; the redesigned Home (floating posters, For you tab, floating nav, Christmas edition) stays on preview.posterboxd.com.
+
 ### Added
-- **Try the New Beta**: a ribbon across the top of Home (dark with a green BETA tag and "Try it" link) and a footer link, both to preview.posterboxd.com. The ribbon stays pinned under the status bar and the header below no longer doubles the iPhone safe-area gap.
+- **Try the New Beta**: a ribbon across the top of Home (dark with a green BETA tag and "Try it" link) and a footer link, both to preview.posterboxd.com. The ribbon stays pinned under the status bar.
+- **Show on Poster** (Details): switch the rating, director, cast, genre, runtime and format badge on or off; remembered and saved in History.
+- **Accent Colour** (Colour): Auto (from the artwork), a sampled colour or any custom colour.
+- **Each Style Keeps Its Own Look**: brightness, art size, text size and vignette are remembered per style; Reset resets just this style.
+- **Random Style** pill under the style tray.
+- **Verdict Tape Punchline Font**: Anton, Bebas, Archivo, Marker, Syne or Serif.
+- **Choose Each Contact Sheet Frame** (Artwork › Backdrop › Frame 1 / 2 / 3, or Auto); frames never repeat an image.
+- **Cast and Crew Photos** in Spatial Window, Glass Stack and Split Spread.
+- **QR Code** in Archive Stub (barcode row) and Spatial Window (cast sidebar).
+- **posterboxd.com Watermark**, faint, in the margin of every design.
+
+### Changed
+- **Styles Ordered Best-First** (Vintage Ticket, Editorial, Receipt, Billboard, Verdict Tape, Glass Player, Spatial Window, Criterion, then the rest); the tray's ends fade where more styles continue, and thumbnails are bigger on phones.
+- **Marquee Style Removed**; History entries saved in it open in the current style.
+- **Each Style Shows Only Its Own Settings**, and Artwork shows only the images the style uses.
+- **Photo Position** works in all 21 styles (including Swiss Grid); Blur was removed (it barely changed any poster).
+- **Receipt Is All Black and White.**
+- **QR Code Only Where It Belongs** (ticket-like styles); elsewhere the layout uses the space.
+- **Like Is Just a Heart** beside the rating.
+- **One Export Button on Phones**: Save opens the share sheet; Copy shows only with a mouse.
+- **Search Ranking**: exact and starting title matches first, then TMDB relevance, films in your region's languages and a year if you add one ("Dude 2025"); up to 10 results, with their language when it isn't English.
+- **TMDB Requests** are cached for 10 minutes, shared while in flight, and time out after 15s.
+- **App Updates Arrive at Once**: the service worker loads the app's own files network-first, so a new version never mixes with an old stylesheet.
+
+### Fixed
+- **Blur and Tints Missing on iPhone**: Safari has no canvas `ctx.filter`; a fallback now draws every blur, brightness and colour filter.
+- **Saving From Move Captured the Editing Guides**: in Move the button reads "Done", and every export is drawn clean.
+- **Search Results Could Not Be Closed**: they close on a tap outside, the × in the results or Escape; an older search can no longer replace a newer one's results.
+- **Adjust Tabs Ran Off the Screen, ↕ Showed as an Emoji on iPhone**: short labels and inline SVG icons.
+- **Letterboxd Footer Switch** is locked for reviews not imported from Letterboxd.
+- **Footer Spacing** in 70s Retro, Vintage Ticket and Polaroid; **Classic** centres its content instead of leaving an empty bottom third.
+- **Doubled Quote Marks** around reviews that already started with a quote.
+- **Contact Sheet** frames showed the same still three times.
+- **Style Arrows Covering the Poster** on phones (hidden on touch screens).
+- **Watched Date Box Overflowing on iOS**, and a sideways scroll from the rating slider.
 
 ---
 

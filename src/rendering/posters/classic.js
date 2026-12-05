@@ -15,10 +15,41 @@ import {
 import { fitQuoteLines } from '../primitives.js';
 import { drawPosterQrCode } from '../qr-code.js';
 import { drawMovableGroup } from '../transforms.js';
+import { wrapQuote } from '../primitives.js';
+
+let measureContext = null;
 
 export function renderClassicPoster(ctx, w, h) {
   const bgImg = state.backdropImg || state.posterImg;
   drawProcessedBackdrop(ctx, w, h, bgImg);
+  const isStory = h === 1920;
+
+  // Lay the content out once off-screen to see where it ends, then draw it shifted down by half
+  // the space left above the footer, so a short review doesn't leave an empty bottom third.
+  if (!measureContext) measureContext = document.createElement('canvas').getContext('2d');
+  const savedHitBoxes = state.hitBoxes;
+  state.hitBoxes = [];
+  let contentEnd;
+  try {
+    contentEnd = drawClassicContent(measureContext, w, h, 0);
+  } finally {
+    state.hitBoxes = savedHitBoxes;
+  }
+  const contentLimit = isStory ? 1700 : h - 90;
+  const slack = contentLimit - contentEnd;
+  const offsetY = slack > 24 ? Math.round(slack / 2) : 0;
+  drawClassicContent(ctx, w, h, offsetY);
+
+  if (state.showQrCode) {
+    drawMovableGroup(ctx, 'qrcode', 'Review QR Code', { x: w - 168, y: isStory ? 1630 : h - 178, w: 108, h: 108 }, () => {
+      drawPosterQrCode(ctx, w - 168, isStory ? 1630 : h - 178, 108, false);
+    });
+  }
+  drawFooterBrand(ctx, w / 2, isStory ? 1755 : h - 28, false);
+}
+
+/** Draws the artwork-to-palette-bar block starting `offsetY` lower; returns where it ends. */
+function drawClassicContent(ctx, w, h, offsetY) {
 
   const isCompact = h < 1500;
   const isStory = h === 1920;
@@ -26,7 +57,7 @@ export function renderClassicPoster(ctx, w, h) {
   const posterH = Math.round((isCompact ? h * 0.38 : (isStory ? 710 : h * 0.43)) * clampedArtScale);
   const posterW = Math.round(posterH * (2 / 3));
   const posterX = Math.round((w - posterW) / 2);
-  const posterY = Math.round(isCompact ? h * 0.05 : (isStory ? 165 : h * 0.065));
+  const posterY = Math.round(isCompact ? h * 0.05 : (isStory ? 165 : h * 0.065)) + offsetY;
 
   drawMovableGroup(ctx, 'artwork', 'Poster Artwork', { x: posterX, y: posterY, w: posterW, h: posterH }, () => {
     if (state.posterImg) {
@@ -103,7 +134,7 @@ export function renderClassicPoster(ctx, w, h) {
   }
 
   if (state.review || (state.showDetailedReview && state.detailedReview)) {
-    const { px: revPx, lines: rLines } = fitQuoteLines(ctx, state.review ? `“${state.review}”` : '', maxW - 20, { basePx: Math.round(36 * fs), maxLines: 3, extraLines: 2, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
+    const { px: revPx, lines: rLines } = fitQuoteLines(ctx, state.review ? wrapQuote(state.review) : '', maxW - 20, { basePx: Math.round(36 * fs), maxLines: 3, extraLines: 2, fontFor: (px) => `italic ${px}px "Instrument Serif", serif` });
     const detPx = Math.round(23 * fs);
     ctx.font = `400 ${detPx}px "Plus Jakarta Sans", sans-serif`;
     const dLines = getDetailedReviewLines(ctx, state.detailedReview, maxW - 30);
@@ -134,7 +165,8 @@ export function renderClassicPoster(ctx, w, h) {
     curY += totalRevH + Math.round(gap * 0.85);
   }
 
-  if (state.cast && curY < (isStory ? 1640 : h - 220)) {
+  // Thresholds compare the unshifted position, so both passes make the same choices.
+  if (state.cast && curY - offsetY < (isStory ? 1640 : h - 220)) {
     const castPx = Math.round(22 * fs);
     drawMovableGroup(ctx, 'cast', 'Starring Cast', { x: pad, y: curY, w: maxW, h: castPx + 14 }, () => {
       ctx.font = `500 ${castPx}px "Plus Jakarta Sans", sans-serif`;
@@ -145,14 +177,9 @@ export function renderClassicPoster(ctx, w, h) {
     curY += castPx + Math.round(gap * 0.85);
   }
 
-  if (curY < (isStory ? 1680 : h - 140)) {
+  if (curY - offsetY < (isStory ? 1680 : h - 140)) {
     drawPaletteBar(ctx, cx, curY, 360, 16, false, false);
+    curY += 16;
   }
-
-  if (state.showQrCode) {
-    drawMovableGroup(ctx, 'qrcode', 'Review QR Code', { x: w - 168, y: isStory ? 1630 : h - 178, w: 108, h: 108 }, () => {
-      drawPosterQrCode(ctx, w - 168, isStory ? 1630 : h - 178, 108, false);
-    });
-  }
-  drawFooterBrand(ctx, w / 2, isStory ? 1755 : h - 28, false);
+  return curY;
 }
