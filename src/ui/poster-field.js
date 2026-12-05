@@ -161,7 +161,8 @@ export function renderPosterField(host, entries) {
     watchForHome.defer();
     return Promise.resolve();
   }
-  const posters = [...new Set((entries || []).map((entry) => entry.posterUrl).filter(Boolean))];
+  const seenUrls = new Set();
+  const posters = (entries || []).filter((entry) => entry.posterUrl && !seenUrls.has(entry.posterUrl) && seenUrls.add(entry.posterUrl));
   for (let i = posters.length - 1; i > 0; i -= 1) { // and a new order of posters
     const j = Math.floor(Math.random() * (i + 1));
     [posters[i], posters[j]] = [posters[j], posters[i]];
@@ -177,7 +178,13 @@ export function renderPosterField(host, entries) {
   layer.className = 'pf-layer';
   const images = [];
   cards.forEach((card, index) => {
-    const { blur, opacity } = card;
+    const { opacity } = card;
+    // Depth of field from the distance to the focal plane (z = 0, where the search box is): sharp
+    // within ±60px, softer further back, very soft close to the lens.
+    const blur = card.z > 60 ? (card.z - 60) * 0.038 : card.z < -60 ? (-card.z - 60) * 0.0055 : 0;
+    // Posters turn a little toward the centre, so the field reads as one space around the search.
+    const tilt = -((card.x - 50) / 50) * 20 + card.tilt * 0.3;
+    const tiltX = ((card.y - 50) / 50) * 16 + card.tiltX * 0.3;
     // Real 3D: each poster sits at a depth z in a scene with perspective PERSPECTIVE, seen from the
     // screen centre. Its position and size are pre-shrunk by (P - z) / P so it projects exactly onto
     // the packed layout above; turning the scene then moves near and far posters against each other.
@@ -190,74 +197,123 @@ export function renderPosterField(host, entries) {
     el.className = 'pf-card';
     el.style.cssText = [
       `left:${left.toFixed(2)}%`, `top:${top.toFixed(2)}%`, `width:${width.toFixed(1)}px`, `--z:${z.toFixed(0)}px`,
-      `--rot:${card.rot.toFixed(1)}deg`, `--tilt:${card.tilt.toFixed(1)}deg`, `--tiltx:${card.tiltX.toFixed(1)}deg`,
+      `--rot:${card.rot.toFixed(1)}deg`, `--tilt:${tilt.toFixed(1)}deg`, `--tiltx:${tiltX.toFixed(1)}deg`,
+      `transition-delay:${Math.min(900, index * 28)}ms`,
       `--dx:${card.dx.toFixed(1)}px`, `--dy:${card.dy.toFixed(1)}px`,
       `--depth:${card.depth.toFixed(3)}`,
       `--dur:${card.drift.toFixed(1)}s`, `--delay:${card.delay.toFixed(1)}s`,
       `--o:${opacity.toFixed(2)}`,
-      blur ? `filter:blur(${blur.toFixed(1)}px)` : '',
+      blur > 0.3 ? `filter:blur(${blur.toFixed(1)}px)` : '',
       `z-index:${Math.round(card.depth * 100)}`
     ].filter(Boolean).join(';');
     const img = new Image();
     img.alt = '';
     img.decoding = 'async';
     img.draggable = false;
-    img.src = posters[index % posters.length];
+    const entry = posters[index % posters.length];
+    img.src = entry.posterUrl;
+    el.dataset.entry = String(entries.indexOf(entry));
+    if (entry.title) el.title = entry.title;
     img.addEventListener('load', () => el.classList.add('is-in'), { once: true });
     el.appendChild(img);
     layer.appendChild(el);
     images.push(img);
   });
-  host.innerHTML = STARS + bokeh();
+  host.innerHTML = STARS + bokeh() + '<div class="pf-grain"></div>';
   host.appendChild(layer);
   host.classList.add('is-on');
   document.body.classList.add('has-poster-field');
   bindParallax(host, layer);
   // The sharp middle layer is what the eye sees first; wait for those (a few seconds at most).
-  return whenImagesLoad(images.filter((_, i) => !cards[i].blur), 10, 3000);
+  return whenImagesLoad(images.filter((_, i) => Math.abs(cards[i].z) <= 90), 10, 3000);
 }
 
-// The field reacts to the pointer, a finger moving on Home, and (on Android) tilting the phone:
-// near posters move more than far ones. A minute after the last input it settles back.
-let parallaxBound = false;
-let parallaxLayer = null;
+// Camera (learned from a 3D poster explorer): drag the field to orbit it, and it keeps gliding
+// after you let go (inertia), easing on a spring; the mouse steers it on hover; tilting an Android
+// phone steers it too; after a few idle seconds it sways gently by itself. Tapping a sharp poster
+// opens that diary entry's poster. The loop runs only while Home is on screen.
+let cameraBound = false;
+let cameraLayer = null;
 function bindParallax(host, layer) {
-  parallaxLayer = layer;
-  if (parallaxBound || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  parallaxBound = true;
-  let targetX = 0;
-  let targetY = 0;
-  let curX = 0;
-  let curY = 0;
+  cameraLayer = layer;
+  if (cameraBound) return;
+  cameraBound = true;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cam = { x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0 };
+  const drag = { on: false, id: null, sx: 0, sy: 0, bx: 0, by: 0, lx: 0, ly: 0, lt: 0, moved: false, t0: 0 };
+  let lastInput = performance.now();
   let raf = 0;
-  let settleTimer = 0;
-  const visible = () => document.body.dataset.view === 'home' && host.classList.contains('is-on');
-  const tick = () => {
-    curX += (targetX - curX) * 0.07;
-    curY += (targetY - curY) * 0.07;
-    parallaxLayer?.style.setProperty('--px', curX.toFixed(3));
-    parallaxLayer?.style.setProperty('--py', curY.toFixed(3));
-    raf = (Math.abs(targetX - curX) > 0.001 || Math.abs(targetY - curY) > 0.001) ? requestAnimationFrame(tick) : 0;
+  const clamp = (v) => Math.max(-1.4, Math.min(1.4, v));
+  const onHome = () => document.body.dataset.view === 'home' && host.classList.contains('is-on') && !document.hidden;
+
+  const frame = (now) => {
+    if (!onHome()) { raf = 0; return; }
+    if (!drag.on && (Math.abs(cam.vx) > 0.0004 || Math.abs(cam.vy) > 0.0004)) {
+      cam.tx = clamp(cam.tx + cam.vx);
+      cam.ty = clamp(cam.ty + cam.vy);
+      cam.vx *= 0.92;
+      cam.vy *= 0.92;
+    }
+    if (!drag.on && !reduced && now - lastInput > 3000) {
+      cam.tx += (Math.sin(now * 0.00045) * 0.22 - cam.tx) * 0.012;
+      cam.ty += (Math.cos(now * 0.00038) * 0.16 - cam.ty) * 0.012;
+    }
+    cam.x += (cam.tx - cam.x) * 0.09;
+    cam.y += (cam.ty - cam.y) * 0.09;
+    if (cameraLayer) {
+      cameraLayer.style.transform = `translate3d(${(-cam.x * 30).toFixed(2)}px, ${(-cam.y * 22).toFixed(2)}px, 0) rotateX(${(-cam.y * 8).toFixed(2)}deg) rotateY(${(cam.x * 10).toFixed(2)}deg)`;
+    }
+    raf = requestAnimationFrame(frame);
   };
-  const aim = (x, y) => {
-    if (!visible()) return;
-    targetX = Math.max(-1, Math.min(1, x));
-    targetY = Math.max(-1, Math.min(1, y));
-    if (!raf) raf = requestAnimationFrame(tick);
-    clearTimeout(settleTimer);
-    settleTimer = setTimeout(() => aim(0, 0), 60000);
-  };
-  const fromPoint = (clientX, clientY) => aim((clientX / window.innerWidth - 0.5) * 2, (clientY / window.innerHeight - 0.5) * 2);
-  window.addEventListener('pointermove', (event) => fromPoint(event.clientX, event.clientY), { passive: true });
-  window.addEventListener('pointerdown', (event) => fromPoint(event.clientX, event.clientY), { passive: true });
-  window.addEventListener('touchmove', (event) => {
-    const touch = event.touches[0];
-    if (touch) fromPoint(touch.clientX, touch.clientY);
+  const run = () => { if (!raf && onHome() && !reduced) raf = requestAnimationFrame(frame); };
+  new MutationObserver(run).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
+  document.addEventListener('visibilitychange', run);
+  run();
+
+  host.addEventListener('pointerdown', (event) => {
+    if (drag.on) return;
+    lastInput = performance.now();
+    Object.assign(drag, { on: true, id: event.pointerId, sx: event.clientX, sy: event.clientY, bx: cam.tx, by: cam.ty, lx: event.clientX, ly: event.clientY, lt: performance.now(), moved: false, t0: performance.now() });
+    cam.vx = 0;
+    cam.vy = 0;
+    run();
+  });
+  window.addEventListener('pointermove', (event) => {
+    if (!onHome()) return;
+    if (drag.on && event.pointerId === drag.id) {
+      const now = performance.now();
+      const dt = Math.max(8, now - drag.lt);
+      if (Math.hypot(event.clientX - drag.sx, event.clientY - drag.sy) > 10) drag.moved = true;
+      cam.tx = clamp(drag.bx + (event.clientX - drag.sx) / (window.innerWidth * 0.36));
+      cam.ty = clamp(drag.by + (event.clientY - drag.sy) / (window.innerHeight * 0.36));
+      cam.vx = ((event.clientX - drag.lx) / dt) * 0.03;
+      cam.vy = ((event.clientY - drag.ly) / dt) * 0.03;
+      Object.assign(drag, { lx: event.clientX, ly: event.clientY, lt: now });
+      lastInput = now;
+    } else if (!drag.on && event.pointerType === 'mouse') {
+      cam.tx = clamp((event.clientX / window.innerWidth) * 2 - 1);
+      cam.ty = clamp((event.clientY / window.innerHeight) * 2 - 1);
+      lastInput = performance.now();
+      run();
+    }
   }, { passive: true });
-  // Tilt (Android and desktop browsers fire this without asking; iOS needs a permission prompt, so
-  // it relies on touch there).
+  const release = (event) => {
+    if (!drag.on || event.pointerId !== drag.id) return;
+    drag.on = false;
+    const tapped = !drag.moved && performance.now() - drag.t0 < 500;
+    if (event.type === 'pointerup' && tapped) {
+      const card = document.elementsFromPoint(event.clientX, event.clientY).find((el) => el.classList?.contains('pf-card'));
+      const entry = card && lastEntries?.[Number(card.dataset.entry)];
+      if (entry && !card.style.filter) document.dispatchEvent(new CustomEvent('pb:open-entry', { detail: entry }));
+    }
+  };
+  window.addEventListener('pointerup', release, { passive: true });
+  window.addEventListener('pointercancel', release, { passive: true });
   window.addEventListener('deviceorientation', (event) => {
-    if (event.gamma == null || event.beta == null) return;
-    aim(event.gamma / 30, (event.beta - 45) / 30);
+    if (drag.on || event.gamma == null || event.beta == null || !onHome()) return;
+    cam.tx = clamp(event.gamma / 30);
+    cam.ty = clamp((event.beta - 45) / 30);
+    lastInput = performance.now();
+    run();
   }, { passive: true });
 }

@@ -1198,3 +1198,19 @@ html:has(body[data-view="home"]), body[data-view="home"] { overflow: hidden; ove
   transform: translate(-50%, -50%) translateZ(var(--z, 0px))
              rotateY(var(--tilt)) rotateX(var(--tiltx, 0deg)) rotate(var(--rot));
 }
+
+/* Field camera: the layer's transform is set by the camera in poster-field.js; the field takes
+   drags and taps, Home's own P and search box stay on top. */
+.pf-layer { transform: none; }
+#view-home.home-view { pointer-events: none; }
+#view-home.home-view > * { pointer-events: auto; }
+.poster-field { pointer-events: auto; touch-action: none; cursor: grab; }
+.poster-field:active { cursor: grabbing; }
+.pf-card { transition: opacity 1.2s ease; }
+.pf-card:not([style*="filter"]) { cursor: pointer; }
+.pf-card:not([style*="filter"]):hover img { box-shadow: 0 0 0 1.5px #fff, 0 0 26px rgba(255, 255, 255, 0.28), 0 18px 40px rgba(0, 0, 0, 0.7); }
+/* Film grain for a photographed look */
+.pf-grain {
+  position: absolute; inset: 0; z-index: 210; pointer-events: none; opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
