@@ -523,8 +523,8 @@
             <button type="button" data-sub-target="brightness" data-setting="brightness" class="active">Brightness</button>
             <button type="button" data-sub-target="artscale" data-setting="artsize">Art size</button>
             <button type="button" data-sub-target="fontscale" data-setting="textsize">Text size</button>
-            <button type="button" data-sub-target="cropx" data-setting="imagex">Photo position</button>
-            <button type="button" data-sub-target="cropy" data-setting="imagey">Photo position</button>
+            <button type="button" data-sub-target="cropx" data-setting="imagex">Photo ↔</button>
+            <button type="button" data-sub-target="cropy" data-setting="imagey">Photo ↕</button>
             <button type="button" id="reset-sliders-btn" class="chip-reset" title="Back to this style's starting look">Reset style</button>
           </div>
             <div class="subpane" data-sub="brightness" data-setting="brightness">
@@ -541,11 +541,11 @@
             </div>
             <div id="photo-crop-container" class="contents">
             <div class="subpane hidden" data-sub="cropx" data-setting="imagex">
-              <div class="adjust-readout"><span>Slide the photo in its frame</span><span class="adjust-value" id="val-poster-offset-x">0%</span><button type="button" id="reset-photo-offsets-btn" class="link-btn">Centre</button></div>
+              <div class="adjust-readout"><span>Slide the photo left / right</span><span class="adjust-value" id="val-poster-offset-x">0%</span><button type="button" id="reset-photo-offsets-btn" class="link-btn">Centre</button></div>
               <input id="slider-poster-offset-x" type="range" min="-100" max="100" step="2" value="0" />
             </div>
             <div class="subpane hidden" data-sub="cropy" data-setting="imagey">
-              <div class="adjust-readout"><span>Slide the photo in its frame</span><span class="adjust-value" id="val-poster-offset-y">0%</span></div>
+              <div class="adjust-readout"><span>Slide the photo up / down</span><span class="adjust-value" id="val-poster-offset-y">0%</span></div>
               <input id="slider-poster-offset-y" type="range" min="-100" max="100" step="2" value="0" />
             </div>
             </div>

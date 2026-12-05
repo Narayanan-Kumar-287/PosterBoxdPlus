@@ -16,7 +16,7 @@ import { wrapQuote } from '../primitives.js';
 
 export function renderEditorialPoster(ctx, w, h) {
   const bgImg = state.posterImg || state.backdropImg;
-  drawProcessedBackdrop(ctx, w, h, bgImg, Math.max(0, state.backdropBlur - 10), Math.min(100, state.backdropBrightness + 15));
+  drawProcessedBackdrop(ctx, w, h, bgImg, Math.max(0, state.backdropBlur - 10), Math.min(100, state.backdropBrightness + 15), { followPhotoPosition: true });
 
   const leftX = 80;
   const maxW = w - leftX * 2;

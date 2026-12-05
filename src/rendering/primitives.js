@@ -33,21 +33,22 @@ export function drawImageCover(context, image, x, y, width, height, offsetX = (s
   if (!image || !image.width || !image.height) return;
   const imageRatio = image.width / image.height;
   const boxRatio = width / height;
-  let sourceX = 0;
-  let sourceY = 0;
+  // Cover crop: the largest box of the frame's shape that fits the image.
   let sourceWidth = image.width;
   let sourceHeight = image.height;
-  if (imageRatio > boxRatio) {
-    sourceWidth = image.height * boxRatio;
-    const maxShiftX = image.width - sourceWidth;
-    // offsetX is -100 to +100 (%)
-    sourceX = Math.max(0, Math.min(maxShiftX, (maxShiftX / 2) + (offsetX / 100) * (maxShiftX / 2)));
-  } else {
-    sourceHeight = image.width / boxRatio;
-    const maxShiftY = image.height - sourceHeight;
-    // offsetY is -100 to +100 (%)
-    sourceY = Math.max(0, Math.min(maxShiftY, (maxShiftY / 2) + (offsetY / 100) * (maxShiftY / 2)));
-  }
+  if (imageRatio > boxRatio) sourceWidth = image.height * boxRatio;
+  else sourceHeight = image.width / boxRatio;
+  // Photo position: when the image's shape nearly matches the frame there is nothing to slide, so
+  // the crop zooms in as you move the slider (up to 25% at either end). This leaves room to move
+  // on both axes and leaves posters at the centred default exactly as before.
+  const zoom = 1 + 0.25 * Math.min(1, Math.max(Math.abs(offsetX), Math.abs(offsetY)) / 100);
+  sourceWidth /= zoom;
+  sourceHeight /= zoom;
+  const maxShiftX = image.width - sourceWidth;
+  const maxShiftY = image.height - sourceHeight;
+  // offsetX / offsetY run from -100 to +100 (%)
+  const sourceX = Math.max(0, Math.min(maxShiftX, (maxShiftX / 2) + (offsetX / 100) * (maxShiftX / 2)));
+  const sourceY = Math.max(0, Math.min(maxShiftY, (maxShiftY / 2) + (offsetY / 100) * (maxShiftY / 2)));
   context.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, x, y, width, height);
 }
 
@@ -561,7 +562,7 @@ export function drawPaletteBar(context, centerX, y, width, height, showHex = fal
   return height;
 }
 
-export function drawProcessedBackdrop(context, width, height, image, customBlur = null, customBrightness = null) {
+export function drawProcessedBackdrop(context, width, height, image, customBlur = null, customBrightness = null, { followPhotoPosition = false } = {}) {
   const blur = customBlur !== null ? customBlur : state.backdropBlur;
   const brightness = customBrightness !== null ? customBrightness : state.backdropBrightness;
   context.save();
@@ -570,7 +571,10 @@ export function drawProcessedBackdrop(context, width, height, image, customBlur 
   if (image) {
     const bleed = blur * 2.5;
     context.filter = `blur(${blur}px) brightness(${brightness}%)`;
-    drawImageCover(context, image, -bleed, -bleed, width + bleed * 2, height + bleed * 2, 0, 0);
+    // Most styles use this as a soft background that stays put; a style whose main photo is the
+    // full-bleed background (Editorial) lets Photo position move it.
+    const [ox, oy] = followPhotoPosition ? [state.posterOffsetX || 0, state.posterOffsetY || 0] : [0, 0];
+    drawImageCover(context, image, -bleed, -bleed, width + bleed * 2, height + bleed * 2, ox, oy);
     context.filter = 'none';
   }
   if (state.tintBackdropWithPalette && state.palette[0]) {
