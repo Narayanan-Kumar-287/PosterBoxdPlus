@@ -177,8 +177,13 @@ test('For you › Recents from @username: a typo keeps the form, a real profile 
     await page.click('#recents-connect-form button[type=submit]');
     await page.waitForSelector('.recent-card');
     assert.equal(await page.locator('.recent-card').count(), 3);
-    // With a profile set, Home's background shows the diary's posters.
-    assert.ok(await page.locator('#home-poster-field .pf-card').count() > 0, 'profile set: Home gets floating posters');
+    // With a profile set, Home's background shows the diary's posters (laid out when Home is shown).
+    await page.click('[data-nav-target=home]');
+    await page.waitForSelector('#home-poster-field .pf-card', { state: 'attached' });
+    const boxes = await page.$$eval('#home-poster-field .pf-card', (cards) => cards.map((c) => c.getBoundingClientRect().toJSON()));
+    const search = await page.$eval('#view-home .home-search-block', (el) => el.getBoundingClientRect().toJSON());
+    assert.ok(boxes.every((b) => b.bottom <= search.top || b.top >= search.bottom), 'no poster covers the search box');
+    await page.click('[data-nav-target=foryou]');
     assert.equal((await page.innerText('#recents-handle')).trim(), 'from @testuser');
     assert.equal(await page.evaluate(() => localStorage.getItem('posterboxd_letterboxd_profile')), 'testuser');
     assert.ok(await horizontalOverflow(page) <= 0, 'the recents row must scroll inside itself, not the page');
