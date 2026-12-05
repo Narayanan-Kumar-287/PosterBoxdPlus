@@ -293,6 +293,27 @@ export function initSearch() {
     if (homeInput.value.trim() && homeResults?.querySelector('[data-sel-id]')) homeResults.classList.remove('hidden');
   });
 
+  // Search mode on Home: while typing (keyboard up) or while results are open, the P steps aside
+  // and the search box moves to the top, so neither it nor the results end up behind the keyboard.
+  let typing = false;
+  const syncSearchMode = () => {
+    const on = typing || Boolean(homeResults && !homeResults.classList.contains('hidden'));
+    document.body.classList.toggle('is-searching', on);
+    document.body.classList.toggle('is-typing', typing);
+    // Fit the results into what is visible above the keyboard.
+    const vv = window.visualViewport;
+    if (on && homeResults && vv) {
+      const top = homeResults.getBoundingClientRect().top;
+      homeResults.style.maxHeight = `${Math.max(160, vv.height + vv.offsetTop - top - 12)}px`;
+    } else if (homeResults) {
+      homeResults.style.maxHeight = '';
+    }
+  };
+  homeInput?.addEventListener('focus', () => { typing = true; syncSearchMode(); });
+  homeInput?.addEventListener('blur', () => { typing = false; setTimeout(syncSearchMode, 120); });
+  if (homeResults) new MutationObserver(syncSearchMode).observe(homeResults, { attributes: true, attributeFilter: ['class'] });
+  window.visualViewport?.addEventListener('resize', syncSearchMode);
+
   document.querySelectorAll('.demo-chip').forEach(btn => {
     btn.addEventListener('click', () => loadDemoPreset(btn.dataset.demo, true));
   });

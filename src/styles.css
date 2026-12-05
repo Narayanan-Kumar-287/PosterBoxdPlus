@@ -1302,3 +1302,14 @@ body:not(.has-poster-field) .home-field-hint { display: none; }
 .pf-card, .pf-card:not([style*="filter"]) { cursor: inherit; }
 .pf-card:not([style*="filter"]):hover img { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 20px 50px rgba(0, 0, 0, 0.86); filter: none; }
 .pf-card:not([style*="filter"]):hover .pf-tint { opacity: 1; }
+
+/* Search mode: the keyboard is up or results are open. The P steps aside and the search box sits at
+   the top, so it and the results stay above the keyboard; it returns to the centre afterwards. */
+#view-home.home-view { transition: padding-top 0.3s ease; }
+.home-mark { transition: opacity 0.25s ease, transform 0.3s ease, max-height 0.3s ease, margin 0.3s ease; max-height: 12rem; overflow: hidden; }
+body.is-searching #view-home.home-view { justify-content: flex-start; padding-top: max(1rem, calc(env(safe-area-inset-top) + 0.75rem)) !important; }
+body.is-searching .home-mark { opacity: 0; transform: scale(0.6); max-height: 0; margin-bottom: 0; pointer-events: none; }
+body.is-searching #home-search-results { overscroll-behavior: contain; }
+@media (max-width: 1023px) {
+  body.is-typing #mobile-bottom-nav { display: none !important; } /* don't ride on top of the keyboard */
+}
