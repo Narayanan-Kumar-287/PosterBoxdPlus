@@ -6,21 +6,11 @@ import { showToast } from './toast.js';
 import { api, isSocialEnabled } from '../social/api.js';
 import { h, icon, avatar } from '../social/dom.js';
 import { openAuthDialog } from '../social/auth-dialog.js';
+import { captureRecipe } from '../social/poster-recipe.js';
 
-// The social Worker stores posters in D1 and accepts up to 1.9 MB: step the JPEG quality
-// down until the poster fits (film grain can make a 9:16 poster large at 0.9).
-const MAX_POST_BYTES = 1900 * 1000;
-const JPEG_QUALITIES = [0.9, 0.82, 0.74, 0.65, 0.55];
-const toJpeg = (canvas, quality) => new Promise((resolve) => canvasToCleanBlob(canvas, resolve, 'image/jpeg', quality));
-
-async function renderJpeg(canvas) {
-  let blob = null;
-  for (const quality of JPEG_QUALITIES) {
-    blob = await toJpeg(canvas, quality);
-    if (!blob || blob.size <= MAX_POST_BYTES) return blob;
-  }
-  return null;
-}
+// A post uploads the poster's recipe (src/social/poster-recipe.js), not an image; this JPEG
+// is only the preview in the Post dialog and never leaves the device.
+const renderPreview = (canvas) => new Promise((resolve) => canvasToCleanBlob(canvas, resolve, 'image/jpeg', 0.8));
 
 export function initShareToCommunity() {
   if (!isSocialEnabled()) return;
@@ -38,24 +28,25 @@ export function initShareToCommunity() {
       user = await openAuthDialog({ reason: 'Sign in or create an account to share this poster with the community.' });
       if (!user) return;
     }
-    const blob = await renderJpeg(canvas);
-    if (!blob) {
-      showToast('Could not render the poster — try a different artwork', true);
+    if (!state.posters?.[state.selectedPosterIndex] && !state.backdrops?.[state.selectedBackdropIndex]) {
+      showToast('Pick a film with artwork before posting', true);
       return;
     }
-    openPostDialog(user, blob, canvas);
+    const recipe = captureRecipe();
+    const blob = await renderPreview(canvas);
+    openPostDialog(user, blob, canvas, recipe);
   });
 }
 
-function openPostDialog(user, blob, canvas) {
-  const previewUrl = URL.createObjectURL(blob);
+function openPostDialog(user, blob, canvas, recipe) {
+  const previewUrl = blob ? URL.createObjectURL(blob) : '';
   const caption = h('textarea', { class: 'pbx-input', rows: 3, maxlength: 500, placeholder: 'Say something about it (optional)', 'aria-label': 'Caption' });
   const error = h('p', { class: 'pbx-error hidden', role: 'alert' });
   const submit = h('button', { type: 'submit', class: 'pbx-btn pbx-btn--primary' }, icon('paper-plane'), ' Post');
 
   const close = () => {
     overlay.remove();
-    URL.revokeObjectURL(previewUrl);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
     document.removeEventListener('keydown', onKey);
   };
   const onKey = (event) => { if (event.key === 'Escape') close(); };
@@ -67,7 +58,7 @@ function openPostDialog(user, blob, canvas) {
       submit.disabled = true;
       error.classList.add('hidden');
       try {
-        const post = await api.createPost(blob, {
+        const post = await api.createPost(recipe, {
           title: state.title,
           year: state.year,
           mediaType: state.mediaType,

@@ -242,18 +242,25 @@ export function drawScorePill(ctx, x, y, fs, accent, align = 'right', scale = 1)
 // Extra images loaded on demand while drawing (headshots, more film stills).
 // `null` while loading or when it failed; the poster redraws when one arrives.
 const lazyImageCache = new Map();
+const lazyImageLoads = new Set();
 
 export function getLazyImage(url) {
   if (!url) return null;
   if (!lazyImageCache.has(url)) {
     lazyImageCache.set(url, null);
-    loadCorsImage(url).then((image) => {
+    const load = loadCorsImage(url).then((image) => {
       if (!image) return;
       lazyImageCache.set(url, image);
       scheduleCanvasRender();
-    });
+    }).finally(() => lazyImageLoads.delete(load));
+    lazyImageLoads.add(load);
   }
   return lazyImageCache.get(url);
+}
+
+/** Resolves once every image a draw asked for has loaded or failed (Community posts draw twice). */
+export async function lazyImagesSettled() {
+  while (lazyImageLoads.size) await Promise.allSettled([...lazyImageLoads]);
 }
 
 function getPersonPhoto(name) {

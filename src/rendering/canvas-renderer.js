@@ -73,6 +73,37 @@ function syncStageChrome(ratioKey, targetW, targetH) {
   if (readout && readout.textContent !== text) readout.textContent = text;
 }
 
+/**
+ * Draws the poster for the current state into `ctx` at w×h: the style, film grain and the
+ * site watermark, without editor guides. Shared by the editor's canvas and by Community posts,
+ * which are drawn from a saved recipe (src/social/poster-recipe.js).
+ */
+export function drawPosterFrame(ctx, w, h) {
+  ctx.clearRect(0, 0, w, h);
+  state.hitBoxes = [];
+
+  const renderPoster = POSTER_RENDERERS[state.archetype];
+  if (renderPoster) {
+    try {
+      renderWithQrRule(renderPoster, state.archetype, ctx, w, h);
+    } catch (err) {
+      console.error(`Poster render error for archetype "${state.archetype}":`, err);
+    }
+  }
+
+  if (state.filmGrain && renderRuntime.grainPatternCanvas) {
+    ctx.save();
+    const pattern = ctx.createPattern(renderRuntime.grainPatternCanvas, 'repeat');
+    if (pattern) {
+      ctx.fillStyle = pattern;
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.restore();
+  }
+
+  drawSiteWatermark(ctx, w, h);
+}
+
 export function scheduleCanvasRender() {
   if (renderPending) return;
   renderPending = true;
@@ -97,29 +128,7 @@ export function renderPosterToCanvas() {
   syncStageChrome(ratioKey, targetW, targetH);
 
   const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, targetW, targetH);
-  state.hitBoxes = [];
-
-  const renderPoster = POSTER_RENDERERS[state.archetype];
-  if (renderPoster) {
-    try {
-      renderWithQrRule(renderPoster, state.archetype, ctx, targetW, targetH);
-    } catch (err) {
-      console.error(`Poster render error for archetype "${state.archetype}":`, err);
-    }
-  }
-
-  if (state.filmGrain && renderRuntime.grainPatternCanvas) {
-    ctx.save();
-    const pattern = ctx.createPattern(renderRuntime.grainPatternCanvas, 'repeat');
-    if (pattern) {
-      ctx.fillStyle = pattern;
-      ctx.fillRect(0, 0, targetW, targetH);
-    }
-    ctx.restore();
-  }
-
-  drawSiteWatermark(ctx, targetW, targetH);
+  drawPosterFrame(ctx, targetW, targetH);
 
   if (state.isInteractiveEdit || state.showSafeZoneGuide) {
     drawStorySafeZoneGuides(ctx, targetW, targetH);

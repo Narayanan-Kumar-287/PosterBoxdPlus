@@ -30,6 +30,11 @@
 .pbx-card { background: #1C1C1E; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 1.25rem; overflow: hidden; }
 .pbx-poster { position: relative; background: #111; overflow: hidden; max-height: 80vh; }
 .pbx-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* A recipe poster still being drawn: a soft shimmer instead of a broken image. */
+.pbx-poster img.pbx-drawing { background: linear-gradient(110deg, #141414 30%, #222 50%, #141414 70%) 0 0 / 300% 100%; animation: pbx-shimmer 1.4s linear infinite; }
+.pbx-poster img.pbx-drawing { color: transparent; } /* hide alt text until drawn */
+@keyframes pbx-shimmer { to { background-position: -150% 0; } }
+@media (prefers-reduced-motion: reduce) { .pbx-poster img.pbx-drawing { animation: none; } }
 .pbx-action { display: inline-flex; align-items: center; gap: 0.4rem; height: 2.25rem; padding: 0 0.6rem; border-radius: 9999px; font-size: 0.8125rem; color: #9ca3af; }
 .pbx-action:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
 .pbx-action.is-liked { color: #FF8000; }

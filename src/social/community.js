@@ -2,6 +2,7 @@
 import { api, isSocialEnabled } from './api.js';
 import { h, icon, avatar, timeAgo, stars } from './dom.js';
 import { openAuthDialog } from './auth-dialog.js';
+import { postImage, downloadPostImage } from './poster-image.js';
 
 const main = document.getElementById('community-main');
 const accountSlot = document.getElementById('community-account');
@@ -105,7 +106,7 @@ function postCard(post) {
         userLink(post.author, 'font-semibold text-sm text-white hover:underline'),
         h('div', { class: 'text-[11px] text-gray-500' }, `@${post.author.handle} · ${timeAgo(post.createdAt)}`))),
     link(`#/p/${post.id}`, { class: 'block pbx-poster', style: `aspect-ratio:${post.width}/${post.height}`, 'aria-label': `Open poster for ${post.film.title}` },
-      h('img', { src: post.imageUrl, alt: `${post.film.title} review poster by @${post.author.handle}`, loading: 'lazy', decoding: 'async' })),
+      postImage(post, { width: 720, alt: `${post.film.title} review poster by @${post.author.handle}` })),
     h('div', { class: 'px-3 pt-2.5 pb-3 space-y-1.5' },
       filmLine(post),
       post.caption ? h('p', { class: 'text-sm text-gray-300 line-clamp-3 whitespace-pre-line', text: post.caption }) : null,
@@ -207,7 +208,7 @@ async function postView(id) {
 
   return h('div', { class: 'pbx-detail' },
     h('div', { class: 'pbx-poster pbx-detail-poster', style: `aspect-ratio:${post.width}/${post.height}` },
-      h('img', { src: post.imageUrl, alt: `${post.film.title} review poster by @${post.author.handle}` })),
+      postImage(post, { width: 1080, eager: true, alt: `${post.film.title} review poster by @${post.author.handle}` })),
     h('section', { class: 'space-y-4 min-w-0' },
       h('div', { class: 'flex items-center gap-3' },
         link(`#/u/${post.author.handle}`, { 'aria-hidden': 'true', tabindex: '-1' }, avatar(post.author, 44)),
@@ -217,7 +218,10 @@ async function postView(id) {
       post.review ? h('blockquote', { class: 'pbx-quote', text: post.review }) : null,
       h('div', { class: 'flex items-center gap-1 -ml-2 flex-wrap' },
         likeButton(post),
-        link(post.imageUrl, { class: 'pbx-action', download: `posterboxd-${post.id}.jpg`, 'aria-label': 'Download poster' }, icon('download')),
+        h('button', {
+          type: 'button', class: 'pbx-action', 'aria-label': 'Download poster',
+          onclick: () => downloadPostImage(post).catch((error) => toast(error.message, true))
+        }, icon('download')),
         navigator.share ? h('button', {
           type: 'button', class: 'pbx-action', 'aria-label': 'Share',
           onclick: () => navigator.share({ title: document.title, url: location.href }).catch(() => {})

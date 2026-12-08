@@ -86,7 +86,20 @@ test('studio → sign up → post → like and comment in the community', async 
       const img = document.querySelector('.pbx-detail img');
       return img && img.complete && img.naturalWidth > 100;
     }, null, { timeout: 10000 }).then(() => true, () => false);
-    assert.ok(imageOk, 'poster image loads from D1');
+    assert.ok(imageOk, 'poster is drawn from its recipe');
+    assert.ok((await page.getAttribute('.pbx-detail img', 'src')).startsWith('blob:'), 'post page shows the drawn recipe, not a stored image');
+    const stored = await page.evaluate(async () => (await (await fetch(`/api/posts/${location.hash.split('/p/')[1]}`)).json()).post);
+    assert.equal(stored.imageUrl, null, 'no image is stored for a recipe post');
+    assert.equal(stored.recipe.title, 'Test Film');
+    assert.ok(JSON.stringify(stored.recipe).length < 24 * 1024, 'recipe stays small');
+
+    // The Worker refuses recipes whose images point anywhere but TMDB or Letterboxd.
+    const refused = await page.evaluate(async (recipe) => {
+      const response = await fetch('/api/posts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ recipe, meta: {} }) });
+      return { status: response.status, error: (await response.json()).error };
+    }, { ...stored.recipe, posterUrl: 'https://evil.example/track.png' });
+    assert.equal(refused.status, 400);
+    assert.match(refused.error, /posterUrl/);
 
     await page.getByRole('button', { name: 'Like' }).click();
     await page.getByRole('button', { name: 'Unlike' }).waitFor();
@@ -99,6 +112,7 @@ test('studio → sign up → post → like and comment in the community', async 
     await page.goto(`${BASE}/community.html#/`);
     await page.waitForSelector('.pbx-card');
     assert.ok((await page.textContent('.pbx-grid')).includes(`@${handle}`));
+    await page.waitForFunction(() => document.querySelector('.pbx-card img')?.src.startsWith('blob:'), null, { timeout: 15000 });
     await shot(page, '4-feed-mobile');
     await page.goto(`${BASE}/community.html#/film/movie/4242`);
     await page.waitForSelector('.pbx-card');
@@ -121,6 +135,11 @@ test('desktop feed lays out in a grid', async () => {
   try {
     await page.goto(`${BASE}/community.html#/`);
     await page.waitForSelector('.pbx-card');
+    await page.waitForFunction(() => !document.querySelector('.pbx-card img.pbx-drawing'), null, { timeout: 30000 });
+    const onScreen = await page.evaluate(() => Array.from(document.querySelectorAll('.pbx-card img'))
+      .filter((img) => img.getBoundingClientRect().top < innerHeight)
+      .map((img) => img.complete && img.naturalWidth > 1));
+    assert.ok(onScreen.length > 0 && onScreen.every(Boolean), 'every poster on screen is drawn');
     await shot(page, '6-feed-desktop');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0);
     assert.deepEqual(errors, []);

@@ -61,12 +61,8 @@ export const api = {
   feed: (scope, cursor) => request('GET', withCursor(`/api/feed?scope=${enc(scope)}`, cursor)),
   post: (id) => request('GET', `/api/posts/${enc(id)}`).then((d) => d.post),
   deletePost: (id) => request('DELETE', `/api/posts/${enc(id)}`),
-  createPost: (imageBlob, meta) => {
-    const form = new FormData();
-    form.append('image', imageBlob, 'poster.jpg');
-    form.append('meta', JSON.stringify(meta));
-    return request('POST', '/api/posts', form).then((d) => d.post);
-  },
+  // A post is the poster's recipe (see poster-recipe.js) plus its film details and caption.
+  createPost: (recipe, meta) => request('POST', '/api/posts', { recipe, meta }).then((d) => d.post),
   like: (id, liked) => request(liked ? 'POST' : 'DELETE', `/api/posts/${enc(id)}/like`),
   comments: (id) => request('GET', `/api/posts/${enc(id)}/comments`).then((d) => d.comments),
   addComment: (id, body) => request('POST', `/api/posts/${enc(id)}/comments`, { body }).then((d) => d.comment),

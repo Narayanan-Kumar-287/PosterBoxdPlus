@@ -4,13 +4,11 @@ import {
   hashPassword, verifyPassword, createSession, destroySession, getSessionUser, requireUser,
   sessionCookie, rateLimit
 } from './auth.js';
+import { validateRecipe, MAX_RECIPE_BYTES } from './recipe.js';
 
 const HANDLE_RE = /^[a-zA-Z0-9_]{3,20}$/;
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 const RESERVED_HANDLES = new Set(['admin', 'api', 'media', 'community', 'login', 'signup', 'settings', 'posterboxd', 'support', 'help']);
-// Poster images are stored in D1, which caps a value at 2 MB.
-const MAX_IMAGE_BYTES = 1900 * 1000;
-const TOO_LARGE = 'Poster image is too large (1.9 MB max)';
 const PAGE_SIZE = 20;
 
 // ---------------------------------------------------------------------------
@@ -34,7 +32,9 @@ const POST_SELECT = `
 const serialisePost = (row) => ({
   id: row.id,
   author: { handle: row.handle, displayName: row.display_name },
-  imageUrl: `/media/${row.image_key}`,
+  // Recipe posts are drawn by the browser; posts from before recipes keep a stored image.
+  recipe: row.recipe ? JSON.parse(row.recipe) : null,
+  imageUrl: row.image_key ? `/media/${row.image_key}` : null,
   width: row.width,
   height: row.height,
   film: {
@@ -166,69 +166,32 @@ async function deleteMe(request, env) {
 // ---------------------------------------------------------------------------
 // Posts
 
-function sniffImageType(bytes) {
-  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return { type: 'image/png', ext: 'png' };
-  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return { type: 'image/jpeg', ext: 'jpg' };
-  if (String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP') return { type: 'image/webp', ext: 'webp' };
-  return null;
-}
-
-const clampInt = (value, min, max) => {
-  const number = Math.round(Number(value));
-  return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : min;
-};
-
 async function createPost(request, env) {
   const user = await requireUser(env, request);
   await rateLimit(env, `post:${user.id}`, 30, 3600);
 
-  const declaredLength = Number(request.headers.get('Content-Length') || 0);
-  if (declaredLength > MAX_IMAGE_BYTES + 64 * 1024) throw new HttpError(413, TOO_LARGE);
-
-  let form;
-  try {
-    form = await request.formData();
-  } catch {
-    throw new HttpError(400, 'Expected multipart form data');
-  }
-  const image = form.get('image');
-  if (!image || typeof image === 'string') throw new HttpError(400, 'Attach the poster image');
-  if (image.size > MAX_IMAGE_BYTES) throw new HttpError(413, TOO_LARGE);
-  const bytes = new Uint8Array(await image.arrayBuffer());
-  const kind = sniffImageType(bytes);
-  if (!kind) throw new HttpError(415, 'Poster must be a PNG, JPEG or WebP image');
-
-  let meta = {};
-  try {
-    meta = JSON.parse(String(form.get('meta') || '{}')) || {};
-  } catch {
-    throw new HttpError(400, 'Poster details are not valid JSON');
-  }
+  // A post is the poster's recipe (drawn by browsers from TMDB artwork) plus its film details.
+  const body = await readJson(request, MAX_RECIPE_BYTES + 8 * 1024);
+  const recipe = validateRecipe(body.recipe);
+  const meta = body.meta && typeof body.meta === 'object' ? body.meta : {};
 
   const id = newId();
-  const imageKey = `posters/${user.id}/${id}.${kind.ext}`;
   const mediaType = meta.mediaType === 'tv' ? 'tv' : 'movie';
   const tmdbId = Number.isInteger(Number(meta.tmdbId)) && Number(meta.tmdbId) > 0 ? Number(meta.tmdbId) : null;
   const rating = Number(meta.rating);
 
-  // One batch is one transaction: the post and its image are saved together or not at all.
-  await env.DB.batch([
-    env.DB.prepare(
-      `INSERT INTO posts (id, user_id, image_key, width, height, media_type, tmdb_id, title, year, rating, liked_film, review, caption, archetype, created_at)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)`
-    ).bind(
-      id, user.id, imageKey,
-      clampInt(meta.width, 1, 4000), clampInt(meta.height, 1, 4000),
-      mediaType, tmdbId,
-      cleanText(meta.title, 200), cleanText(meta.year, 10),
-      Number.isFinite(rating) && rating >= 0 && rating <= 5 ? Math.round(rating * 2) / 2 : null,
-      meta.likedFilm ? 1 : 0,
-      cleanText(meta.review, 2000), cleanText(meta.caption, 500), cleanText(meta.archetype, 40),
-      now()
-    ),
-    env.DB.prepare('INSERT INTO post_images (image_key, post_id, content_type, bytes) VALUES (?1, ?2, ?3, ?4)')
-      .bind(imageKey, id, kind.type, bytes)
-  ]);
+  await env.DB.prepare(
+    `INSERT INTO posts (id, user_id, image_key, recipe, width, height, media_type, tmdb_id, title, year, rating, liked_film, review, caption, archetype, created_at)
+     VALUES (?1, ?2, '', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)`
+  ).bind(
+    id, user.id, recipe.text, recipe.width, recipe.height,
+    mediaType, tmdbId,
+    cleanText(meta.title, 200), cleanText(meta.year, 10),
+    Number.isFinite(rating) && rating >= 0 && rating <= 5 ? Math.round(rating * 2) / 2 : null,
+    meta.likedFilm ? 1 : 0,
+    cleanText(meta.review, 2000), cleanText(meta.caption, 500), cleanText(body.recipe.archetype, 40),
+    now()
+  ).run();
   return json({ post: serialisePost(await getPostRow(env, user.id, id)) }, 201);
 }
 

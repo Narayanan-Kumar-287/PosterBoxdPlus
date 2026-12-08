@@ -9,7 +9,7 @@ One Cloudflare Worker serves everything from a single origin:
 | Static app (`index.html`, `community.html`, `src/`) | Workers static assets | The existing buildless studio, unchanged, plus the community page |
 | `/api/*` social API | Worker (`social/src/`) | Accounts, sessions, posts, follows, likes, comments |
 | Database | D1 (SQLite) | `social/migrations/` |
-| Poster images | D1 (`post_images` table) | JPEG bytes per post, served from `/media/posters/<user>/<post>.jpg` with year-long immutable cache headers (browser + edge cache) |
+| Posters | D1 (`posts.recipe`) | A **recipe** per post: the settings that draw it (style, size, text, rating, colours, Move & Resize offsets) and the TMDB artwork URLs, about 3 KB. Browsers redraw it with the studio's renderers (`src/social/poster-recipe.js`) when the card scrolls into view and keep the result in Cache Storage. Posts made before recipes keep their JPEG in `post_images`, served from `/media/...`. |
 | `/api/tmdb`, `/api/letterboxd` | same Worker | Reuses the proxy in `worker/` |
 
 Because the page and the API share an origin, sign-in is an `HttpOnly`, `SameSite=Lax` cookie: no tokens in JavaScript. The studio shows a **Post** button and a **Community** link only when this Worker serves it; the GitHub Pages site stays as it is.
@@ -23,7 +23,7 @@ Because the page and the API share an origin, sign-in is an `HttpOnly`, `SameSit
 - Profiles with bio and Letterboxd link, follower/following lists, people search
 - Film pages: every poster shared for a TMDB title (`#/film/movie/<id>`)
 - Settings: edit profile, sign out, delete account (removes posts, images, likes, comments, follows)
-- Protections: same-origin check on every write (CSRF), sign-up/login/post/comment throttles kept in D1, image type sniffing and a 1.9 MB cap (D1 stores a value of up to 2 MB; the editor lowers JPEG quality until a poster fits), all user text rendered as text only
+- Protections: same-origin check on every write (CSRF), sign-up/login/post/comment throttles kept in D1, recipes capped at 24 KB whose images may only come from `image.tmdb.org` or `a.ltrbxd.com` (`social/src/recipe.js`), so a post cannot make viewers' browsers load anything else, all user text rendered as text only
 
 ## Deploy
 
