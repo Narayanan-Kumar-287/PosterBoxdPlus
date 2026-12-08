@@ -13,8 +13,7 @@ run_worker_first = true
 [[d1_databases]]
 binding = "DB"
 database_name = "posterboxd-social"
-# Replace with the id printed by `npx wrangler d1 create posterboxd-social`.
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "ee471492-6e52-4ca3-bedd-621cfb12d4d2"
 migrations_dir = "migrations"
 
 [[r2_buckets]]
