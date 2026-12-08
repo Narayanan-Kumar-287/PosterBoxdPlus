@@ -29,6 +29,7 @@ For live TMDB data on localhost, put `TMDB_API_KEY=...` in the git-ignored `.env
 - `src/ui/editor.js`: iOS-style editor shell (tool tabs, sub-tabs, style thumbnails, swipe).
 - `src/ui/`: UI controller modules for search, design sliders, review form, asset pickers, and export.
 - `worker/`: Cloudflare Worker: `/api/tmdb` (TMDB proxy) and `/api/letterboxd` (review pages and boxd.it links only) and `/api/letterboxd/rss` (a profile's RSS feed, for Home's Recents), see `worker/letterboxd.js`. Deploy with `cd worker && npx wrangler deploy`.
+- `social/` + `community.html` + `src/social/`: PosterBoxd Social, a Cloudflare Worker (D1 database, R2 poster images) serving the whole app plus `/api/*` (accounts, posts, follows, likes, comments). `src/ui/share-to-community.js` adds the editor's Post button, shown only when `window.__POSTERBOXD_SOCIAL__` is set by that Worker. Render user content with `textContent` only (`src/social/dom.js`). See `social/README.md`; local run: `cd social && npm run db:migrate:local && npx wrangler dev`.
 - `tests/`: test tooling only (the app stays buildless): `npm test` runs the Letterboxd parser unit tests, `npm run test:ui` a Playwright smoke test at 320px, 390px and desktop. CI runs both (`.github/workflows/tests.yml`).
 
 ## Key Rules

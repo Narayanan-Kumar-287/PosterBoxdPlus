@@ -3,6 +3,23 @@ import { getSafeSlug } from '../utils.js';
 import { showToast } from './toast.js';
 import { renderPosterToCanvas } from '../rendering/canvas-renderer.js';
 
+// Every export is drawn clean: no Move selection boxes, no safe-zone guides, whatever is open.
+// toBlob takes its snapshot when called, so the editing overlays can be put back right after.
+export function canvasToCleanBlob(canvas, callback, type = 'image/png', quality) {
+  const saved = { isInteractiveEdit: state.isInteractiveEdit, showSafeZoneGuide: state.showSafeZoneGuide };
+  const needsClean = saved.isInteractiveEdit || saved.showSafeZoneGuide;
+  if (needsClean) {
+    state.isInteractiveEdit = false;
+    state.showSafeZoneGuide = false;
+    renderPosterToCanvas();
+  }
+  canvas.toBlob(callback, type, quality);
+  if (needsClean) {
+    Object.assign(state, saved);
+    renderPosterToCanvas();
+  }
+}
+
 export function initExportControls() {
   const canvas = document.getElementById('poster-canvas');
   if (!canvas) return;
@@ -11,22 +28,7 @@ export function initExportControls() {
   const copyButton = document.getElementById('copy-poster-btn');
   const shareButton = document.getElementById('share-poster-btn');
 
-  // Every export is drawn clean: no Move selection boxes, no safe-zone guides, whatever is open.
-  // toBlob takes its snapshot when called, so the editing overlays can be put back right after.
-  const toCleanBlob = (callback) => {
-    const saved = { isInteractiveEdit: state.isInteractiveEdit, showSafeZoneGuide: state.showSafeZoneGuide };
-    const needsClean = saved.isInteractiveEdit || saved.showSafeZoneGuide;
-    if (needsClean) {
-      state.isInteractiveEdit = false;
-      state.showSafeZoneGuide = false;
-      renderPosterToCanvas();
-    }
-    canvas.toBlob(callback, 'image/png');
-    if (needsClean) {
-      Object.assign(state, saved);
-      renderPosterToCanvas();
-    }
-  };
+  const toCleanBlob = (callback) => canvasToCleanBlob(canvas, callback, 'image/png');
 
   const getFileName = () =>
     `posterboxd-${getSafeSlug(state.title)}-${state.archetype}-${String(state.aspectRatio).replace(':', 'x')}.png`;

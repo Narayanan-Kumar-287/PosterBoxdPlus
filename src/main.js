@@ -18,6 +18,7 @@ import { initExportControls } from './ui/export-controls.js';
 import { initPwaInstall } from './ui/pwa-install.js';
 import { initWhatsNewMenu } from './ui/whats-new.js';
 import { initEditor } from './ui/editor.js';
+import { initShareToCommunity } from './ui/share-to-community.js';
 
 function setSplashProgress(pct, msg) {
   const bar = document.getElementById('splash-progress-bar');
@@ -56,6 +57,7 @@ async function bootstrap() {
     initCanvasInteractions();
     initEditor({ onBack: () => switchView('review') });
     initExportControls();
+    initShareToCommunity();
     initPwaInstall();
     initWhatsNewMenu();
 

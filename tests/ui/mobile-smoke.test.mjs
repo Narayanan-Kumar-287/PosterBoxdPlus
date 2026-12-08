@@ -128,6 +128,9 @@ for (const { name, viewport } of SIZES) {
 
       await page.getByText('See Poster Designs').click();
       await page.waitForSelector('#poster-canvas');
+      // Without the social Worker (plain static hosting) there is nowhere to post to.
+      assert.ok(!(await page.isVisible('#post-poster-btn')), 'Post button shows without the social server');
+      assert.ok(!(await page.isVisible('#header-community-link')), 'Community link shows without the social server');
       await page.waitForTimeout(800);
       const toolBar = await page.evaluate(() => {
         const bar = document.querySelector('[data-editor-tool]').parentElement;

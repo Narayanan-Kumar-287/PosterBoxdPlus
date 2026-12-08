@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+- **PosterBoxd Social** (`social/`, `community.html`): a Cloudflare Worker (D1 + R2) that serves the app with accounts, a **Post** button in the editor, Everyone/Following feeds, likes, comments, follows, profiles, film pages and people search. The Post button and Community link only appear when the page is served by this Worker; the GitHub Pages site is unchanged. See `social/README.md`.
+- The TMDB/Letterboxd proxy accepts extra origins from `EXTRA_ALLOWED_ORIGINS`, so the social Worker can reuse it.
+
+### Changed
+- The service worker never caches `/api/` or `/media/` responses.
+
 ## [v1.7.0] - 2026-12-05
 
 The editor, review and search fixes from the beta (`preview`). Home, the header and the bottom tab bar stay as they were; the redesigned Home (floating posters, For you tab, floating nav, Christmas edition) stays on preview.posterboxd.com.

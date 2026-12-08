@@ -3,3 +3,4 @@
 .env
 .dev.vars
 tests/node_modules/
+social/node_modules/

@@ -17,7 +17,10 @@ const CACHE_TTL_SECONDS = 86400;
 export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') || '';
-    const isAllowedOrigin = ALLOWED_ORIGINS.has(origin);
+    // EXTRA_ALLOWED_ORIGINS (comma-separated) lets another deployment, such as the
+    // social Worker in social/, reuse these routes for its own origin.
+    const extraOrigins = String(env.EXTRA_ALLOWED_ORIGINS || '').split(',').map((value) => value.trim()).filter(Boolean);
+    const isAllowedOrigin = ALLOWED_ORIGINS.has(origin) || extraOrigins.includes(origin);
 
     if (request.method === 'OPTIONS') {
       return new Response(null, {

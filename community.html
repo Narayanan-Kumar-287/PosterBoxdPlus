@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Community — PosterBoxd</title>
+  <meta name="description" content="Review posters shared by the PosterBoxd community: follow film fans, like and comment on their posters." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      window.tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: { obsidian: '#000000', slatepanel: '#1C1C1E', cardbg: '#2C2C2E', elevated: '#3A3A3C', lbgreen: '#00E054', lborange: '#FF8000', lbblue: '#40BCF4' },
+            fontFamily: { sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Inter"', '"Segoe UI"', 'Roboto', 'sans-serif'] }
+          }
+        }
+      };
+    }
+  </script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="./src/social/social.css">
+</head>
+<body class="min-h-screen bg-obsidian text-white">
+  <header class="pbx-header">
+    <div class="max-w-6xl mx-auto w-full px-3 sm:px-6 h-16 flex items-center gap-3">
+      <a href="#/" class="flex items-center gap-2.5 shrink-0" aria-label="PosterBoxd Community home">
+        <svg class="w-9 h-9 rounded-xl" viewBox="0 0 1024 1024" aria-hidden="true">
+          <rect width="1024" height="1024" rx="220" fill="#1C1B1A"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M270 196H556C718 196 814 290 814 432C814 574 718 668 556 668H402V828C402 848 386 864 366 864H270C250 864 234 848 234 828V232C234 212 250 196 270 196ZM402 332V532H544C624 532 674 494 674 432C674 370 624 332 544 332H402ZM268 272H330V334H268V272ZM268 386H330V448H268V386ZM268 500H330V562H268V500ZM268 614H330V676H268V614ZM268 728H330V790H268V728Z" fill="#F4EFE6"/>
+        </svg>
+        <span class="hidden sm:flex items-baseline gap-1.5"><span class="font-extrabold text-lg tracking-tight">PosterBoxd</span><span class="text-xs text-lbgreen font-semibold">Community</span></span>
+      </a>
+      <nav class="flex items-center gap-1 ml-1 sm:ml-4" aria-label="Community">
+        <a href="#/" data-nav="feed" class="pbx-nav"><i class="fa-solid fa-house" aria-hidden="true"></i><span class="hidden md:inline">Feed</span></a>
+        <a href="#/following" data-nav="following" class="pbx-nav"><i class="fa-solid fa-user-group" aria-hidden="true"></i><span class="hidden md:inline">Following</span></a>
+        <a href="#/search" data-nav="search" class="pbx-nav" aria-label="Find people"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span class="hidden md:inline">People</span></a>
+      </nav>
+      <div class="ml-auto flex items-center gap-2">
+        <a href="./" class="pbx-btn pbx-btn--ghost" title="Open the poster studio"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span class="hidden sm:inline"> Studio</span></a>
+        <div id="community-account" class="flex items-center gap-2"></div>
+      </div>
+    </div>
+  </header>
+  <main id="community-main" class="max-w-6xl mx-auto w-full px-3 sm:px-6 py-6 space-y-6"></main>
+  <script type="module" src="./src/social/community.js"></script>
+</body>
+</html>

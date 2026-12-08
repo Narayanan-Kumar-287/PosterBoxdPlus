@@ -1,0 +1,18 @@
+{
+  "name": "posterboxd-social",
+  "private": true,
+  "description": "Cloudflare Worker for PosterBoxd Social. Tooling only: the app itself stays buildless.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply posterboxd-social --local",
+    "db:migrate:remote": "wrangler d1 migrations apply posterboxd-social --remote",
+    "test:e2e": "node --test \"test/*.test.mjs\"",
+    "db:reset-limits:local": "wrangler d1 execute posterboxd-social --local --command \"DELETE FROM rate_limits\""
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0",
+    "wrangler": "^4.0.0"
+  }
+}

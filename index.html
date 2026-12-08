@@ -116,6 +116,7 @@
   </script>
 
   <link rel="stylesheet" href="./src/styles.css">
+  <link rel="stylesheet" href="./src/social/social.css">
 </head>
 <body class="min-h-screen flex flex-col bg-obsidian text-white selection:bg-lbgreen selection:text-obsidian">
 
@@ -205,6 +206,11 @@
         <i class="fa-solid fa-download text-xs text-lbgreen group-hover:translate-y-0.5 transition-transform pointer-events-none"></i>
         <span class="hidden sm:inline text-xs font-mono pointer-events-none">Install</span>
       </button>
+      <a id="header-community-link" href="./community.html" title="PosterBoxd Community" aria-label="PosterBoxd Community"
+        class="hidden px-3 h-10 rounded-xl bg-cardbg hover:bg-elevated border border-white/15 items-center justify-center gap-1.5 text-xs font-semibold text-gray-200 hover:text-lbgreen transition shadow-md">
+        <i class="fa-solid fa-users text-sm pointer-events-none text-lbgreen"></i>
+        <span class="hidden sm:inline text-xs font-mono">Community</span>
+      </a>
       <button id="header-history-btn" type="button" title="View Saved History" aria-label="View Saved History"
         class="hidden px-3 h-10 rounded-xl bg-cardbg hover:bg-elevated border border-white/15 items-center justify-center gap-1.5 text-xs font-semibold text-gray-200 hover:text-lbgreen transition shadow-md">
         <i class="fa-solid fa-clock-rotate-left text-sm pointer-events-none text-lbblue"></i>
@@ -467,7 +473,8 @@
       </div>
       <div class="editor-actions">
         <button type="button" id="copy-poster-btn" class="editor-iconbtn" aria-label="Copy poster" title="Copy"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>
-                <button type="button" id="download-poster-btn" class="editor-save">Save</button>
+        <button type="button" id="post-poster-btn" class="editor-iconbtn hidden" aria-label="Post to the PosterBoxd community" title="Post to community"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
+        <button type="button" id="download-poster-btn" class="editor-save">Save</button>
       </div>
     </header>
 

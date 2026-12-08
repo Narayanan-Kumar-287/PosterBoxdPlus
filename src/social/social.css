@@ -1,0 +1,68 @@
+/* PosterBoxd Social: community page and the studio's Post dialog. */
+.pbx-header { position: sticky; top: 0; z-index: 40; background: rgba(28, 28, 30, 0.92); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-top: env(safe-area-inset-top); }
+
+.pbx-nav { display: inline-flex; align-items: center; gap: 0.45rem; height: 2.25rem; padding: 0 0.75rem; border-radius: 0.75rem; font-size: 0.8125rem; font-weight: 600; color: #9ca3af; transition: background 0.15s, color 0.15s; }
+.pbx-nav:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+.pbx-nav.is-active { color: #00E054; background: rgba(0, 224, 84, 0.1); }
+
+.pbx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; height: 2.25rem; padding: 0 1rem; border-radius: 9999px; font-size: 0.8125rem; font-weight: 700; white-space: nowrap; transition: background 0.15s, opacity 0.15s; }
+.pbx-btn:disabled { opacity: 0.5; cursor: progress; }
+.pbx-btn--primary { background: #00E054; color: #000; }
+.pbx-btn--primary:hover { background: #1ed760; }
+.pbx-btn--ghost { background: #2C2C2E; color: #e5e7eb; border: 1px solid rgba(255, 255, 255, 0.12); }
+.pbx-btn--ghost:hover { background: #3A3A3C; }
+.pbx-btn--danger { background: #dc2626; color: #fff; }
+.pbx-btn--danger:hover { background: #ef4444; }
+.pbx-link { color: #40BCF4; font-weight: 600; }
+.pbx-link:hover { text-decoration: underline; }
+
+.pbx-iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 9999px; color: #9ca3af; flex-shrink: 0; }
+.pbx-iconbtn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.pbx-iconbtn--sm { width: 1.75rem; height: 1.75rem; font-size: 0.75rem; }
+
+.pbx-avatar { display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; color: #000; font-weight: 800; flex-shrink: 0; user-select: none; }
+
+.pbx-tabs { display: inline-flex; padding: 0.25rem; gap: 0.25rem; border-radius: 9999px; background: #1C1C1E; border: 1px solid rgba(255, 255, 255, 0.08); }
+.pbx-tab { padding: 0.4rem 1rem; border-radius: 9999px; font-size: 0.8125rem; font-weight: 600; color: #9ca3af; }
+.pbx-tab.is-active { background: #3A3A3C; color: #fff; }
+
+.pbx-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); align-items: start; }
+.pbx-card { background: #1C1C1E; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 1.25rem; overflow: hidden; }
+.pbx-poster { position: relative; background: #111; overflow: hidden; max-height: 80vh; }
+.pbx-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pbx-action { display: inline-flex; align-items: center; gap: 0.4rem; height: 2.25rem; padding: 0 0.6rem; border-radius: 9999px; font-size: 0.8125rem; color: #9ca3af; }
+.pbx-action:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+.pbx-action.is-liked { color: #FF8000; }
+
+.pbx-detail { display: grid; gap: 1.5rem; }
+@media (min-width: 900px) { .pbx-detail { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.pbx-detail-poster { border-radius: 1.25rem; border: 1px solid rgba(255, 255, 255, 0.08); max-height: 85vh; margin: 0 auto; width: 100%; }
+.pbx-detail-poster img { object-fit: contain; }
+.pbx-quote { border-left: 3px solid #00E054; padding: 0.25rem 0 0.25rem 0.85rem; font-size: 0.875rem; color: #d1d5db; white-space: pre-line; overflow-wrap: anywhere; }
+
+.pbx-panel { background: #1C1C1E; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 1.25rem; padding: 1rem; }
+.pbx-profile { display: flex; gap: 1.25rem; align-items: flex-start; padding: 0.5rem 0 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+
+.pbx-field { display: block; }
+.pbx-field > span { display: block; font-size: 0.75rem; font-weight: 600; color: #9ca3af; margin-bottom: 0.3rem; }
+.pbx-input { width: 100%; background: #2C2C2E; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 0.85rem; padding: 0.6rem 0.8rem; font-size: 0.9rem; color: #fff; outline: none; resize: vertical; }
+.pbx-input:focus { border-color: #00E054; box-shadow: 0 0 0 3px rgba(0, 224, 84, 0.15); }
+.pbx-error { font-size: 0.8125rem; color: #f87171; }
+
+.pbx-overlay { position: fixed; inset: 0; z-index: 120; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.pbx-dialog { width: 100%; max-width: 24rem; max-height: calc(100vh - 2rem); overflow-y: auto; background: #1C1C1E; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 1.5rem; padding: 1.25rem; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6); text-align: left; color: #fff; }
+
+.pbx-empty { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; text-align: center; padding: 4rem 1rem; }
+.pbx-empty-icon { width: 3.5rem; height: 3.5rem; border-radius: 9999px; background: rgba(0, 224, 84, 0.1); color: #00E054; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
+.pbx-loading { display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 4rem 0; color: #9ca3af; font-size: 0.875rem; }
+.pbx-spinner { width: 1.1rem; height: 1.1rem; border-radius: 9999px; border: 2px solid rgba(255, 255, 255, 0.15); border-top-color: #00E054; animation: pbx-spin 0.8s linear infinite; }
+@keyframes pbx-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pbx-spinner { animation-duration: 2.4s; } }
+
+.pbx-toast { position: fixed; left: 50%; bottom: calc(1.5rem + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 130; background: #2C2C2E; border: 1px solid rgba(0, 224, 84, 0.4); color: #fff; padding: 0.6rem 1rem; border-radius: 9999px; font-size: 0.8125rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+.pbx-toast--error { border-color: rgba(248, 113, 113, 0.6); }
+
+.pbx-share-preview { display: block; width: 7rem; border-radius: 0.75rem; border: 1px solid rgba(255, 255, 255, 0.1); flex-shrink: 0; }
+
+/* Component display rules above would otherwise beat Tailwind's .hidden. */
+.pbx-btn.hidden, .pbx-error.hidden, #post-poster-btn.hidden { display: none; }

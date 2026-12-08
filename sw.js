@@ -42,6 +42,9 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
+  // Signed-in API responses and community images are never stored in the offline cache.
+  if (url.origin === self.location.origin && (url.pathname.startsWith('/api/') || url.pathname.startsWith('/media/'))) return;
+
   // Skip proxy endpoints and live search APIs from caching to prevent stale search results
   if (
     url.hostname.includes('tmdb.org') ||
