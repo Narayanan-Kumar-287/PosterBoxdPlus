@@ -8,7 +8,11 @@ compatibility_date = "2026-10-25"
 # The repository root holds the buildless app; .assetsignore keeps server code out.
 directory = ".."
 binding = "ASSETS"
-run_worker_first = true
+# Only the two pages go through the Worker (it adds the social config script and security
+# headers). JS, CSS, fonts and images are served straight from Cloudflare's asset store, which
+# is free and unlimited; with `true`, every file counted against the free 100,000 requests a day.
+# /api/* and /media/* are not asset files, so they reach the Worker anyway.
+run_worker_first = ["/", "/index", "/index.html", "/community", "/community.html"]
 
 [[d1_databases]]
 binding = "DB"
