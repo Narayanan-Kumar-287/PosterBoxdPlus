@@ -2,6 +2,7 @@
 // poster images (stored in D1) and the TMDB / Letterboxd proxy routes from worker/.
 import proxyWorker from '../../worker/index.js';
 import { handleSocialApi } from './api.js';
+import { purgeExpired } from './auth.js';
 import { HttpError, errorResponse, json } from './http.js';
 
 const PROXY_PATH_RE = /^\/api\/(tmdb|letterboxd)(\/|$)/;
@@ -95,5 +96,10 @@ export default {
       console.error(error);
       return json({ error: 'Something went wrong' }, 500);
     }
+  },
+
+  // Cron Trigger (wrangler.toml [triggers]): daily cleanup of expired sessions and throttles.
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(purgeExpired(env).then((removed) => console.log('purged', removed)));
   }
 };

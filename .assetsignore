@@ -14,3 +14,4 @@ CLAUDE.md
 .cursorrules
 .assetsignore
 jsconfig.json
+/preview

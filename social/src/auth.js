@@ -78,6 +78,19 @@ export function sessionCookie(request, token) {
 }
 
 /**
+ * Daily housekeeping (Cron Trigger in wrangler.toml): drops expired sessions and throttle
+ * counters whose window ended long ago. The longest throttle window is 1 hour, so a day is safe.
+ */
+export async function purgeExpired(env) {
+  const current = now();
+  const [sessions, limits] = await env.DB.batch([
+    env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?1').bind(current),
+    env.DB.prepare('DELETE FROM rate_limits WHERE window_start < ?1').bind(current - 24 * 60 * 60 * 1000)
+  ]);
+  return { sessions: sessions.meta.changes, rateLimits: limits.meta.changes };
+}
+
+/**
  * Fixed-window throttle kept in D1. Throws 429 once `limit` hits land in `windowSeconds`.
  */
 export async function rateLimit(env, bucket, limit, windowSeconds) {
