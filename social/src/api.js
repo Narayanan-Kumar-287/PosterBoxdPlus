@@ -8,7 +8,9 @@ import {
 const HANDLE_RE = /^[a-zA-Z0-9_]{3,20}$/;
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 const RESERVED_HANDLES = new Set(['admin', 'api', 'media', 'community', 'login', 'signup', 'settings', 'posterboxd', 'support', 'help']);
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+// Poster images are stored in D1, which caps a value at 2 MB.
+const MAX_IMAGE_BYTES = 1900 * 1000;
+const TOO_LARGE = 'Poster image is too large (1.9 MB max)';
 const PAGE_SIZE = 20;
 
 // ---------------------------------------------------------------------------
@@ -156,10 +158,7 @@ async function deleteMe(request, env) {
   const body = await readJson(request);
   const row = await env.DB.prepare('SELECT password_hash FROM users WHERE id = ?1').bind(user.id).first();
   if (!(await verifyPassword(String(body.password || ''), row.password_hash))) throw new HttpError(401, 'Wrong password');
-  const { results } = await env.DB.prepare('SELECT image_key FROM posts WHERE user_id = ?1').bind(user.id).all();
-  const keys = results.map((r) => r.image_key);
-  for (let i = 0; i < keys.length; i += 1000) await env.MEDIA.delete(keys.slice(i, i + 1000));
-  // D1 enforces foreign keys, so cascades remove sessions, posts, follows, likes and comments.
+  // D1 enforces foreign keys, so cascades remove sessions, posts, poster images, follows, likes and comments.
   await env.DB.prepare('DELETE FROM users WHERE id = ?1').bind(user.id).run();
   return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie(request, null) });
 }
@@ -184,7 +183,7 @@ async function createPost(request, env) {
   await rateLimit(env, `post:${user.id}`, 30, 3600);
 
   const declaredLength = Number(request.headers.get('Content-Length') || 0);
-  if (declaredLength > MAX_IMAGE_BYTES + 64 * 1024) throw new HttpError(413, 'Poster image is too large (10 MB max)');
+  if (declaredLength > MAX_IMAGE_BYTES + 64 * 1024) throw new HttpError(413, TOO_LARGE);
 
   let form;
   try {
@@ -194,7 +193,7 @@ async function createPost(request, env) {
   }
   const image = form.get('image');
   if (!image || typeof image === 'string') throw new HttpError(400, 'Attach the poster image');
-  if (image.size > MAX_IMAGE_BYTES) throw new HttpError(413, 'Poster image is too large (10 MB max)');
+  if (image.size > MAX_IMAGE_BYTES) throw new HttpError(413, TOO_LARGE);
   const bytes = new Uint8Array(await image.arrayBuffer());
   const kind = sniffImageType(bytes);
   if (!kind) throw new HttpError(415, 'Poster must be a PNG, JPEG or WebP image');
@@ -212,9 +211,9 @@ async function createPost(request, env) {
   const tmdbId = Number.isInteger(Number(meta.tmdbId)) && Number(meta.tmdbId) > 0 ? Number(meta.tmdbId) : null;
   const rating = Number(meta.rating);
 
-  await env.MEDIA.put(imageKey, bytes, { httpMetadata: { contentType: kind.type, cacheControl: 'public, max-age=31536000, immutable' } });
-  try {
-    await env.DB.prepare(
+  // One batch is one transaction: the post and its image are saved together or not at all.
+  await env.DB.batch([
+    env.DB.prepare(
       `INSERT INTO posts (id, user_id, image_key, width, height, media_type, tmdb_id, title, year, rating, liked_film, review, caption, archetype, created_at)
        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)`
     ).bind(
@@ -226,11 +225,10 @@ async function createPost(request, env) {
       meta.likedFilm ? 1 : 0,
       cleanText(meta.review, 2000), cleanText(meta.caption, 500), cleanText(meta.archetype, 40),
       now()
-    ).run();
-  } catch (error) {
-    await env.MEDIA.delete(imageKey);
-    throw error;
-  }
+    ),
+    env.DB.prepare('INSERT INTO post_images (image_key, post_id, content_type, bytes) VALUES (?1, ?2, ?3, ?4)')
+      .bind(imageKey, id, kind.type, bytes)
+  ]);
   return json({ post: serialisePost(await getPostRow(env, user.id, id)) }, 201);
 }
 
@@ -243,11 +241,11 @@ async function getPost(request, env, { id }) {
 
 async function deletePost(request, env, { id }) {
   const user = await requireUser(env, request);
-  const post = await env.DB.prepare('SELECT user_id, image_key FROM posts WHERE id = ?1').bind(id).first();
+  const post = await env.DB.prepare('SELECT user_id FROM posts WHERE id = ?1').bind(id).first();
   if (!post) throw new HttpError(404, 'Post not found');
   if (post.user_id !== user.id) throw new HttpError(403, 'You can only delete your own posts');
+  // Cascades remove the poster image, likes and comments.
   await env.DB.prepare('DELETE FROM posts WHERE id = ?1').bind(id).run();
-  await env.MEDIA.delete(post.image_key);
   return json({ ok: true });
 }
 

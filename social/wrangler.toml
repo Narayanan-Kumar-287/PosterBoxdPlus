@@ -1,5 +1,5 @@
 # PosterBoxd Social — one Worker serves the static app, the social API,
-# poster images (R2) and the existing TMDB / Letterboxd proxy routes.
+# poster images (stored in D1) and the existing TMDB / Letterboxd proxy routes.
 name = "posterboxd-social"
 main = "src/index.js"
 compatibility_date = "2026-10-25"
@@ -15,10 +15,6 @@ binding = "DB"
 database_name = "posterboxd-social"
 database_id = "ee471492-6e52-4ca3-bedd-621cfb12d4d2"
 migrations_dir = "migrations"
-
-[[r2_buckets]]
-binding = "MEDIA"
-bucket_name = "posterboxd-social-media"
 
 # Secrets (set with `npx wrangler secret put <NAME>`):
 #   TMDB_READ_TOKEN  — TMDB v4 read token, for /api/tmdb (optional; search falls back to demo data)

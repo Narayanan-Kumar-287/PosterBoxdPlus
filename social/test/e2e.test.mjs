@@ -1,4 +1,4 @@
-// End-to-end test against a running `wrangler dev` (local D1 + R2):
+// End-to-end test against a running `wrangler dev` (local D1):
 //   cd social && npm run db:migrate:local && npx wrangler dev --port 8787 &
 //   npm run db:reset-limits:local   # sign-ups are limited to 5 per IP per hour
 //   SOCIAL_URL=http://127.0.0.1:8787 npm run test:e2e
@@ -82,8 +82,11 @@ test('studio → sign up → post → like and comment in the community', async 
     assert.equal(await page.textContent('.pbx-detail p.text-sm'), 'My first <b>poster</b> on here');
     assert.ok((await page.textContent('.pbx-detail')).includes('Test Film (2026)'));
     assert.ok((await page.textContent('.pbx-detail')).includes('★★★★½'));
-    const imageOk = await page.$eval('.pbx-detail img', (img) => img.complete && img.naturalWidth > 100);
-    assert.ok(imageOk, 'poster image loads from R2');
+    const imageOk = await page.waitForFunction(() => {
+      const img = document.querySelector('.pbx-detail img');
+      return img && img.complete && img.naturalWidth > 100;
+    }, null, { timeout: 10000 }).then(() => true, () => false);
+    assert.ok(imageOk, 'poster image loads from D1');
 
     await page.getByRole('button', { name: 'Like' }).click();
     await page.getByRole('button', { name: 'Unlike' }).waitFor();

@@ -1,5 +1,5 @@
 // PosterBoxd Social Worker: one origin for the static app, the social API,
-// poster images (R2) and the TMDB / Letterboxd proxy routes from worker/.
+// poster images (stored in D1) and the TMDB / Letterboxd proxy routes from worker/.
 import proxyWorker from '../../worker/index.js';
 import { handleSocialApi } from './api.js';
 import { HttpError, errorResponse, json } from './http.js';
@@ -32,15 +32,34 @@ function assertSameOrigin(request) {
   if (origin !== new URL(request.url).origin) throw new HttpError(403, 'Cross-site request refused');
 }
 
-async function serveMedia(request, env, key) {
+/**
+ * Poster images are stored in D1 (table post_images). A key never changes content, so
+ * responses are immutable: browsers keep them for a year and the edge cache answers
+ * repeat requests without touching D1 (the Cache API is a no-op on *.workers.dev,
+ * where only browser caching applies).
+ */
+async function serveMedia(request, env, ctx, key) {
   if (!MEDIA_KEY_RE.test(key)) return new Response('Not found', { status: 404 });
-  const object = await env.MEDIA.get(key);
-  if (!object) return new Response('Not found', { status: 404 });
-  const headers = new Headers();
-  object.writeHttpMetadata(headers);
-  headers.set('ETag', object.httpEtag);
-  headers.set('Cache-Control', 'public, max-age=31536000, immutable');
-  return new Response(object.body, { headers });
+  const etag = `"${key.replace(/[^0-9a-zA-Z]/g, '')}"`;
+  if (request.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers: { ETag: etag } });
+
+  const cache = caches.default;
+  const cacheKey = new Request(new URL(request.url).toString(), { method: 'GET' });
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+
+  const row = await env.DB.prepare('SELECT content_type, bytes FROM post_images WHERE image_key = ?1').bind(key).first();
+  if (!row) return new Response('Not found', { status: 404 });
+  const response = new Response(new Uint8Array(row.bytes), {
+    headers: {
+      'Content-Type': row.content_type,
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      ETag: etag,
+      'X-Content-Type-Options': 'nosniff'
+    }
+  });
+  ctx.waitUntil(cache.put(cacheKey, response.clone()));
+  return response;
 }
 
 function proxy(request, env, ctx) {
@@ -64,7 +83,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     try {
-      if (url.pathname.startsWith('/media/')) return await serveMedia(request, env, decodeURIComponent(url.pathname.slice(7)));
+      if (url.pathname.startsWith('/media/')) return await serveMedia(request, env, ctx, decodeURIComponent(url.pathname.slice(7)));
       if (PROXY_PATH_RE.test(url.pathname)) return await proxy(request, env, ctx);
       if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
         assertSameOrigin(request);

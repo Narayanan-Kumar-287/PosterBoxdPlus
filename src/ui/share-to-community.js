@@ -7,7 +7,20 @@ import { api, isSocialEnabled } from '../social/api.js';
 import { h, icon, avatar } from '../social/dom.js';
 import { openAuthDialog } from '../social/auth-dialog.js';
 
-const renderJpeg = (canvas) => new Promise((resolve) => canvasToCleanBlob(canvas, resolve, 'image/jpeg', 0.9));
+// The social Worker stores posters in D1 and accepts up to 1.9 MB: step the JPEG quality
+// down until the poster fits (film grain can make a 9:16 poster large at 0.9).
+const MAX_POST_BYTES = 1900 * 1000;
+const JPEG_QUALITIES = [0.9, 0.82, 0.74, 0.65, 0.55];
+const toJpeg = (canvas, quality) => new Promise((resolve) => canvasToCleanBlob(canvas, resolve, 'image/jpeg', quality));
+
+async function renderJpeg(canvas) {
+  let blob = null;
+  for (const quality of JPEG_QUALITIES) {
+    blob = await toJpeg(canvas, quality);
+    if (!blob || blob.size <= MAX_POST_BYTES) return blob;
+  }
+  return null;
+}
 
 export function initShareToCommunity() {
   if (!isSocialEnabled()) return;

@@ -8,8 +8,8 @@ One Cloudflare Worker serves everything from a single origin:
 |---|---|---|
 | Static app (`index.html`, `community.html`, `src/`) | Workers static assets | The existing buildless studio, unchanged, plus the community page |
 | `/api/*` social API | Worker (`social/src/`) | Accounts, sessions, posts, follows, likes, comments |
-| Database | D1 (SQLite) | `social/migrations/0001_init.sql` |
-| Poster images | R2 | `posters/<user>/<post>.jpg`, served from `/media/...` |
+| Database | D1 (SQLite) | `social/migrations/` |
+| Poster images | D1 (`post_images` table) | JPEG bytes per post, served from `/media/posters/<user>/<post>.jpg` with year-long immutable cache headers (browser + edge cache) |
 | `/api/tmdb`, `/api/letterboxd` | same Worker | Reuses the proxy in `worker/` |
 
 Because the page and the API share an origin, sign-in is an `HttpOnly`, `SameSite=Lax` cookie: no tokens in JavaScript. The studio shows a **Post** button and a **Community** link only when this Worker serves it; the GitHub Pages site stays as it is.
@@ -23,20 +23,19 @@ Because the page and the API share an origin, sign-in is an `HttpOnly`, `SameSit
 - Profiles with bio and Letterboxd link, follower/following lists, people search
 - Film pages: every poster shared for a TMDB title (`#/film/movie/<id>`)
 - Settings: edit profile, sign out, delete account (removes posts, images, likes, comments, follows)
-- Protections: same-origin check on every write (CSRF), sign-up/login/post/comment throttles kept in D1, image type sniffing and a 10 MB cap, all user text rendered as text only
+- Protections: same-origin check on every write (CSRF), sign-up/login/post/comment throttles kept in D1, image type sniffing and a 1.9 MB cap (D1 stores a value of up to 2 MB; the editor lowers JPEG quality until a poster fits), all user text rendered as text only
 
 ## Deploy
 
-You need a Cloudflare account (the free plan covers Workers, D1 and R2 to start; R2 asks you to enable it once in the dashboard).
+You need a Cloudflare account (the free plan covers Workers and D1 to start; no R2 needed).
 
 ```bash
 cd social
 npm install
 npx wrangler login
 npx wrangler d1 create posterboxd-social        # copy the printed database_id into wrangler.toml
-npx wrangler r2 bucket create posterboxd-social-media
 npm run db:migrate:remote
-npx wrangler secret put TMDB_READ_TOKEN         # optional: your TMDB v4 read token, for live search
+npx wrangler secret put TMDB_READ_TOKEN         # optional: TMDB "API Read Access Token" (v4), for live search
 npm run deploy
 ```
 
@@ -50,7 +49,7 @@ There is also a manual GitHub Actions workflow, **Deploy social (Cloudflare)**: 
 cd social
 npm install
 npm run db:migrate:local
-npx wrangler dev                    # http://localhost:8787 with local D1 and R2
+npx wrangler dev                    # http://localhost:8787 with local D1
 ```
 
 End-to-end test (studio → sign up → post → like → comment), against the running dev server:
