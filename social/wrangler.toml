@@ -17,4 +17,5 @@ database_id = "ee471492-6e52-4ca3-bedd-621cfb12d4d2"
 migrations_dir = "migrations"
 
 # Secrets (set with `npx wrangler secret put <NAME>`):
-#   TMDB_READ_TOKEN  — TMDB v4 read token, for /api/tmdb (optional; search falls back to demo data)
+#   TMDB_API_KEY     — TMDB API Key, sent as ?api_key= to /3/... (either this or the next one)
+#   TMDB_READ_TOKEN  — TMDB API Read Access Token, sent as a Bearer header (used if both are set)

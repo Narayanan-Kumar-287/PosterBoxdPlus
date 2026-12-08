@@ -44,8 +44,11 @@ export default {
       return jsonResponse({ error: 'Unknown proxy path' }, 404, origin);
     }
 
+    // TMDB v3 takes either credential (developer.themoviedb.org/docs/authentication-application):
+    // the API Read Access Token as a Bearer header (TMDB's default), or the API Key as ?api_key=.
     const tmdbReadToken = String(env.TMDB_READ_TOKEN || '').trim().replace(/^Bearer\s+/i, '');
-    if (!tmdbReadToken) {
+    const tmdbApiKey = String(env.TMDB_API_KEY || '').trim();
+    if (!tmdbReadToken && !tmdbApiKey) {
       return jsonResponse({ error: 'TMDB proxy is not configured' }, 503, origin);
     }
 
@@ -60,12 +63,12 @@ export default {
     let response = await cache.match(cacheKey);
 
     if (!response) {
-      const tmdbResponse = await fetch(tmdbUrl, {
-        headers: {
-          Authorization: `Bearer ${tmdbReadToken}`,
-          Accept: 'application/json'
-        }
-      });
+      // The cache key above never holds the credential; only the outgoing request does.
+      const upstreamUrl = new URL(tmdbUrl);
+      const headers = { Accept: 'application/json' };
+      if (tmdbReadToken) headers.Authorization = `Bearer ${tmdbReadToken}`;
+      else upstreamUrl.searchParams.set('api_key', tmdbApiKey);
+      const tmdbResponse = await fetch(upstreamUrl, { headers });
 
       response = new Response(tmdbResponse.body, tmdbResponse);
       if (tmdbResponse.ok) {

@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Added
 - **PosterBoxd Social** (`social/`, `community.html`): a Cloudflare Worker (D1) that serves the app with accounts, a **Post** button in the editor, Everyone/Following feeds, likes, comments, follows, profiles, film pages and people search. The Post button and Community link only appear when the page is served by this Worker; the GitHub Pages site is unchanged. See `social/README.md`.
 - **Social Poster Images Stored in D1**, not R2: one row per post (`post_images`, removed with the post), served from `/media/...` with year-long immutable cache headers. Uploads are capped at 1.9 MB, and the editor steps JPEG quality down until a poster fits.
+- **TMDB API Key Works in the Proxy**: the Worker takes either TMDB credential, as TMDB documents for v3: `TMDB_READ_TOKEN` (API Read Access Token, Bearer header) or `TMDB_API_KEY` (sent as `api_key`). The key never enters the edge-cache key.
 - The TMDB/Letterboxd proxy accepts extra origins from `EXTRA_ALLOWED_ORIGINS`, so the social Worker can reuse it.
 
 ### Changed

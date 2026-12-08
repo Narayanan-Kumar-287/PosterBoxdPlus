@@ -35,7 +35,7 @@ npm install
 npx wrangler login
 npx wrangler d1 create posterboxd-social        # copy the printed database_id into wrangler.toml
 npm run db:migrate:remote
-npx wrangler secret put TMDB_READ_TOKEN         # optional: TMDB "API Read Access Token" (v4), for live search
+npx wrangler secret put TMDB_API_KEY            # for live search: your TMDB API Key (or TMDB_READ_TOKEN: the API Read Access Token)
 npm run deploy
 ```
 

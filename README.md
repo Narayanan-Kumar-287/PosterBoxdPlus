@@ -214,13 +214,14 @@ The frontend defaults to `https://posterboxd-tmdb-proxy.jaygatsby.workers.dev/ap
    npx wrangler deploy --config worker/wrangler.toml
    ```
 
-3. Store the TMDB v4 Read Access Token as a Worker secret:
+3. Store one TMDB credential as a Worker secret (from themoviedb.org → Settings → API). TMDB v3 accepts either:
 
    ```bash
-   npx wrangler secret put TMDB_READ_TOKEN --config worker/wrangler.toml
+   npx wrangler secret put TMDB_READ_TOKEN --config worker/wrangler.toml   # API Read Access Token, sent as a Bearer header (TMDB's default)
+   npx wrangler secret put TMDB_API_KEY --config worker/wrangler.toml      # or the API Key, sent as ?api_key=
    ```
 
-   Paste the raw v4 token only; the Worker adds the `Bearer` prefix automatically.
+   Paste the raw value; the Worker adds the `Bearer` prefix itself. If both are set, the Read Access Token is used.
 
 The Worker only accepts `GET` and CORS preflight requests from PosterBoxd and local development origins (`localhost` and `127.0.0.1` on ports 3000, 5173, and 8080). Successful JSON responses are cached at Cloudflare's edge for 24 hours. Poster images continue to load directly from `image.tmdb.org`.
 
